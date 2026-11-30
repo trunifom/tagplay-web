@@ -182,6 +182,14 @@ describe('validateTagAction: ungueltige Aktionen (ERR_BACKUP_INVALID_JSON)', () 
     );
   });
 
+  it('erlaubt bei Webhooks nur GET und POST', () => {
+    const base = VALID['webhook_http'] as Record<string, unknown>;
+    expect(code({ ...base, method: 'GET' })).toBeNull();
+    for (const method of ['DELETE', 'PUT', 'post', '']) {
+      expect(code({ ...base, method }), method).toBe('ERR_BACKUP_INVALID_JSON');
+    }
+  });
+
   it('erlaubt Webhooks ausschliesslich ueber https', () => {
     const base = VALID['webhook_http'] as Record<string, unknown>;
     expect(code({ ...base, url: 'http://home.example/hook' })).toBe('ERR_BACKUP_INVALID_JSON');

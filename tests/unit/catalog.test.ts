@@ -50,6 +50,7 @@ describe('settings catalogue', () => {
           ).toContain(value);
           break;
         case 'intList':
+        case 'hostList':
           expect(Array.isArray(value), entry.path).toBe(true);
           break;
       }
@@ -63,6 +64,8 @@ describe('settings catalogue', () => {
       if (control.kind === 'boolean') candidates.push(true, false);
       if (control.kind === 'choice') candidates.push(...control.options.map((o) => o.value));
       if (control.kind === 'number') candidates.push(control.min, control.max);
+      if (control.kind === 'hostList')
+        candidates.push([], ['example.org'], ['a.example.org', 'b-1.local']);
       if (control.kind === 'intList')
         candidates.push([control.min], [control.max], [control.min, control.max]);
       for (const candidate of candidates) {

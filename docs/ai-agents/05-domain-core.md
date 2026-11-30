@@ -30,6 +30,7 @@ Sechs Codes wurden ergaenzt (Vorschlag: docs/project-management/08-vorschlag-feh
 - `ERR_ACTION_UNAVAILABLE`: Aktion ohne Executor oder per Funktionsschalter ausgeschaltet.
 - `ERR_INTERNAL`: unerwartete Exception in einer Aktion (Fallback des Kontexts `config`).
 - `ERR_BACKUP_TOO_LARGE`: Importdatei groesser als `pwa.backup.maxImportFileMb`.
+- `ERR_WEBHOOK_FAILED`: Webhook-Anfrage scheiterte (Netzwerk/Zeitueberschreitung); `technicalDetail` nennt nur Host und Grund, nie die Adresse.
 Offen bleibt nur: `sortMode` von `local_folder_playlist` ist im Pflichtenheft nicht aufgezaehlt (Web nutzt `default`, `name`, `name_desc`) und wird als nicht-leerer String geprueft; ungueltige Aktion beim Import -> `ERR_BACKUP_INVALID_JSON`.
 
 ## Erweiterungspunkte

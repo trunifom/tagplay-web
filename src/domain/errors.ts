@@ -45,6 +45,7 @@ export const ERROR_CATALOG = {
   ERR_ACTION_UNAVAILABLE: { category: 'config', recoverable: true },
   ERR_INTERNAL: { category: 'config', recoverable: false },
   ERR_BACKUP_TOO_LARGE: { category: 'backup', recoverable: true },
+  ERR_WEBHOOK_FAILED: { category: 'config', recoverable: true },
 } as const satisfies Record<string, CatalogEntry>;
 
 export type ErrorCode = keyof typeof ERROR_CATALOG;

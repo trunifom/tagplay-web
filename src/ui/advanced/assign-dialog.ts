@@ -1,5 +1,6 @@
 import type { MediaChoice } from '../../app/media-controller';
-import type { PlaybackCommand, TagAction } from '../../domain/actions/tag-action';
+import { WEBHOOK_METHODS, webhookHost } from '../../domain/actions/tag-action';
+import type { PlaybackCommand, TagAction, WebhookMethod } from '../../domain/actions/tag-action';
 import type { TagPlayError } from '../../domain/errors';
 import type { Result } from '../../domain/result';
 import { STYLE, el, shortTagKey } from '../shared/dom';
@@ -33,6 +34,8 @@ export interface AssignDialogDeps {
   onDone(message: string): void;
   /** Default `modifier_sleep_timer` minutes. */
   defaultSleepMinutes?: number;
+  /** Offers the webhook type (only with `features.enableWebhooks`); `timeoutMs` is the default per request. */
+  webhooks?: { timeoutMs: number };
 }
 
 export interface AssignDialogHandle {
@@ -82,6 +85,7 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
   const types: AssignType[] = relink
     ? ['file', 'folder']
     : ['youtube', 'file', 'folder', 'sleep', 'control', 'admin'];
+  if (!relink && deps.webhooks !== undefined) types.push('webhook');
   for (const type of types) {
     const option = el('option', '', T.types[type]);
     option.value = type;
@@ -114,6 +118,8 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
   let minutesInput: HTMLInputElement | null = null;
   let finishBox: HTMLInputElement | null = null;
   let commandSelect: HTMLSelectElement | null = null;
+  let methodSelect: HTMLSelectElement | null = null;
+  let confirmBox: HTMLInputElement | null = null;
   let busy = false;
 
   const showError = (text: string): void => {
@@ -255,6 +261,7 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
     message.hidden = true;
     urlInput = minutesInput = finishBox = null;
     commandSelect = null;
+    methodSelect = confirmBox = null;
     const type = typeSelect.value as AssignType;
     if (type === 'youtube') {
       const field = el('label', 'flex flex-col gap-1 text-sm font-medium');
@@ -297,6 +304,30 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
       }
       field.append(T.command, commandSelect);
       form.append(field);
+    } else if (type === 'webhook') {
+      const field = el('label', 'flex flex-col gap-1 text-sm font-medium');
+      urlInput = el('input', STYLE.field);
+      urlInput.type = 'url';
+      urlInput.placeholder = 'https://…';
+      urlInput.autocomplete = 'off';
+      field.append(T.webhookUrl, urlInput, el('span', STYLE.subtle, T.webhookHint));
+      const methodField = el('label', 'flex flex-col gap-1 text-sm font-medium');
+      methodSelect = el('select', STYLE.field);
+      for (const method of WEBHOOK_METHODS) {
+        const option = el('option', '', method);
+        option.value = method;
+        methodSelect.append(option);
+      }
+      methodField.append(T.webhookMethod, methodSelect);
+      const ask = el(
+        'label',
+        'flex min-h-[var(--tp-touch-target-advanced,48px)] cursor-pointer items-center gap-3',
+      );
+      confirmBox = el('input');
+      confirmBox.type = 'checkbox';
+      confirmBox.checked = true;
+      ask.append(confirmBox, el('span', '', T.webhookConfirm));
+      form.append(field, methodField, ask);
     } else {
       form.append(el('p', STYLE.subtle, T.adminInfo));
     }
@@ -333,6 +364,21 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
         value: {
           type: 'modifier_playback_control',
           command: (commandSelect?.value ?? 'toggle_pause') as PlaybackCommand,
+        },
+      };
+    }
+    if (type === 'webhook') {
+      const url = urlInput?.value.trim() ?? '';
+      if (url === '') return { text: T.urlFirst };
+      if (webhookHost(url) === null) return { text: T.webhookInvalid };
+      return {
+        ok: true,
+        value: {
+          type: 'webhook_http',
+          url,
+          method: (methodSelect?.value ?? 'GET') as WebhookMethod,
+          timeoutMs: deps.webhooks?.timeoutMs ?? 5000,
+          requiresConfirmation: confirmBox?.checked ?? true,
         },
       };
     }

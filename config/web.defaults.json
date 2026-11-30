@@ -58,6 +58,12 @@
     "share": {
       "enabled": true
     },
+    "webhooks": {
+      "allowedHosts": [],
+      "confirmBeforeSend": true,
+      "maxTimeoutMs": 10000,
+      "allowInKidsMode": false
+    },
     "parental": {
       "holdDurationMs": 3000,
       "maxFailedAttempts": 5,

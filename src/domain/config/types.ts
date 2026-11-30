@@ -178,6 +178,16 @@ export interface EffectiveConfig {
       /** Accept links shared to the installed PWA (Web Share Target). */
       enabled: boolean;
     };
+    webhooks: {
+      /** Host names a webhook may call (a name also allows its sub domains). Empty = any host. */
+      allowedHosts: string[];
+      /** Always ask before a request is sent (in addition to the per-tag flag). */
+      confirmBeforeSend: boolean;
+      /** Upper limit for the timeout of one request, in milliseconds. */
+      maxTimeoutMs: number;
+      /** Let webhook tags fire while the app is in kids mode. */
+      allowInKidsMode: boolean;
+    };
     parental: {
       /** hold_3s gate: how long the button must be held. */
       holdDurationMs: number;

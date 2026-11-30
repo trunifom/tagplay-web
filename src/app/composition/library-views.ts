@@ -51,6 +51,9 @@ export function createLibraryViews(
       folderAction: (path) => media.mediaController.folderAction(path),
       youtubeAction,
       defaultSleepMinutes: config().media.defaultSleepTimerMin,
+      ...(config().features.enableWebhooks
+        ? { webhooks: { timeoutMs: Math.min(5000, config().pwa.webhooks.maxTimeoutMs) } }
+        : {}),
       ...(covers.oembed.isEnabled()
         ? {
             youtubeMeta: async (url: string) => {

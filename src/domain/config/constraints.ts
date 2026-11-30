@@ -125,7 +125,12 @@ const BOOLEAN_SETTINGS: readonly string[] = [
   'pwa.covers.autoFromFolder',
   'pwa.covers.youtubeThumbnails',
   'pwa.share.enabled',
+  'pwa.webhooks.confirmBeforeSend',
+  'pwa.webhooks.allowInKidsMode',
 ];
+
+/** A lower-case host name (letters, digits, dots, hyphens), the form `new URL(...).hostname` produces. */
+export const HOST_PATTERN = '^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$';
 
 /**
  * Supplementary types and value ranges from the settings catalog (spec 6.2) that
@@ -169,6 +174,8 @@ export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   'pwa.youtube.embedWidthPx': { type: 'integer', minimum: 200, maximum: 1920 },
   'pwa.youtube.embedHeightPx': { type: 'integer', minimum: 200, maximum: 1080 },
   'pwa.youtube.oembedTimeoutMs': { type: 'integer', minimum: 1000, maximum: 30000 },
+  'pwa.webhooks.allowedHosts': { type: 'array', items: { type: 'string', pattern: HOST_PATTERN } },
+  'pwa.webhooks.maxTimeoutMs': { type: 'integer', minimum: 1000, maximum: 60000 },
   'pwa.library.defaultSort': { enum: ['name', 'name_desc', 'newest', 'oldest', 'type'] },
   'pwa.library.pageSize': { type: 'integer', minimum: 20, maximum: 500 },
   'pwa.covers.maxEdgePx': { type: 'integer', minimum: 64, maximum: 512 },

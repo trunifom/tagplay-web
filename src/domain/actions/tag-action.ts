@@ -77,10 +77,14 @@ export interface AdminModeAction {
   type: 'modifier_admin_mode';
 }
 
+/** Only plain requests are supported (no custom headers or bodies, so no secrets travel with a tag). */
+export type WebhookMethod = 'GET' | 'POST';
+export const WEBHOOK_METHODS: readonly WebhookMethod[] = ['GET', 'POST'];
+
 export interface WebhookAction {
   type: 'webhook_http';
   url: string;
-  method: string;
+  method: WebhookMethod;
   timeoutMs: number;
   requiresConfirmation: boolean;
   /** Reference to locally stored credentials - never secrets in the tag or export. */
@@ -164,7 +168,7 @@ const FIELD_RULES: Record<ActionType, Record<string, FieldRule>> = {
   modifier_admin_mode: {},
   webhook_http: {
     url: { kind: 'httpsUrl' },
-    method: { kind: 'text' },
+    method: { kind: WEBHOOK_METHODS },
     timeoutMs: { kind: 'posint' },
     requiresConfirmation: { kind: 'bool' },
     credentialRef: { kind: 'text', optional: true },
@@ -185,6 +189,15 @@ function isHttpsUrl(value: unknown): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Lower-case host name of a webhook address, or null when it is not an acceptable one (https only, no
+ * embedded credentials). Used by the executor so it applies the same rule as the validation.
+ */
+export function webhookHost(value: string): string | null {
+  if (!isHttpsUrl(value)) return null;
+  return new URL(value).hostname.toLowerCase();
 }
 
 const isNullableText = (value: unknown): boolean => value === null || typeof value === 'string';

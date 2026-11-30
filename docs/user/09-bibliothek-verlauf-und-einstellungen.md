@@ -19,6 +19,18 @@ Ein geteilter YouTube-Link (Teilen-Funktion) wird beim Tippen auf "Jetzt zuordne
 - **Wo:** Bibliothek, "Zuletzt verwendet" und die Kacheln im Kindermodus (abschaltbar: "Cover im Kindermodus anzeigen").
 - **Titel nachladen:** Fuegst du einen YouTube-Link ein, schlaegt TagPlay den Titel als Namen vor. Dabei wird **nur die Video-Nummer** an YouTube gesendet (ohne Cookies und ohne Herkunft). Ausschalten: Einstellungen -> Medien -> "YouTube-Titel nachladen". Ohne Internet traegst du den Namen selbst ein.
 
+## Webhooks: Tag ruft eine Internet-Adresse auf
+Ein Tag kann z. B. dein Licht ueber Home Assistant schalten. Das ist **standardmaessig aus**:
+1. Einstellungen, "Funktionen & Diagnose": **Webhooks** einschalten.
+2. Optional: unter "Web-App" bei "Webhooks: erlaubte Server" die Server eintragen, die erlaubt sein sollen (z. B. `homeassistant.local`). Leer heisst: jeder Server, aber immer mit Rueckfrage.
+3. Tag auflegen, **Jetzt zuordnen**, Typ **Webhook**, Adresse mit `https://` eingeben, Methode waehlen (GET oder POST).
+Beim Auflegen fragt TagPlay "Webhook senden?" und zeigt Server und Methode (nie die volle Adresse). **Senden** ruft sie auf; **Abbrechen** tut nichts. Die Rueckfrage kannst du pro Tag oder in den Einstellungen ausschalten.
+
+Gut zu wissen:
+- Es werden **keine** Cookies, Zugangsdaten oder persoenlichen Daten mitgeschickt; nur eine einfache Anfrage ohne Inhalt. Die Adresse selbst (oft mit einem geheimen Schluessel) steht im Backup: Backup-Dateien vertraulich behandeln.
+- Ob der Server die Anfrage angenommen hat, kann die App nicht erkennen (Browser-Regel). Gemeldet werden nur Netzwerkfehler und Zeitueberschreitungen.
+- In der Kinderansicht senden Webhook-Tags nichts, solange "Webhooks im Kindermodus" aus ist.
+
 ## Bibliothek
 - **Suche** (waehrend du tippst): Name, Dateiname, Link-ID oder Tag-Nummer. Mehrere Woerter muessen alle vorkommen.
 - **Filter**: Alle, Audio lokal, Video lokal, YouTube Music, YouTube, Steuerkarten, **Fehlerhafte Verknuepfung** (die Datei war beim letzten Scan nicht erreichbar).

@@ -27,6 +27,14 @@ flowchart LR
 | Eingeschleuster Code ueber Namen aus Tags, Dateien oder Links | Alle Texte per textContent (nie innerHTML); im Produktions-Build zusaetzlich eine Content Security Policy (src/pwa/csp.ts): nur eigene Skripte, kein eval, Frames nur YouTube-Embed-Hosts, object-src none | csp.test.ts, tests/e2e-prod (keine CSP-Verletzungen) |
 | Prototype Pollution ueber JSON | verbotene Schluessel in Merge, Pfaden, Repository und Sanitizer | P1-01-Tests |
 
+## Webhooks und Content Security Policy
+Webhook-Tags (`webhook_http`) sind die einzige Stelle, an der die App einen vom Nutzer frei gewaehlten Server anspricht. Deshalb gilt:
+- **Nur mit Absicht aktiv:** `features.enableWebhooks` ist standardmaessig aus; im Kindermodus sind Webhooks gesperrt (`pwa.webhooks.allowInKidsMode`).
+- **Minimale Anfrage:** nur https, keine Zugangsdaten in der Adresse, nur GET/POST, kein Body, keine Header, keine Cookies, kein Referrer, Zeitlimit (`maxTimeoutMs`).
+- **Kontrolle:** Rueckfrage mit Server und Methode; optionale Server-Liste (`allowedHosts`).
+- **CSP-Kompromiss:** `connect-src` muss `https:` erlauben, weil die Ziele erst zur Laufzeit bekannt sind. Skripte bleiben auf `'self'` beschraenkt (kein Inline-/eval-Code), sodass eingeschleuster Text keinen Code ausfuehren und Daten nicht ueber Skripte abfliessen koennen. Die Haltung ist als Risiko R-18 dokumentiert.
+- **Keine Secrets im Export:** Das Feld `credentialRef` bleibt ungenutzt; die Adresse selbst steht im Backup (Nutzerhinweis in der Doku).
+
 ## Randbedingungen
 - Die Domaene nutzt keine Zeit-/Zufalls-Globals direkt (Uhr per Parameter/Injektion) und ist deterministisch testbar.
 - Debounce-Zustand liegt im Speicher; er ueberlebt keinen App-Neustart (gewollt).

@@ -30,3 +30,11 @@ Controller werden neben dem MediaController erzeugt; ein gemeinsames `ActionExec
 ## Stolpersteine
 - Tests in der Bash-Shell des Tools scheiterten ("failed to find the runner"); `npx vitest` aus PowerShell starten.
 - jsdom-Tests brauchen `// @vitest-environment jsdom` in der ersten Zeile.
+
+## Webhooks (webhook_http)
+- `src/app/webhook-controller.ts`: Executor. Reihenfolge der Pruefungen: Funktionsschalter -> Kindermodus -> https ohne Zugangsdaten (`webhookHost`) -> Host-Liste (`hostAllowed`) -> Rueckfrage -> fetch. Rueckfrage "Nein" ist `ok`, kein Fehler. Fehler: `ERR_ACTION_UNAVAILABLE` (blockiert) bzw. `ERR_WEBHOOK_FAILED` (Netz/Zeit).
+- Die Anfrage ist bewusst `mode: 'no-cors'`, `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`, ohne Header/Body: kein Preflight, keine Secrets. Folge: Der Erfolg ist nicht pruefbar (opake Antwort).
+- Die volle Adresse darf nie in Logs, Fehlerdetails oder Dialoge (nur Host); sie kann ein Geheimnis enthalten und steht im Backup (Doku warnt).
+- UI: `ui/shared/webhook-confirm.ts` (Abbrechen hat den Fokus, Escape = Nein), Zuordnen-Dialog zeigt den Typ nur mit `deps.webhooks` (= `features.enableWebhooks`), nie beim Neu-Verknuepfen.
+- CSP `connect-src` enthaelt `https:`; nicht weiter lockern (kein `http:`, kein `*`), `csp.test.ts` prueft das.
+- Neuer Katalog-Steuertyp `hostList` (catalog.ts, settings-panel.ts, `HOST_PATTERN` in constraints.ts): jeder neue Typ braucht Zweige in catalog.test.ts.

@@ -38,7 +38,8 @@
         "ERR_NFC_INVALID_UID",
         "ERR_ACTION_UNAVAILABLE",
         "ERR_INTERNAL",
-        "ERR_BACKUP_TOO_LARGE"
+        "ERR_BACKUP_TOO_LARGE",
+        "ERR_WEBHOOK_FAILED"
       ]
     },
     "category": {

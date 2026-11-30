@@ -17,6 +17,14 @@ describe('content security policy', () => {
     ]);
   });
 
+  it('lets webhooks reach any https server but never plain http or other schemes', () => {
+    const sources = CONTENT_SECURITY_POLICY['connect-src'] ?? [];
+    expect(sources).toContain('https:');
+    expect(sources.some((s) => s === '*' || s.startsWith('http:') || s.startsWith('ws'))).toBe(
+      false,
+    );
+  });
+
   it('allows local playback through blob URLs and nothing else for media', () => {
     expect(CONTENT_SECURITY_POLICY['media-src']).toEqual(["'self'", 'blob:']);
   });

@@ -75,6 +75,11 @@ Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie 
 | "Die Datei ist kein gueltiges Einstellungsprofil" | Nur Profile verwenden, die TagPlay exportiert hat (Dateiendung .json). |
 | Der Tag-Inspektor fehlt | In "Funktionen & Diagnose" ist "Tag-Inspektor" ausgeschaltet. |
 
+## Webhooks
+- **"Diese Aktion ist in den Einstellungen ausgeschaltet..."** beim Auflegen: "Webhooks" ist aus, die Kinderansicht ist aktiv (und "Webhooks im Kindermodus" aus) oder der Server steht nicht in "erlaubte Server".
+- **"Der Webhook konnte nicht gesendet werden"**: keine Internetverbindung, falsche Adresse oder der Server antwortet nicht innerhalb der Wartezeit.
+- **Nichts passiert, obwohl keine Meldung kommt:** Die App sieht nicht, ob der Server die Anfrage angenommen hat. Adresse im Browser oder in der Smart-Home-App pruefen.
+
 ## Kindermodus und Elternsperre
 | Frage / Meldung | Antwort |
 | --- | --- |

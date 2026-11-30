@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 ### Added
+- Webhooks (`webhook_http`): Ein Tag kann eine https-Adresse aufrufen (z. B. Smart-Home/Home Assistant). Standardmaessig aus (`features.enableWebhooks`); nur GET oder POST ohne Header, Body, Cookies und Referrer; Rueckfrage mit Server und Methode vor dem Senden; Abbruch nach Wartezeit; im Kindermodus gesperrt, solange `pwa.webhooks.allowInKidsMode` aus ist; optionale Liste erlaubter Server. Neuer Zuordnen-Typ "Webhook" (nur sichtbar, wenn Webhooks an sind).
+- Neue Web-Einstellungen `pwa.webhooks.allowedHosts`, `confirmBeforeSend`, `maxTimeoutMs`, `allowInKidsMode`; neuer Katalog-Steuertyp `hostList` (Server-Namen, kommagetrennt) in der Einstellungs-GUI.
+- Neuer Fehlercode `ERR_WEBHOOK_FAILED` (Netzwerkfehler/Zeitueberschreitung) mit deutscher Meldung; Schema schemas/errors.v1.schema.json angepasst (Android muss spiegeln).
+### Changed
+- Content Security Policy: `connect-src` erlaubt jetzt `https:` (jeder https-Server), weil ein Webhook ein frei gewaehlter Server sein kann. Bewusster Kompromiss, siehe Risiko R-18 und docs/architecture/05.
+- Webhook-Aktion: `method` ist jetzt auf GET und POST beschraenkt (Backup-Validierung).
 - Bibliothek: Sortierung (Name A–Z/Z–A, zuletzt hinzugefuegt, aelteste, nach Art), Auswahlmodus mit Sammelaktionen (aktivieren, deaktivieren, loeschen mit Rueckfrage, "Alle N auswaehlen" ueber alle Treffer) und seitenweises Zeichnen ("Mehr anzeigen", laedt beim Scrollen nach) fuer grosse Bibliotheken.
 - Neue Einstellungen `pwa.library.defaultSort` und `pwa.library.pageSize`.
 - Cover-Bilder: eigenes Bild pro Tag (im Bearbeiten-Dialog gewaehlt, im Browser auf max. 256 px / JPEG verkleinert und lokal gespeichert), automatisch uebernommen werden das YouTube-Vorschaubild und `cover.jpg`/`folder.png` aus dem Medienordner. Angezeigt in Bibliothek, "Zuletzt verwendet" und den Kacheln der Kinderansicht (`ui.simple.showCoverArt`).

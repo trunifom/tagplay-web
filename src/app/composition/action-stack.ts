@@ -7,6 +7,8 @@ import { ModifierController } from '../modifier-controller';
 import { ParentalController } from '../parental-controller';
 import { ShareController } from '../share-controller';
 import { YouTubeController } from '../youtube-controller';
+import { WebhookController } from '../webhook-controller';
+import { askWebhookConfirm } from '../../ui/shared/webhook-confirm';
 import type { AppContext } from './context';
 import type { InputStack } from './input-stack';
 import type { MediaStack } from './media-stack';
@@ -74,12 +76,22 @@ export function createActionStack(ctx: AppContext, media: MediaStack, input: Inp
     isEnabled: () => config().pwa.share.enabled,
   });
 
-  // One registry for every action type: local media, YouTube and the modification cards.
+  const webhookController = new WebhookController({
+    getSettings: () => {
+      const { features, ui, pwa } = config();
+      return { features, ui, webhooks: pwa.webhooks };
+    },
+    confirm: (request) => askWebhookConfirm(ctx.root, request),
+    fetchFn: (url, init) => fetch(url, init),
+  });
+
+  // One registry for every action type: local media, YouTube, the modification cards and webhooks.
   const registry = new ActionExecutorRegistry(logger);
   for (const registered of [
     mediaController.registerExecutors(registry),
     youtubeController.registerExecutors(registry),
     modifierController.registerExecutors(registry),
+    webhookController.registerExecutors(registry),
   ]) {
     if (!registered.ok) reportIssue(registered.error);
   }
@@ -102,6 +114,7 @@ export function createActionStack(ctx: AppContext, media: MediaStack, input: Inp
     youtubeController,
     parental,
     modifierController,
+    webhookController,
     shareController,
     registry,
     pipeline,

@@ -22,7 +22,9 @@ export type Control =
   | { kind: 'choice'; options: readonly Choice[] }
   | { kind: 'number'; min: number; max: number; step: number; integer: boolean; unit?: string }
   /** A list of whole numbers, edited as comma separated text (e.g. sleep timer presets in minutes). */
-  | { kind: 'intList'; min: number; max: number; unit?: string };
+  | { kind: 'intList'; min: number; max: number; unit?: string }
+  /** A list of lower-case host names, edited as comma separated text; an empty list is allowed. */
+  | { kind: 'hostList'; example: string };
 
 export interface SettingEntry {
   /** Dot path in the effective configuration, e.g. `nfc.debounceMs`. */
@@ -353,7 +355,7 @@ export const SETTINGS_CATALOG: readonly SettingEntry[] = [
     path: 'features.enableWebhooks',
     category: 'experts',
     label: 'Webhooks',
-    help: 'Reserviert für später; hat im Prototyp keine Wirkung.',
+    help: 'Erlaubt Tags, die eine Internet-Adresse aufrufen (z. B. Smart-Home). Standardmäßig aus; Details unter „Webhooks“ im Bereich Web-App.',
     control: bool(),
   },
   {
@@ -604,6 +606,34 @@ export const SETTINGS_CATALOG: readonly SettingEntry[] = [
     category: 'web',
     label: 'Teilen aus anderen Apps',
     help: 'Nimmt Links an, die an TagPlay geteilt werden.',
+    control: bool(),
+  },
+  {
+    path: 'pwa.webhooks.allowedHosts',
+    category: 'web',
+    label: 'Webhooks: erlaubte Server',
+    help: 'Nur diese Server (und ihre Unteradressen) dürfen aufgerufen werden, getrennt durch Komma. Leer = jeder Server (mit Rückfrage).',
+    control: { kind: 'hostList', example: 'homeassistant.local, hooks.example.org' },
+  },
+  {
+    path: 'pwa.webhooks.confirmBeforeSend',
+    category: 'web',
+    label: 'Webhooks: vor dem Senden fragen',
+    help: 'Zeigt vor jedem Aufruf Server und Methode und wartet auf „Senden“.',
+    control: bool(),
+  },
+  {
+    path: 'pwa.webhooks.maxTimeoutMs',
+    category: 'web',
+    label: 'Webhooks: längste Wartezeit',
+    help: 'Nach dieser Zeit wird ein Aufruf abgebrochen (die Zeit des einzelnen Tags wird darauf begrenzt).',
+    control: int(1000, 60000, 'ms', 500),
+  },
+  {
+    path: 'pwa.webhooks.allowInKidsMode',
+    category: 'web',
+    label: 'Webhooks im Kindermodus',
+    help: 'Erlaubt Webhook-Tags auch, wenn die Kinderansicht aktiv ist. Standard: aus.',
     control: bool(),
   },
   {

@@ -52,6 +52,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
     'Diese Aktion ist in den Einstellungen ausgeschaltet oder noch nicht verfügbar.',
   ERR_INTERNAL: 'Ein unerwarteter Fehler ist aufgetreten. Details stehen im Diagnoselog.',
   ERR_BACKUP_TOO_LARGE: 'Die Datei ist zu groß für den Import.',
+  ERR_WEBHOOK_FAILED:
+    'Der Webhook konnte nicht gesendet werden. Bitte Internetverbindung und Adresse prüfen.',
 };
 
 /** Message for a bare error code (e.g. from a stored history row). */
@@ -224,3 +226,13 @@ export const SHARE_TEXT = {
   noPending: 'Es wartet kein geteilter Link auf eine Zuordnung.',
   assigned: (label: string) => `„${label}“ wurde dem Tag zugeordnet.`,
 } as const;
+
+/** Texts of the webhook confirmation dialog. */
+export const WEBHOOK_TEXT = {
+  title: 'Webhook senden?',
+  question: (host: string, method: string): string =>
+    `Dieser Tag möchte eine Anfrage (${method}) an ${host} senden.`,
+  hint: 'Es werden keine Cookies oder persönlichen Daten mitgeschickt.',
+  send: 'Senden',
+  cancel: 'Abbrechen',
+};

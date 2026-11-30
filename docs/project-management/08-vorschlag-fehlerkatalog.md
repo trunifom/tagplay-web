@@ -22,6 +22,7 @@ Status: **In der Web-App umgesetzt** (Schema, Katalog, Meldungen, Mapper, Tests)
 | ERR_ACTION_UNAVAILABLE | config | ja | "Diese Aktion ist in den Einstellungen ausgeschaltet oder noch nicht verfuegbar." |
 | ERR_INTERNAL | config | nein | "Ein unerwarteter Fehler ist aufgetreten. Details stehen im Diagnoselog." |
 | ERR_BACKUP_TOO_LARGE | backup | ja | "Die Datei ist zu gross fuer den Import." |
+| ERR_WEBHOOK_FAILED | config | ja | "Der Webhook konnte nicht gesendet werden. Bitte Internetverbindung und Adresse pruefen." |
 
 Zusaetzlich: `sortMode`-Werte (`default`, `name`, `name_desc`) im Pflichtenheft und im Backup-Schema festschreiben.
 

@@ -157,3 +157,13 @@ Der Kindermodus nutzt ausserdem die Werte aus "Design und Bedienung" (Tippflaech
 | --- | --- | --- |
 | Sortierung beim Oeffnen (`pwa.library.defaultSort`) | name | name, name_desc, newest, oldest, type |
 | Karten pro Seite (`pwa.library.pageSize`) | 60 | 20 bis 500 |
+
+### Webhooks (nur Web-App)
+Webhooks sind nur nutzbar, wenn der Schalter "Webhooks" unter "Funktionen & Diagnose" an ist (Standard: aus).
+
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Erlaubte Server (`pwa.webhooks.allowedHosts`) | leer = jeder Server | Server-Namen, kommagetrennt (ohne https://); Unteradressen sind mit erlaubt |
+| Vor dem Senden fragen (`pwa.webhooks.confirmBeforeSend`) | an | an/aus |
+| Laengste Wartezeit (`pwa.webhooks.maxTimeoutMs`) | 10000 ms | 1000 bis 60000 |
+| Webhooks im Kindermodus (`pwa.webhooks.allowInKidsMode`) | aus | an/aus |

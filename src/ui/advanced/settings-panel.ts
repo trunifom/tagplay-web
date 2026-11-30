@@ -1,6 +1,7 @@
 import { CATEGORIES, entriesOf } from '../../domain/config/catalog';
 import type { CategoryInfo, Control, SettingEntry } from '../../domain/config/catalog';
 import type { ConfigStore } from '../../domain/config/config-store';
+import { HOST_PATTERN } from '../../domain/config/constraints';
 import type { TagPlayError } from '../../domain/errors';
 import type { JsonValue } from '../../domain/json';
 import { getAtPath } from '../../domain/config/paths';
@@ -58,6 +59,7 @@ function describeDefault(control: Control, value: JsonValue | undefined): string
   if (control.kind === 'choice') {
     return control.options.find((option) => option.value === value)?.label ?? asText(value);
   }
+  if (control.kind === 'hostList' && asText(value) === '') return T.anyHost;
   const unit = 'unit' in control && control.unit !== undefined ? ` ${control.unit}` : '';
   return `${asText(value)}${unit}`;
 }
@@ -184,6 +186,22 @@ export function renderSettingsPanel(
         void apply(path, number);
       });
       hintLine.textContent = '';
+    } else if (control.kind === 'hostList') {
+      input.type = 'text';
+      input.placeholder = control.example;
+      input.autocomplete = 'off';
+      input.addEventListener('change', () => {
+        const hosts = input.value
+          .split(',')
+          .map((part) => part.trim().toLowerCase())
+          .filter((part) => part !== '');
+        if (hosts.some((host) => !new RegExp(HOST_PATTERN).test(host))) {
+          showText(T.invalidHosts);
+          refresh(input);
+          return;
+        }
+        void apply(path, hosts);
+      });
     } else {
       input.type = 'text';
       input.inputMode = 'numeric';
