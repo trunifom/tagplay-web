@@ -26,7 +26,10 @@ async function audit(page: Page, label: string): Promise<void> {
   expect(summary, `${label}: ${summary.join(' | ')}`).toEqual([]);
 }
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, browserName }) => {
+  // axe-core is engine independent (it audits the DOM) but crashes headless Firefox ("Page crashed") on these pages;
+  // the audit runs in Chromium and WebKit.
+  test.skip(browserName === 'firefox', 'axe-core crashes headless Firefox');
   await page.goto('/');
   await expect(page.getByRole('tab', { name: /Start & Scan/ })).toBeVisible();
 });

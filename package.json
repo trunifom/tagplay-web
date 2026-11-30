@@ -18,6 +18,7 @@
     "pretest:unit": "npm run sync:config",
     "test:unit": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:e2e:browsers": "node scripts/e2e-browsers.mjs",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test:unit && npm run build",
     "test:e2e:offline": "playwright test -c playwright.prod.config.ts",
     "verify:full": "npm run verify && npm run test:e2e && npm run test:e2e:offline"

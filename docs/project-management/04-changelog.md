@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Added
+- Weitere Browser fuer die E2E-Tests: `PW_BROWSERS=chromium,firefox,webkit` (Standard: nur Chromium) waehlt die Playwright-Projekte (Pixel 7, Desktop Firefox im Handy-Fenster, iPhone 14 = WebKit); `npm run test:e2e:browsers` startet die Suite in Firefox und WebKit; CI-Job `cross-browser` (informativ, `continue-on-error`). Einmalig: `npx playwright install firefox webkit`.
 - Datenschutz-Karte im Bereich Einstellungen (`ui/advanced/privacy-panel.ts`): sagt in einfachen Worten, was auf dem Geraet gespeichert wird und wann die App ins Internet geht (YouTube-Player, Datenschutz-Modus, Titel nachladen, Vorschaubilder, Webhooks) mit dem Live-Zustand jeder Funktion (An/Aus, folgt den Einstellungen) und dem Hinweis, dass sonst nichts uebertragen wird.
 - "Alle lokalen Daten loeschen" (mit Rueckfrage): loescht die gesamte Datenbank (`StorageServices.erase`), den OPFS-Cache und die Sprachspiegelung und laedt die App neu. Musik-/Videodateien bleiben unberuehrt.
 - Import rueckgaengig machen: Vor jedem erfolgreichen Import wird der alte Stand (Zuordnungen, Verlauf, Cover und alle Einstellungen) als Sicherungskopie im Key-Value-Speicher aufgehoben (`backup.undo`, kleine Zusammenfassung `backup.undoInfo`). Im Bereich "Daten & Backup" erscheint "Letzten Import rueckgaengig machen" (mit Rueckfrage); danach ist der Stand vor dem Import wiederhergestellt. Nur der letzte Import ist umkehrbar; Aenderungen seit dem Import gehen dabei verloren.
@@ -30,6 +31,7 @@
 - Medienzugriff-Assistent: Ein Hinweis (Verwaltung) bzw. ein grosser Knopf "Freigeben" (Kinderansicht) erneuert alle Medienordner mit einem Tipp, wenn Chrome die Berechtigung nach einem Neustart vergessen hat; prueft beim Start, beim Zurueckkehren zur App und nach einem Scan-Fehler.
 - Datenbank Schema v3: Tabellen `kv` (App-Zustand) und `covers` (Cover-Bilder); Upgrade von v2 ohne Datenverlust getestet.
 ### Fixed
+- Zuordnen-Dialog: Die Status-Zeile unter dem Link-Feld hat jetzt reservierten Platz. Erscheint der Text beim Verlassen des Feldes, verschob sich der Knopf "Zuordnen" und ein Klick ging verloren (in WebKit reproduziert, durch den Browser-Test gefunden).
 - Nach einem Backup-Import wurde die Bibliothek nicht aktualisiert (`onChanged` war nicht verdrahtet).
 - main.ts aufgeteilt: src/app/composition/ (AppContext, Media-/Eingabe-/Aktions-Stack, Layout, Bibliotheks-Ansichten, Verwaltung, Kinderansicht); main.ts hat jetzt ca. 130 statt 660 Zeilen, Verhalten unveraendert (alle Tests und Browser-Tests gruen).
 - Fehlerkatalog um sechs Codes erweitert (ERR_STORAGE_UNAVAILABLE, ERR_MEDIA_AUTOPLAY_BLOCKED, ERR_NFC_INVALID_UID, ERR_ACTION_UNAVAILABLE, ERR_INTERNAL, ERR_BACKUP_TOO_LARGE) mit deutschen Meldungen; die Notbehelfe sind ersetzt. Schema schemas/errors.v1.schema.json angepasst (Android muss spiegeln).

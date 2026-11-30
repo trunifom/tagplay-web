@@ -25,3 +25,12 @@ Jede Ebene hat in dieser Phase einen Fehler gefunden, den die darunter nicht sah
 
 ## Grenzen
 Fakes ersetzen Hardware nicht (R-11, R-12, R-17). Die Checkliste macht diese Luecke sichtbar; ihre Ergebnisse gehoeren ins Abnahmeprotokoll.
+
+## Browser-Matrix
+| Ebene | Chromium (Pixel 7) | Firefox | WebKit (iPhone 14) |
+| --- | --- | --- | --- |
+| Unit/Integration (jsdom, fake-indexeddb) | Gate | - | - |
+| E2E Dev-Server (`npm run test:e2e`) | Gate | informativ (`test:e2e:browsers`) | informativ |
+| E2E Produktions-Build, Offline/Installierbarkeit | Gate | - | - |
+| axe-Barrierefreiheit | Gate | uebersprungen (axe stuerzt in Firefox ab) | informativ |
+Die Matrix folgt dem Produkt: Web NFC und der Medienordner-Zugriff gibt es nur in Chromium auf Android, daher ist Chromium das Gate; die anderen Engines erkennen engine-spezifische Fehler im uebrigen Code (siehe den gefundenen Klick-Verlust im Zuordnen-Dialog). Echte Geraete (Android-Chrome, NFC) bleiben Aufgabe der manuellen Checkliste.

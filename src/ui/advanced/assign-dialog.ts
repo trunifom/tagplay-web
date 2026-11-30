@@ -269,7 +269,8 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
       urlInput.type = 'url';
       urlInput.placeholder = 'https://…';
       urlInput.autocomplete = 'off';
-      const metaStatus = el('span', STYLE.subtle);
+      // Reserve the line so that the status text appearing on blur cannot shift the buttons (a click would be lost).
+      const metaStatus = el('span', `${STYLE.subtle} block min-h-[1.25rem]`);
       metaStatus.setAttribute('role', 'status');
       metaStatus.setAttribute('aria-live', 'polite');
       field.append(T.youtubeUrl, urlInput, el('span', STYLE.subtle, T.youtubeHint), metaStatus);

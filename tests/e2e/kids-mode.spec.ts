@@ -75,6 +75,8 @@ test('cancelling the gate returns to the kids mode', async ({ page }) => {
 
 test('the kids mode survives a reload (stored on the device)', async ({ page }) => {
   await startKids(page);
+  // The mode is saved before the view switches: wait for the switch, else the reload can beat the save.
+  await expect(kidsView(page)).toBeVisible();
   await page.reload();
   await expect(kidsView(page)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Kindersicherung' })).toBeHidden();
