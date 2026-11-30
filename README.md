@@ -9,6 +9,11 @@ Er validiert das komplette UX-Konzept (Einfacher Kindermodus + Erweiterter Modus
 - Fuer Projektleitung: docs/project-management/README.md
 - Fuer Software-Architekten: docs/architecture/README.md
 
+## Git-Server-Repository
+- GitHub: https://github.com/trunifom/tagplay-web.git (remote `origin`, Branch `main`)
+- Schwesterprojekt: https://github.com/trunifom/tagplay-android.git (eigener Ordner `tagplay-android`, eigenes Repo)
+- KI-Agenten committen nur lokal und pushen niemals; gepusht wird manuell (siehe docs/ai-agents/03-git-workflow.md).
+
 ## Lokaler Schnellstart in VS Code (ab Task P1-01)
 ```bash
 npm install
