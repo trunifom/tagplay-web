@@ -320,6 +320,7 @@ async function main(): Promise<void> {
   const scanRoot = document.createElement('div');
   const kidsRoot = document.createElement('div');
   const mediaRoot = document.createElement('div');
+  const mediaFoldersRoot = document.createElement('div');
   const sleepRoot = document.createElement('div');
   const recentRoot = document.createElement('div');
   const libraryRoot = document.createElement('div');
@@ -331,7 +332,7 @@ async function main(): Promise<void> {
   tabs.panels.start.append(shareRoot, scanRoot, simulatorRoot, recentRoot, mediaRoot, sleepRoot);
   tabs.panels.library.append(libraryRoot);
   tabs.panels.history.append(historyRoot, diagnosticsRoot);
-  tabs.panels.settings.append(statusRoot, settingsRoot, kidsRoot, backupRoot);
+  tabs.panels.settings.append(statusRoot, mediaFoldersRoot, settingsRoot, kidsRoot, backupRoot);
 
   // Shared links: banner + feedback line (assignment result or error).
   renderSharePanel(shareRoot, shareController);
@@ -383,12 +384,15 @@ async function main(): Promise<void> {
       finishTrackDefault: config().media.sleepTimerFinishTrack,
     }),
   });
-  renderMediaPanel(mediaRoot, {
+  // The mini player lives on the start tab, the folder management in the settings tab (two halves of one panel).
+  const mediaPanelDeps = {
     controller: mediaController,
     player: mediaPlayer,
     video,
     getSeekStepSeconds: () => config().media.seekStepSeconds,
-  });
+  };
+  renderMediaPanel(mediaRoot, { ...mediaPanelDeps, part: 'player' });
+  renderMediaPanel(mediaFoldersRoot, { ...mediaPanelDeps, part: 'folders' });
   const simulatorDrawer = renderSimulatorDrawer(simulatorRoot, {
     simulator,
     profiles: SIMULATOR_PROFILES,

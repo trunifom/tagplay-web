@@ -44,7 +44,7 @@ Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie 
 | --- | --- |
 | "Jetzt zuordnen" fehlt | Die Karte erscheint nur nach einem unbekannten Tag. Den Tag erneut auflegen. |
 | "Tag bereits zugeordnet" (Meldung "Eine Einstellung oder Eingabe ist ungueltig") | Dieser Tag hat schon eine Zuordnung. In der Bibliothek bearbeiten oder loeschen. |
-| "Keine abspielbaren Dateien gefunden" | Zuerst im Medien-Bereich einen Ordner hinzufuegen und den Zugriff erlauben. |
+| "Keine abspielbaren Dateien gefunden" | Zuerst unter "Einstellungen & Daten" -> Medienordner einen Ordner hinzufuegen und den Zugriff erlauben. |
 | Eintrag "Datei nicht erreichbar" / "Fehlerhafte Verknuepfung" | Die Datei wurde verschoben oder der Zugriff entzogen. In der Bibliothek **Neu verknuepfen**. |
 | "Erlaubt sind Werte von ... bis ..." | Der eingegebene Wert liegt ausserhalb des Bereichs; die Einstellung bleibt unveraendert. |
 | "Die Datei ist kein gueltiges Einstellungsprofil" | Nur Profile verwenden, die TagPlay exportiert hat (Dateiendung .json). |

@@ -183,25 +183,24 @@ export class BackupService {
     if (!decoded.ok) return decoded;
     const envelope = decoded.value;
 
-    const snapshot = await guard(() => this.readSnapshot());
-    if (!snapshot.ok) return this.fail(snapshot.error);
-    const plan = this.plan(snapshot.value, envelope, mode);
-
-    const written = await guard(() => this.applyPlan(plan));
-    if (!written.ok) return this.fail(written.error);
+    // Read, plan and write in ONE transaction: a scan or an assignment between "read" and "write" can neither be
+    // lost by the plan nor make a rollback drop rows that were added meanwhile.
+    const applied = await guard(() => this.applyImport(envelope, mode));
+    if (!applied.ok) return this.fail(applied.error);
+    const { snapshot, plan } = applied.value;
 
     let settingsApplied = 0;
     let settingsRejected: readonly TagPlayError[] = [];
     if (envelope.settingsOverrides !== undefined) {
       // Only shared roots are accepted - a hand-edited backup must not inject web-only settings.
       const shared = pickKeys(envelope.settingsOverrides, SHARED_SETTINGS_ROOTS);
-      const applied = await this.deps.settings.importSharedOverrides(
+      const imported = await this.deps.settings.importSharedOverrides(
         shared,
         mode === 'replace' ? 'replace' : 'merge',
       );
-      if (!applied.ok) return this.rollback(snapshot.value, applied.error);
-      settingsApplied = applied.value.applied;
-      settingsRejected = applied.value.rejected;
+      if (!imported.ok) return this.rollback(snapshot, imported.error);
+      settingsApplied = imported.value.applied;
+      settingsRejected = imported.value.rejected;
     }
 
     return ok({ mode, ...plan.counts, settingsApplied, settingsRejected });
@@ -217,25 +216,37 @@ export class BackupService {
     });
   }
 
+  /** Reads both tables (call inside a transaction for a consistent view). */
+  private async readTables(): Promise<Snapshot> {
+    const { db } = this.deps;
+    return { mappings: await db.mappings.toArray(), history: await db.history.toArray() };
+  }
+
   /** Consistent read of both tables in one transaction. */
   private readSnapshot(): Promise<Snapshot> {
     const { db } = this.deps;
-    return db.transaction('r', db.mappings, db.history, async () => ({
-      mappings: await db.mappings.toArray(),
-      history: await db.history.toArray(),
-    }));
+    return db.transaction('r', db.mappings, db.history, () => this.readTables());
   }
 
-  /** Writes the plan atomically; any thrown error aborts the whole transaction. */
-  private applyPlan(plan: ImportPlan): Promise<void> {
+  /**
+   * Reads the current data, plans the import and writes the plan in a single read-write transaction. Any thrown
+   * error aborts the whole transaction. Returns the snapshot (for a possible rollback) and the plan.
+   */
+  private applyImport(
+    envelope: BackupEnvelope,
+    mode: BackupImportMode,
+  ): Promise<{ snapshot: Snapshot; plan: ImportPlan }> {
     const { db } = this.deps;
     return db.transaction('rw', db.mappings, db.history, async () => {
+      const snapshot = await this.readTables();
+      const plan = this.plan(snapshot, envelope, mode);
       // Deletes first: in mode "replace" the unique tagKey index must be free before re-inserting.
       await db.mappings.bulkDelete(plan.mappingIdsToDelete);
       if (plan.clearHistory) await db.history.clear();
       await db.mappings.bulkPut(plan.mappingsToPut);
       await db.history.bulkPut(plan.historyToAdd);
       await trimHistory(db, this.deps.getSettings().historyMaxEntries);
+      return { snapshot, plan };
     });
   }
 

@@ -36,4 +36,4 @@ flowchart TB
 - **Tab-Leiste unten** (Daumenreichweite), WAI-ARIA-Tabs mit Roving-Tabindex; Panels behalten ihren Zustand, weil sie nur versteckt werden.
 
 ## Grenzen
-Cover-Bilder, Aufteilen des Medien-Panels (Ordner im Settings-Tab) und Mehrfachauswahl/Sammelaktionen sind nicht Teil von P1-08.
+Cover-Bilder und Mehrfachauswahl/Sammelaktionen sind nicht Teil von P1-08. Das Medien-Panel ist in zwei Haelften geteilt (Player im Start-Tab, Ordner im Settings-Tab).

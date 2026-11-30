@@ -10,5 +10,5 @@
   5. **Ein Zuordnen-Dialog** fuer neue Tags und Re-Link; Aktionen entstehen ueber bestehende Parser und `MediaController`.
   6. **Tab-Leiste mit WAI-ARIA-Tabs**, Auswahl in localStorage (nur Komfort).
   7. **Destruktive Aktionen mit Rueckfrage** (Loeschen, Verlauf leeren, alles zuruecksetzen).
-- Konsequenzen: Neue Einstellungen muessen im Katalog gepflegt werden (R-16). Die Medienordner-Verwaltung bleibt vorerst im Medien-Panel des Start-Tabs.
+- Konsequenzen: Neue Einstellungen muessen im Katalog gepflegt werden (R-16). Das Medien-Panel wird in zwei Haelften gerendert (Player: Start-Tab, Ordner: Settings-Tab).
 - Verworfen: Formular je Einstellung von Hand (hohe Fehlerquote, viel Duplikat); Schema-getriebene Generierung aus settings.v1.schema.json (Schema ist unvollstaendig, siehe R-05); Dateipruefung aller Zuordnungen beim Laden der Bibliothek (braucht Berechtigung/Geste und ist langsam).

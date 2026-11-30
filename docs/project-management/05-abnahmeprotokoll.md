@@ -29,7 +29,7 @@ Der Offline-Test deckte einen echten Fehler auf: Beim Oeffnen ueber `/share-targ
 1. Realgeraete-Test nach docs/project-management/06-geraetetest-checkliste.md durchfuehren und die Tabellen ausfuellen.
 2. Den Export vom Geraet als docs/project-management/archiv/tagplay-web-export-v1-real.json ablegen (Referenz fuer P2-03).
 3. Abweichungen als Risiko oder Fehler eintragen (R-11, R-12, R-13, R-15, R-17 betroffen).
-4. Entscheidung zu den offenen Punkten: Fehlerkatalog-Erweiterungen (R-06, R-09, R-10), Cover-Bilder, Position der Medienordner-Verwaltung, die zwei PDFs in docs/ (noch nicht committed).
+4. Entscheidung zu den offenen Punkten: Fehlerkatalog-Erweiterungen (Vorschlag: 08-vorschlag-fehlerkatalog.md), Cover-Bilder, die zwei PDFs in docs/ (noch nicht committed).
 
 ## P1-08 - UX 2: Erweiterter 4-Tab-Modus, Settings-GUI & Hilfe
 
@@ -58,7 +58,7 @@ Der Offline-Test deckte einen echten Fehler auf: Beim Oeffnen ueber `/share-targ
 - Tag-Inspektor, Diagnoselog, Hilfe (advanced-ui.test.ts)
 
 ### Nicht Teil dieses Tasks / bekannte Abweichungen
-- Die Medienordner-Verwaltung bleibt im Medien-Panel des Start-Tabs (Pflichtenheft nennt den Settings-Tab): kein Funktionsverlust, nur Platzierung.
+- (erledigt nach dem Review) Die Medienordner-Verwaltung liegt jetzt im Tab "Einstellungen & Daten".
 - Cover-Bilder (`coverImageRef`) werden noch nicht geladen; Symbol und Farbe sind einstellbar.
 - Echter Geraetetest, Offline-Test und JSON-Archivexport folgen in P1-09.
 

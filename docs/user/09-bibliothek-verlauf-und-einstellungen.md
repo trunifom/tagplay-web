@@ -7,7 +7,7 @@ Der Erweiterte Modus hat vier Bereiche in der Leiste am unteren Rand. Die Wahl w
 2. Die Karte zeigt "Neuer Tag erkannt". Tippe auf **Jetzt zuordnen** - auch wenn der Tag schon wieder weg ist.
 3. Waehle, was der Tag tun soll:
    - **YouTube / YouTube Music Link**: Link einfuegen. Tracking-Anhaengsel werden entfernt.
-   - **Lokale Datei**: "Medienordner durchsuchen" und eine Datei waehlen (vorher Ordner im Medien-Bereich hinzufuegen).
+   - **Lokale Datei**: "Medienordner durchsuchen" und eine Datei waehlen (vorher unter "Einstellungen & Daten" einen Medienordner hinzufuegen).
    - **Lokaler Ordner als Playlist**: einen Ordner mit Audiodateien waehlen.
    - **Schlummer-Timer**, **Wiedergabe steuern** oder **Admin-Karte**.
 4. Optional einen Namen eingeben (sonst wird einer aus Datei oder Link gebildet) und **Zuordnen** tippen.
@@ -34,4 +34,5 @@ Ein geteilter YouTube-Link (Teilen-Funktion) wird beim Tippen auf "Jetzt zuordne
 - **Zuruecksetzen**: einzelne Einstellung, ganzer Bereich oder alle Einstellungen (mit Rueckfrage). Tag-Zuordnungen und Verlauf bleiben erhalten.
 - **Ungueltige Eingaben** werden erklaert (z. B. "Erlaubt sind Werte von 500 bis 5000") und die Anzeige springt auf den gespeicherten Wert zurueck.
 - **Einstellungsprofil**: exportieren oder importieren (*Zusammenfuehren* oder *Alle Werte ersetzen*). Es enthaelt nur Einstellungen, keine Tags und Dateien. Ungueltige Werte in einer Datei werden uebersprungen und gezaehlt.
+- Oben: **Medienordner** (Ordner hinzufuegen, Zugriff erneuern, entfernen).
 - Darunter: **Kindersicherung** (Kindermodus starten, Elternsperre, PIN) und **Daten & Backup**.

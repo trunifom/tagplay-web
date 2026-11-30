@@ -5,12 +5,12 @@ Leitfaden fuer KI-Agenten. Tests: library-domain, catalog, library-controller, l
 ## Aufbau des Erweiterten Modus (vier Tabs)
 | Tab | Inhalt | Dateien |
 | --- | --- | --- |
-| Start & Scan | geteilter Link, Scan-Panel ("Jetzt zuordnen"), Simulator, "Zuletzt verwendet", Medien-Panel (Ordner + Player), Schlummer-Timer | scan-panel, recent-panel, media-panel |
+| Start & Scan | geteilter Link, Scan-Panel ("Jetzt zuordnen"), Simulator, "Zuletzt verwendet", Medien-Panel (nur Player: `part: 'player'`), Schlummer-Timer | scan-panel, recent-panel, media-panel |
 | Bibliothek | Suche, Filter-Chips, Karten mit Abspielen/Bearbeiten/Neu verknuepfen/Loeschen | library-panel |
 | Verlauf & Diagnose | Verlauf mit Status-Badges und Reparatur, Tag-Inspektor, Diagnoselog-Export, NFC-/Tonie-Hilfe | history-panel, diagnostics-panel |
-| Einstellungen & Daten | Settings-GUI, Kindersicherung, Backup | settings-panel, kids-settings-panel, backup-panel |
+| Einstellungen & Daten | Medienordner (`part: 'folders'`), Settings-GUI, Kindersicherung, Backup | media-panel, settings-panel, kids-settings-panel, backup-panel |
 
-Hinweis: Die Medienordner-Verwaltung steckt im Medien-Panel (Start-Tab), weil es mit dem Player eine Karte bildet. Der Settings-Tab verweist nicht darauf; das Aufteilen ist ein moeglicher Feinschliff.
+Das Medien-Panel wird in zwei Instanzen gerendert (`part: 'player'` im Start-Tab, `part: 'folders'` im Settings-Tab); beide teilen sich Controller und Player.
 
 ## Bausteine
 - **Domaene** `src/domain/library/filter.ts`: `searchLibrary` (alle Woerter muessen in Name, Tag-Schluessel, Aktionstyp oder Aktionstext vorkommen), `matchesFilter`, `brokenMappingIds` (letzter Scan je Mapping war ERR_MEDIA_FILE_NOT_FOUND/PERMISSION_REVOKED), `ACTION_BADGES`, `actionSummary`, `defaultLabel`. `inspector.ts`: `inspectTag` (MSB/LSB, Laenge, Zufalls-UID-Hinweis).

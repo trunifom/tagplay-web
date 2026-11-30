@@ -1,42 +1,18 @@
 # Changelog
 
 ## [Unreleased]
-### Fixed
-- Review: Erweiterter Modus war mit `unlockSessionMinutes = 0` nie erreichbar (Gate bestanden, aber erneute Pruefung lehnte ab).
-- Review: Resume-Position des abgeloesten Titels wurde auf das neue Mapping geschrieben; Position waehrend des Ladens (0) ueberschrieb den Resume-Punkt.
-- Review: Fehlgeschlagener OPFS-Schreibvorgang hinterliess einen leeren Cache-Eintrag, der als Treffer geliefert wurde.
-- Review: Doppelter Start von Web NFC / QR leckte Reader bzw. Timer; Stop waehrend des Starts und Codes nach dem Stoppen wurden nicht beachtet.
-- Review: Schlummer-Timer blieb nach einem neuen Titel auf "finishing"; ladender Titel wurde bei Ablauf nicht gestoppt.
-- Review: Titel geteilter Links (120) ueberstieg das Label-Limit der Bibliothek (80); abgelehnte Eingaben sprangen im fokussierten Feld nicht zurueck.
-### Security
-- Review: Der PIN-Hash verlaesst das Geraet nicht mehr (Backup, Einstellungsprofil, Import ignoriert ihn); PBKDF2-Iterationszahl aus gespeicherten Daten ist auf 1.000.000 begrenzt.
-### Changed
-- Review: Aktualisierung der Bibliothek/Verlauf-Ansichten gebuendelt und im Kindermodus ausgesetzt; Importgroesse wird vor dem Einlesen geprueft; alle Code-Kommentare sind englisch.
 ### Added
+- Vorschlag zur Erweiterung des Fehlerkatalogs: docs/project-management/08-vorschlag-fehlerkatalog.md.
 - Review: Bericht docs/project-management/07-code-review-bericht.md.
 - Review: Content Security Policy fuer den Produktions-Build (src/pwa/csp.ts, per Vite-Plugin in index.html); Offline-Test prueft, dass die App ohne CSP-Verletzungen laeuft.
 - P1-09: Offline-/PWA-Tests gegen den Produktions-Build (tests/e2e-prod, `npm run test:e2e:offline`): Manifest, Service Worker, Offline-Start, Share Target offline.
 - P1-09: JSON-v1-Export aus dem echten App-Ablauf (tests/e2e/backup-export.spec.ts) mit Schema-Validierung; Archiv docs/project-management/archiv (Sample fuer Phase 2).
 - P1-09: Realgeraete-Checkliste (docs/project-management/06-geraetetest-checkliste.md), `npm run verify:full`, Playbook 12.
-### Fixed
-- P1-09: Share Target: Beim Start ueber `/share-target?...` ging der geteilte Link verloren, weil `window.location` nach `history.replaceState` schon geleert war (Fehler "kein gueltiger YouTube-Link"). Pfad und Query werden jetzt vorher gelesen; Unit-Test mit Live-Objekt.
-- P1-08: Erweiterter Modus mit vier Tabs (Start & Scan, Bibliothek, Verlauf & Diagnose, Einstellungen & Daten): barrierefreie Tab-Leiste (Pfeiltasten, Home/End), gemerkte Tab-Wahl.
-- P1-08: Zuordnen-Dialog (YouTube-Link, lokale Datei, Ordner-Playlist, Schlummer-Timer, Wiedergabe-Steuerung, Admin-Karte; Re-Link fuer lokale Medien) mit MediaController.browse/fileAction/folderAction und LibraryController.
-- P1-08: Bibliothek mit Echtzeit-Suche (< 50 ms bei 2000 Tags, per Test), Filter-Chips inkl. "Fehlerhafte Verknuepfung", Karten mit Abspielen, Bearbeiten (Name, aktiv, Symbol, Farbe), Neu verknuepfen und Loeschen mit Rueckfrage.
-- P1-08: Verlauf mit Status-Badges, Paging und Reparatur-Knopf, Tag-Inspektor (MSB/LSB, Zufalls-UID-Analyse), Diagnoselog-Export, NFC-/Tonie-Hilfe, "Zuletzt verwendet"-Kacheln.
-- P1-08: Settings-GUI aus einem Katalog (src/domain/config/catalog.ts, 6 Bereiche, 60+ Einstellungen): Live-Speichern, "geaendert"-Markierung mit Standardwert, Reset je Wert/Bereich/alles, Profil-Export/-Import (Merge/Ersetzen), Eingabepruefung mit Rueckfall auf den gespeicherten Wert.
-- P1-08: Playwright: tests/e2e/advanced-mode.spec.ts (Simulation -> Zuordnung -> Bibliothek -> Verlauf -> Moduswechsel -> Settings -> Export -> Reset -> Import).
-- P1-08: Doku: docs/ai-agents/11-advanced-mode-and-settings.md, docs/architecture/10-erweiterter-modus.md, ADR-012, docs/user/09-bibliothek-verlauf-und-einstellungen.md.
-### Fixed
-- P1-08: "Jetzt zuordnen" verschwand, sobald der Tag entfernt wurde (Simulator: nach 600 ms); die Zuordnung bleibt jetzt angeboten.
-- P1-08: Ein Symbol, das nicht in der Auswahlliste steht (z. B. aus einem Backup), ging beim Bearbeiten verloren.
-- P1-07: Parental Gate: Rechenaufgabe, Gedulds-Geste, 4-stellige PIN (PBKDF2-SHA256, nur Hash gespeichert), Admin-Tag; Fehlversuch-Sperre, Entsperr-Sitzung, Rueckfall auf Rechenaufgabe ohne PIN (kein Aussperren).
-- P1-07: Kinderansicht (src/ui/simple): grosse Single-Tap-Kacheln, Symbole statt Text, Player mit Fortschrittsbalken, Scan-Ring mit Vibration und optionalem Ton, Krabblermodus, freundliche Fehler (Antenne/Schloss), Video im Kindermodus.
-- P1-07: Karte "Kindersicherung" im Erweiterten Modus (Kindermodus starten, Sperrtyp, PIN, Link-Sperre, Kacheln, Krabblermodus, Lautstaerke); Moduswechsel live und dauerhaft (`ui.mode`).
-- P1-07: Settings: pwa.parental.* und pwa.simple.* (Typen, Constraints, Tests); Coverage-Gates fuer src/ui/simple und src/ui/advanced.
-- P1-07: Playwright-Suite (tests/e2e/kids-mode.spec.ts, `npm run test:e2e`) statt Platzhalter.
-- P1-07: Doku: docs/ai-agents/10-kids-mode-and-parental-gate.md, docs/architecture/09-kindermodus-und-elternsperre.md, ADR-011, Nutzerdoku (Kindermodus, Einstellungen, FAQ).
 ### Changed
+- Medienordner-Verwaltung liegt jetzt im Tab "Einstellungen & Daten" (wie im Pflichtenheft), der Mini-Player bleibt im Start-Tab (MediaPanel in zwei Haelften: `part`).
+- Backup-Import liest, plant und schreibt in einer einzigen Transaktion (parallele Scans oder Zuordnungen gehen nicht mehr verloren); die Rollback-Grenze bleibt.
+- Playwright: Zeitlimit 90 s (kalter Dev-Server-Start dauert bis zu 30 s).
+- Review: Aktualisierung der Bibliothek/Verlauf-Ansichten gebuendelt und im Kindermodus ausgesetzt; Importgroesse wird vor dem Einlesen geprueft; alle Code-Kommentare sind englisch.
 - P1-07: Admin-Karte (`modifier_admin_mode`) laeuft ueber den ParentalController (entsperrt ohne Frage, sperrt beim Zurueckwechseln das Gate wieder). Die YouTube-Karte erscheint in beiden Modi.
 - P1-06: YouTube/YT-Music: Intent-URI-Builder (Paket je Dienst, Browser-Fallback, Playlist), Embed-Policy (>= 200x200 px, nocookie), YouTubeController mit 1-Tap-Karte, pausiert lokale Wiedergabe, Sperre im Kindermodus (ERR_YT_BLOCKED_IN_KIDS_MODE).
 - P1-06: Modifikationskarten: SleepTimer (idle/running/finishing, Resume-sicher), ModifierController (Sleep-Timer, Wiedergabesteuerung, Admin-Modus-Umschaltung, Feature-Flags), Player: stopAfterCurrentTrack und Lautstaerkegrenze schaltbar.
@@ -68,14 +44,35 @@
 - docs/PFLICHTENHEFT.md (Master-Pflichtenheft) im Repository abgelegt.
 - Git-Remote origin (https://github.com/trunifom/tagplay-web.git) verknuepft; Git-Workflow dokumentiert (nur lokale Commits, niemals pushen).
 - Initiales Projekt-Grundgeruest, VS-Code-Konfiguration, geteilte JSON-Schemas v1, Projekt-Settingdateien (config/*.json), Test-Fixtures und 4-Saeulen-Dokumentation.
-
+- P1-02: `mapStorageError` nutzt den zentralen ErrorMapper; main.ts protokolliert Config-Probleme ueber den DiagnosticLogger statt per Konsole.
 ### Fixed
+- Review: Erweiterter Modus war mit `unlockSessionMinutes = 0` nie erreichbar (Gate bestanden, aber erneute Pruefung lehnte ab).
+- Review: Resume-Position des abgeloesten Titels wurde auf das neue Mapping geschrieben; Position waehrend des Ladens (0) ueberschrieb den Resume-Punkt.
+- Review: Fehlgeschlagener OPFS-Schreibvorgang hinterliess einen leeren Cache-Eintrag, der als Treffer geliefert wurde.
+- Review: Doppelter Start von Web NFC / QR leckte Reader bzw. Timer; Stop waehrend des Starts und Codes nach dem Stoppen wurden nicht beachtet.
+- Review: Schlummer-Timer blieb nach einem neuen Titel auf "finishing"; ladender Titel wurde bei Ablauf nicht gestoppt.
+- Review: Titel geteilter Links (120) ueberstieg das Label-Limit der Bibliothek (80); abgelehnte Eingaben sprangen im fokussierten Feld nicht zurueck.
+- P1-09: Share Target: Beim Start ueber `/share-target?...` ging der geteilte Link verloren, weil `window.location` nach `history.replaceState` schon geleert war (Fehler "kein gueltiger YouTube-Link"). Pfad und Query werden jetzt vorher gelesen; Unit-Test mit Live-Objekt.
+- P1-08: Erweiterter Modus mit vier Tabs (Start & Scan, Bibliothek, Verlauf & Diagnose, Einstellungen & Daten): barrierefreie Tab-Leiste (Pfeiltasten, Home/End), gemerkte Tab-Wahl.
+- P1-08: Zuordnen-Dialog (YouTube-Link, lokale Datei, Ordner-Playlist, Schlummer-Timer, Wiedergabe-Steuerung, Admin-Karte; Re-Link fuer lokale Medien) mit MediaController.browse/fileAction/folderAction und LibraryController.
+- P1-08: Bibliothek mit Echtzeit-Suche (< 50 ms bei 2000 Tags, per Test), Filter-Chips inkl. "Fehlerhafte Verknuepfung", Karten mit Abspielen, Bearbeiten (Name, aktiv, Symbol, Farbe), Neu verknuepfen und Loeschen mit Rueckfrage.
+- P1-08: Verlauf mit Status-Badges, Paging und Reparatur-Knopf, Tag-Inspektor (MSB/LSB, Zufalls-UID-Analyse), Diagnoselog-Export, NFC-/Tonie-Hilfe, "Zuletzt verwendet"-Kacheln.
+- P1-08: Settings-GUI aus einem Katalog (src/domain/config/catalog.ts, 6 Bereiche, 60+ Einstellungen): Live-Speichern, "geaendert"-Markierung mit Standardwert, Reset je Wert/Bereich/alles, Profil-Export/-Import (Merge/Ersetzen), Eingabepruefung mit Rueckfall auf den gespeicherten Wert.
+- P1-08: Playwright: tests/e2e/advanced-mode.spec.ts (Simulation -> Zuordnung -> Bibliothek -> Verlauf -> Moduswechsel -> Settings -> Export -> Reset -> Import).
+- P1-08: Doku: docs/ai-agents/11-advanced-mode-and-settings.md, docs/architecture/10-erweiterter-modus.md, ADR-012, docs/user/09-bibliothek-verlauf-und-einstellungen.md.
+- P1-08: "Jetzt zuordnen" verschwand, sobald der Tag entfernt wurde (Simulator: nach 600 ms); die Zuordnung bleibt jetzt angeboten.
+- P1-08: Ein Symbol, das nicht in der Auswahlliste steht (z. B. aus einem Backup), ging beim Bearbeiten verloren.
+- P1-07: Parental Gate: Rechenaufgabe, Gedulds-Geste, 4-stellige PIN (PBKDF2-SHA256, nur Hash gespeichert), Admin-Tag; Fehlversuch-Sperre, Entsperr-Sitzung, Rueckfall auf Rechenaufgabe ohne PIN (kein Aussperren).
+- P1-07: Kinderansicht (src/ui/simple): grosse Single-Tap-Kacheln, Symbole statt Text, Player mit Fortschrittsbalken, Scan-Ring mit Vibration und optionalem Ton, Krabblermodus, freundliche Fehler (Antenne/Schloss), Video im Kindermodus.
+- P1-07: Karte "Kindersicherung" im Erweiterten Modus (Kindermodus starten, Sperrtyp, PIN, Link-Sperre, Kacheln, Krabblermodus, Lautstaerke); Moduswechsel live und dauerhaft (`ui.mode`).
+- P1-07: Settings: pwa.parental.* und pwa.simple.* (Typen, Constraints, Tests); Coverage-Gates fuer src/ui/simple und src/ui/advanced.
+- P1-07: Playwright-Suite (tests/e2e/kids-mode.spec.ts, `npm run test:e2e`) statt Platzhalter.
+- P1-07: Doku: docs/ai-agents/10-kids-mode-and-parental-gate.md, docs/architecture/09-kindermodus-und-elternsperre.md, ADR-011, Nutzerdoku (Kindermodus, Einstellungen, FAQ).
 - P1-05: Stoppt oder endet die Wiedergabe, startete derselbe Tag beim naechsten Scan nicht neu, sondern schaltete Pause um bzw. wurde ignoriert; die Scan-Pipeline fragt jetzt playback.isActive() und startet neu.
 - P1-05: Media-Session-attach() setzte beim ersten Aufruf unnoetig null-Handler; ein Fehler bei einem Handler wurde doppelt gemeldet.
 - P1-05: Fehler-Mapper: TypeMismatchError und NotReadableError (Medien) -> ERR_MEDIA_FILE_NOT_FOUND.
 - P1-04: Nach einem fehlgeschlagenen Start (unbekannter Tag, fehlende Datei, ...) togglte derselbe Tag beim naechsten Scan Pause/Weiter; die Entprellung merkt sich jetzt, ob wirklich etwas gestartet wurde (markNotStarted).
 - P1-04: Abbruch des Speichern-Dialogs wird strukturell erkannt (DOMException erbt nicht ueberall von Error).
 - P1-04: Vitest begrenzt die Parallelitaet (`maxWorkers: 8`); bei ueber 35 Testdateien fuehrten unbegrenzt viele jsdom-Worker zu Speicherdruck und sporadischen Worker-Start-Timeouts.
-
-### Changed
-- P1-02: `mapStorageError` nutzt den zentralen ErrorMapper; main.ts protokolliert Config-Probleme ueber den DiagnosticLogger statt per Konsole.
+### Security
+- Review: Der PIN-Hash verlaesst das Geraet nicht mehr (Backup, Einstellungsprofil, Import ignoriert ihn); PBKDF2-Iterationszahl aus gespeicherten Daten ist auf 1.000.000 begrenzt.

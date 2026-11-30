@@ -9,6 +9,9 @@ export default defineConfig({
   fullyParallel: true,
   // The Vite dev server serves hundreds of small modules; few workers keep it (and the browser) responsive.
   workers: 2,
+  // The first page load after a cold dev-server start can take 20-30 s (Vite transforms every module).
+  timeout: 90_000,
+  expect: { timeout: 10_000 },
   retries: 0,
   reporter: [['list']],
   use: {

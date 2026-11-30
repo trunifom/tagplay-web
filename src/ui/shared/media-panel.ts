@@ -33,6 +33,11 @@ export interface MediaPanelDeps {
   video: HTMLElement;
   /** Live setting media.seekStepSeconds, used for the button labels. */
   getSeekStepSeconds: () => number;
+  /**
+   * Which half to render: the folder management (`folders`, settings tab), the mini player (`player`, start tab)
+   * or both in one card (`all`, default). The two halves can be rendered as separate instances.
+   */
+  part?: 'all' | 'player' | 'folders';
 }
 
 export interface MediaPanelHandle {
@@ -98,10 +103,18 @@ const STATUS_TEXT: Record<PlayerSnapshot['status'], string> = {
  * friendly message through `messageForError`.
  */
 export function renderMediaPanel(root: HTMLElement, deps: MediaPanelDeps): MediaPanelHandle {
+  const part = deps.part ?? 'all';
+  const titleId = part === 'all' ? 'media-title' : `media-title-${part}`;
+  const withFolders = part !== 'player';
+  const withPlayer = part !== 'folders';
   const section = el('section', CARD);
-  section.setAttribute('aria-labelledby', 'media-title');
-  const title = el('h2', 'text-xl font-bold', T.title);
-  title.id = 'media-title';
+  section.setAttribute('aria-labelledby', titleId);
+  const title = el(
+    'h2',
+    'text-xl font-bold',
+    part === 'folders' ? T.foldersTitle : part === 'player' ? T.playerTitle : T.title,
+  );
+  title.id = titleId;
 
   const status = el('p', 'text-sm font-medium');
   status.setAttribute('role', 'status');
@@ -131,7 +144,7 @@ export function renderMediaPanel(root: HTMLElement, deps: MediaPanelDeps): Media
   addButton.type = 'button';
   const pickerHint = el('p', SUBTLE, T.pickerUnsupported);
   folders.append(
-    el('h3', 'font-semibold', T.foldersTitle),
+    ...(part === 'all' ? [el('h3', 'font-semibold', T.foldersTitle)] : []),
     el('p', SUBTLE, T.foldersHint),
     list,
     empty,
@@ -144,8 +157,10 @@ export function renderMediaPanel(root: HTMLElement, deps: MediaPanelDeps): Media
   const trackTitle = el('p', 'text-lg font-semibold');
   const trackSubtitle = el('p', SUBTLE);
   const playerStatus = el('p', SUBTLE);
-  deps.video.className = 'w-full max-h-72 rounded-xl bg-black';
-  deps.video.hidden = true;
+  if (withPlayer) {
+    deps.video.className = 'w-full max-h-72 rounded-xl bg-black';
+    deps.video.hidden = true;
+  }
 
   const seek = el('input', 'w-full');
   seek.type = 'range';
@@ -170,7 +185,7 @@ export function renderMediaPanel(root: HTMLElement, deps: MediaPanelDeps): Media
   nextButton.setAttribute('aria-label', T.next);
 
   player.append(
-    el('h3', 'font-semibold', T.playerTitle),
+    ...(part === 'all' ? [el('h3', 'font-semibold', T.playerTitle)] : []),
     trackTitle,
     trackSubtitle,
     playerStatus,
@@ -180,7 +195,9 @@ export function renderMediaPanel(root: HTMLElement, deps: MediaPanelDeps): Media
     controls,
   );
 
-  section.append(title, status, alert, folders, player);
+  section.append(title, status, alert);
+  if (withFolders) section.append(folders);
+  if (withPlayer) section.append(player);
   root.append(section);
 
   // --- rendering -------------------------------------------------------------------------------
@@ -211,6 +228,7 @@ export function renderMediaPanel(root: HTMLElement, deps: MediaPanelDeps): Media
   }
 
   async function refresh(): Promise<void> {
+    if (!withFolders) return; // the player half has no folder list to update
     addButton.hidden = !deps.controller.isPickerSupported();
     pickerHint.hidden = deps.controller.isPickerSupported();
     const roots = await deps.controller.listRoots();
@@ -286,11 +304,13 @@ export function renderMediaPanel(root: HTMLElement, deps: MediaPanelDeps): Media
     deps.player.seekTo(Number(seek.value));
   });
 
-  deps.player.subscribe((event) => {
-    if (event.type === 'error') showError(event.error);
-    else paint(event.snapshot);
-  });
-  paint(deps.player.snapshot());
+  if (withPlayer) {
+    deps.player.subscribe((event) => {
+      if (event.type === 'error') showError(event.error);
+      else paint(event.snapshot);
+    });
+    paint(deps.player.snapshot());
+  }
   void refresh();
   return { refresh };
 }

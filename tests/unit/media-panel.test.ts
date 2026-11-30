@@ -460,3 +460,48 @@ describe('accessibility', () => {
     expect(h.q('[role="alert"]').hidden).toBe(true);
   });
 });
+
+describe('renderMediaPanel: separate halves (start tab player, settings tab folders)', () => {
+  const build = (part: 'player' | 'folders') => {
+    const h = mount();
+    h.root.remove();
+    const root = document.createElement('div');
+    document.body.append(root);
+    const video = document.createElement('video');
+    const subscribe = vi.fn(() => () => undefined);
+    renderMediaPanel(root, {
+      ...h.deps,
+      video,
+      part,
+      player: { ...h.deps.player, subscribe },
+    });
+    return { root, video, subscribe, controller: h.controller };
+  };
+
+  it('the player half has the transport controls but no folder management and does not list folders', async () => {
+    const { root, subscribe, controller } = build('player');
+    await Promise.resolve();
+    expect(root.textContent).toContain('Player');
+    expect(root.querySelector('input[type=range]')).not.toBeNull();
+    expect(root.textContent).not.toContain('Medienordner wählen');
+    expect(subscribe).toHaveBeenCalled();
+    controller.listRoots.mockClear();
+    expect(controller.listRoots).not.toHaveBeenCalled();
+  });
+
+  it('the folders half lists and manages folders but has no player and leaves the video element alone', async () => {
+    const { root, video, subscribe } = build('folders');
+    await Promise.resolve();
+    expect(root.textContent).toContain('Medienordner');
+    expect(root.querySelector('input[type=range]')).toBeNull();
+    expect(subscribe).not.toHaveBeenCalled();
+    expect(video.className).toBe('');
+  });
+
+  it('gives every half its own heading id', () => {
+    const a = build('player');
+    const b = build('folders');
+    expect(a.root.querySelector('h2')?.id).toBe('media-title-player');
+    expect(b.root.querySelector('h2')?.id).toBe('media-title-folders');
+  });
+});

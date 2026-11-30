@@ -40,7 +40,7 @@ Mit kostenlosem YouTube bzw. YouTube Music stoppt die Wiedergabe, sobald der Bil
 ## Lokale Dateien und Ordner
 Seit Task P1-05 kann TagPlay Musik, Hoerspiele und Videos von deinem Geraet abspielen. Nichts wird hochgeladen.
 
-### Tutorial: Medienordner einrichten
+### Tutorial: Medienordner einrichten (Bereich "Einstellungen & Daten")
 1. Im Bereich **Medien** auf **Medienordner waehlen** tippen.
 2. Den Ordner mit deinen Hoerspielen und Videos auswaehlen und den Zugriff erlauben.
 3. Fertig: Der Ordner erscheint in der Liste. Du kannst mehrere Ordner hinzufuegen.

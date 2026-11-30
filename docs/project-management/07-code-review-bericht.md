@@ -27,7 +27,7 @@ Datum: 2026-11-30. Umfang: unabhaengiges Review der kritischen Module (Scan-Pipe
 | 8 | niedrig-mittel | Jeder Scan loeste mehrere vollstaendige Neuladungen aus, auch im Kindermodus; aeltere Ladevorgaenge konnten neuere ueberschreiben | behoben: gebuendelte Aktualisierung (ein Nachlauf statt vieler), nicht im Kindermodus, Sequenz-Token in der Bibliothek, Test |
 | 9 | niedrig | Autoplay-Sperre (NotAllowedError von play()) wurde als "Medienordner-Zugriff entzogen" gemeldet | teilweise: technicalDetail nennt die echte Ursache; ein eigener Fehlercode braucht eine Katalog-Erweiterung (R-09, Vorschlag fuer beide Repos) |
 | 10 | niedrig | Schlummer-Timer: blieb nach einem neuen Titel dauerhaft "finishing"; pausierte nicht, wenn der Titel noch lud | behoben (neuer Titel beendet den Timer; ladender Titel wird gestoppt), 2 Tests |
-| 11 | niedrig | Importgroesse wurde erst nach dem Einlesen geprueft; Snapshot und Import nicht in einer Transaktion | Groessenpruefung vor dem Lesen behoben, Test; die Transaktionsgrenze bleibt als bekannte Einschraenkung (R-10) |
+| 11 | niedrig | Importgroesse wurde erst nach dem Einlesen geprueft; Snapshot und Import nicht in einer Transaktion | behoben: Groessenpruefung vor dem Lesen; Lesen, Planen und Schreiben laufen in einer Transaktion (nur die Rollback-Grenze der Einstellungen bleibt, R-10) |
 | 12 | niedrig | Titel geteilter Links bis 120 Zeichen, Bibliothek erlaubt 80: Speichern danach unmoeglich | behoben (gemeinsame Konstante `MAX_LABEL_LENGTH`), Test |
 | 13 | niedrig | Abgelehnte Eingabe sprang im fokussierten Feld nicht zurueck | behoben, Test |
 
@@ -38,4 +38,4 @@ Datum: 2026-11-30. Umfang: unabhaengiges Review der kritischen Module (Scan-Pipe
 Der Code ist durchgaengig defensiv (Result-Typen, begruendete catch-Bloecke, Grenzwert-Fallback, atomarer Import, Freigabe aller Object-URLs). Die gefundenen Fehler lagen fast alle an **Grenzen zwischen Komponenten**, wo Zustand gelesen wird, nachdem er sich geaendert hat (Funde 1, 2, 3, 5, 7, 8 und der Share-Target-Fehler aus P1-09). Lehre fuer neue Arbeit: Reihenfolge von "Zustand setzen" und "Aktion ausloesen" explizit testen und bei Eingaben mit Lebenszyklus (Start/Stop) immer den parallelen Aufruf pruefen.
 
 ## Offen
-- Transaktionsgrenze beim Backup-Import (Fund 11, Rest), Autoplay-Fehlercode (Fund 9, Katalog), echter Geraetetest (R-17).
+- Rollback-Grenze beim Backup-Import (Einstellungen liegen nicht in der DB-Transaktion, R-10), Autoplay-Fehlercode (Fund 9, siehe 08-vorschlag-fehlerkatalog.md), echter Geraetetest (R-17).
