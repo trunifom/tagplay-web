@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 ### Added
+- Import rueckgaengig machen: Vor jedem erfolgreichen Import wird der alte Stand (Zuordnungen, Verlauf, Cover und alle Einstellungen) als Sicherungskopie im Key-Value-Speicher aufgehoben (`backup.undo`, kleine Zusammenfassung `backup.undoInfo`). Im Bereich "Daten & Backup" erscheint "Letzten Import rueckgaengig machen" (mit Rueckfrage); danach ist der Stand vor dem Import wiederhergestellt. Nur der letzte Import ist umkehrbar; Aenderungen seit dem Import gehen dabei verloren.
+- Neue Einstellung `pwa.backup.undoMaxMb` (Standard 25, 0 = aus): groessere Staende werden nicht aufgehoben; der Import meldet das (`ImportReport.undoAvailable`).
+- Rollback bei fehlgeschlagenem Import stellt jetzt auch die Cover-Bilder wieder her (vorher nur Zuordnungen und Verlauf). Der Einstellungs-Store schreibt Importe in einem Commit (alles oder nichts); damit ist der Import ueber Datenbank und Einstellungen hinweg abgesichert (R-10 geschlossen).
+- `BackupSettingsPort` um `snapshotOverrides` und `restoreOverrides` erweitert (Sicherung/Wiederherstellung aller Overrides, die PIN dieses Geraets bleibt unveraendert).
 - Sprachen: Die Oberflaeche gibt es auf Deutsch und Englisch (Einstellung `pwa.language`: Automatisch/Deutsch/English, Standard Deutsch, Eintrag "Sprache / Language" unter "Design & Bedienung"). Ein Wechsel laedt die App einmal neu, damit nichts gemischt erscheint; die Wahl wird auch in localStorage gespiegelt, damit der naechste Start die Sprache vor dem Laden der Einstellungen kennt. `<html lang>` folgt der Sprache.
 - Uebersetzungsschicht `src/ui/shared/i18n.ts`: `localized(de, en)` liefert ein Objekt, das je nach aktiver Sprache liest; Aufrufstellen bleiben unveraendert, der Compiler erzwingt gleiche Form (`Shape`). Einstellungskatalog-Uebersetzungen in `src/ui/advanced/catalog-texts.ts`.
 - Darstellung (Web-Einstellungen `pwa.appearance.*`, Bereich "Design & Bedienung"): "Farbwelt" mit fuenf Voreinstellungen (Meer, Wald, Sonnenuntergang, Beere, Schiefer) oder eigener Farbe, "Schriftgroesse" (0,85 bis 1,5) und "Gut lesbare Schrift" (breite Schrift, mehr Buchstaben- und Zeilenabstand). Wirkt sofort, ohne Neustart.

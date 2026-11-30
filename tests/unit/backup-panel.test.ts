@@ -43,6 +43,7 @@ const report = (overrides: Partial<ImportReport> = {}): ImportReport => ({
   historyAdded: 2,
   settingsApplied: 4,
   coversApplied: 0,
+  undoAvailable: false,
   settingsRejected: [],
   ...overrides,
 });
@@ -487,5 +488,88 @@ describe('accessibility', () => {
     expect(h.q('label[for="backup-file"]').textContent).toBe('Backup-Datei auswählen');
     expect(h.q('[role="status"]').getAttribute('aria-live')).toBe('polite');
     expect(h.q('[role="alert"]').hidden).toBe(true);
+  });
+});
+
+describe('backup panel: undo the last import', () => {
+  const info = { createdAt: '2026-11-30T09:00:00Z', mappings: 3, history: 2 };
+  const lastButton = (root: HTMLElement, text: string): HTMLButtonElement => {
+    const found = [...root.querySelectorAll('button')].filter((b) => b.textContent === text).at(-1);
+    if (found === undefined) throw new Error();
+    return found;
+  };
+  const undoBlock = (root: HTMLElement): HTMLElement | null =>
+    root.querySelector<HTMLElement>('[role=group][aria-label="Letzten Import rückgängig machen"]');
+  const withUndo = (state: { available: typeof info | null }, undoLastImport: BackupUndo) =>
+    mount({
+      backup: {
+        exportFile: vi.fn(),
+        previewImport: vi.fn(async (_t: string, mode: BackupImportMode) => ok(preview({ mode }))),
+        importBackup: vi.fn(async () => {
+          state.available = info;
+          return ok(report({ undoAvailable: true }));
+        }),
+        undoInfo: vi.fn(async () => ok(state.available)),
+        undoLastImport,
+      },
+    });
+  type BackupUndo = NonNullable<BackupPanelDeps['backup']['undoLastImport']>;
+
+  it('stays hidden without undo support or without a safety copy', async () => {
+    const plain = mount();
+    await flush();
+    expect(undoBlock(plain.root)).toBeNull();
+    const state = { available: null as typeof info | null };
+    const empty = withUndo(state, vi.fn());
+    await flush();
+    expect(undoBlock(empty.root)?.hidden).toBe(true);
+  });
+
+  it('offers the undo after an import, asks first, can be cancelled and restores on confirmation', async () => {
+    const state = { available: null as typeof info | null };
+    const undoLastImport = vi.fn<BackupUndo>(async () => {
+      state.available = null;
+      return ok(info);
+    });
+    const h = withUndo(state, undoLastImport);
+    await flush();
+    await h.chooseFile();
+    buttonByText(h.root, 'Jetzt importieren').click();
+    await flush();
+    expect(h.root.textContent).toContain('aufgehoben');
+    expect(h.root.textContent).toContain('3 Zuordnung(en), 2 Verlaufseinträge');
+    const changedAfterImport = vi.mocked(h.deps.onChanged ?? vi.fn()).mock.calls.length;
+
+    buttonByText(h.root, 'Import rückgängig machen').click();
+    expect(undoLastImport).not.toHaveBeenCalled(); // asks first
+    lastButton(h.root, 'Abbrechen').click();
+    expect(buttonByText(h.root, 'Import rückgängig machen').hidden).toBe(false);
+
+    buttonByText(h.root, 'Import rückgängig machen').click();
+    buttonByText(h.root, 'Ja, zurückholen').click();
+    await flush();
+    expect(undoLastImport).toHaveBeenCalledTimes(1);
+    expect(h.root.textContent).toContain('wiederhergestellt');
+    expect(undoBlock(h.root)?.hidden).toBe(true); // used up -> hidden
+    expect(vi.mocked(h.deps.onChanged ?? vi.fn()).mock.calls.length).toBe(changedAfterImport + 1);
+  });
+
+  it('says so when no safety copy was kept, and shows a failing undo as a friendly error', async () => {
+    const state = { available: info as typeof info | null };
+    const failing = vi.fn<BackupUndo>(async () => err(createError('ERR_STORAGE_UNAVAILABLE')));
+    const h = withUndo(state, failing);
+    (h.deps.backup.importBackup as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
+      ok(report({ undoAvailable: false })),
+    );
+    await flush();
+    await h.chooseFile();
+    buttonByText(h.root, 'Jetzt importieren').click();
+    await flush();
+    expect(h.root.textContent).toContain('nicht aufgehoben');
+
+    buttonByText(h.root, 'Import rückgängig machen').click();
+    buttonByText(h.root, 'Ja, zurückholen').click();
+    await flush();
+    expect(h.root.querySelector('[role=alert]')?.textContent).toContain('lokale Speicher');
   });
 });

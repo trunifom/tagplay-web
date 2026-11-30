@@ -123,6 +123,8 @@ export interface EffectiveConfig {
       defaultImportMode: BackupImportMode;
       confirmDestructiveImport: boolean;
       maxImportFileMb: number;
+      /** Largest safety copy kept for "undo last import" in MB; 0 = no undo. */
+      undoMaxMb: number;
       fileNamePrefix: string;
     };
     history: { pageSize: number };

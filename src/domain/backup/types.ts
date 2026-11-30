@@ -100,4 +100,6 @@ export interface ImportReport extends ImportCounts {
   coversApplied: number;
   /** Settings values that were dropped (invalid/out of range) - non-fatal. */
   settingsRejected: readonly TagPlayError[];
+  /** True when a safety copy of the data before this import was kept ("undo last import"). */
+  undoAvailable: boolean;
 }

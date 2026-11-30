@@ -165,6 +165,16 @@ export const BACKUP_TEXT = localized(
     confirmButton: 'Jetzt importieren',
     cancelButton: 'Abbrechen',
     importDone: 'Import abgeschlossen.',
+    undoTitle: 'Letzten Import rückgängig machen',
+    undoInfo: (when: string, mappings: number, history: number): string =>
+      `Vor dem Import am ${when} wurde der alte Stand aufgehoben (${mappings} Zuordnung(en), ${history} Verlaufseinträge).`,
+    undoWarning: 'Alle Änderungen seit diesem Import gehen verloren.',
+    undoButton: 'Import rückgängig machen',
+    undoConfirm: 'Ja, zurückholen',
+    undoDone: 'Der Stand vor dem Import wurde wiederhergestellt.',
+    undoKept: 'Der alte Stand wurde zum Rückgängigmachen aufgehoben.',
+    undoSkipped:
+      'Der alte Stand wurde nicht aufgehoben (zu groß oder in den Einstellungen ausgeschaltet). Rückgängigmachen ist nicht möglich.',
     importDoneSettingsRejected: (n: number): string =>
       `${n} ungültige Einstellung(en) wurden ignoriert.`,
     importCancelled: 'Import abgebrochen.',
@@ -214,6 +224,16 @@ export const BACKUP_TEXT = localized(
     confirmButton: 'Import now',
     cancelButton: 'Cancel',
     importDone: 'Import complete.',
+    undoTitle: 'Undo last import',
+    undoInfo: (when: string, mappings: number, history: number): string =>
+      `The old state from before the import on ${when} was kept (${mappings} ${mappings === 1 ? 'assignment' : 'assignments'}, ${history} history ${history === 1 ? 'entry' : 'entries'}).`,
+    undoWarning: 'All changes made since this import will be lost.',
+    undoButton: 'Undo import',
+    undoConfirm: 'Yes, restore',
+    undoDone: 'The state before the import was restored.',
+    undoKept: 'The old state was kept so the import can be undone.',
+    undoSkipped:
+      'The old state was not kept (too large or switched off in the settings). Undoing is not possible.',
     importDoneSettingsRejected: (n: number): string =>
       `${n} invalid ${n === 1 ? 'setting was' : 'settings were'} ignored.`,
     importCancelled: 'Import cancelled.',

@@ -65,3 +65,28 @@ Versionsregel: bestehende Versionen sind unveränderlich, jede Änderung ist ein
 
 ## Performance (Pflichtenheft 9.1)
 `getByTagKey` nutzt den Unique-Index (Scan-Hot-Path, L02). Die Suche (L04) arbeitet im Speicher auf der geladenen Liste; die Messung mit 2.000 Tags liegt als Test vor (library-domain.test.ts, P1-08, < 50 ms). Export/Import (L03) laufen als je eine Transaktion.
+
+## Import mit Rueckgaengig-Funktion
+```mermaid
+sequenceDiagram
+  participant UI as Backup-Panel
+  participant S as BackupService
+  participant DB as IndexedDB
+  participant C as ConfigStore
+  UI->>S: importBackup(text, mode)
+  S->>S: validieren (nichts geschrieben bei Fehler)
+  S->>DB: Transaktion: Snapshot lesen, planen, schreiben
+  S->>C: snapshotOverrides, dann importSharedOverrides (ein Commit)
+  alt Einstellungen scheitern
+    S->>DB: Rollback aus Snapshot (Zuordnungen, Verlauf, Cover)
+    S-->>UI: Fehler
+  else Erfolg
+    S->>DB: kv backup.undo + backup.undoInfo (wenn klein genug)
+    S-->>UI: Report (undoAvailable)
+  end
+  UI->>S: undoLastImport()
+  S->>DB: Transaktion: alten Stand zurueckschreiben
+  S->>C: restoreOverrides
+  S->>DB: Kopie entfernen
+```
+Die Sicherungskopie liegt im KV-Speicher (nicht im Backup/Export) und ist auf `pwa.backup.undoMaxMb` begrenzt. Es gibt genau eine Kopie (der letzte Import), damit der Speicherbedarf beschraenkt bleibt.

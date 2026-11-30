@@ -194,6 +194,10 @@ export const ENTRY_EN: Record<string, { label: string; help: string }> = {
     label: 'Largest import file',
     help: 'Larger files are rejected.',
   },
+  'pwa.backup.undoMaxMb': {
+    label: 'Undo import: largest safety copy',
+    help: 'Before every import the old state is kept for restoring if it is not larger than this. 0 switches it off.',
+  },
   'pwa.history.pageSize': {
     label: 'History: entries per page',
     help: 'How many rows "Load more" adds.',

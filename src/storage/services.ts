@@ -66,6 +66,7 @@ export function createStorageServices(deps: StorageServicesDeps): StorageService
       fileNamePrefix: config().pwa.backup.fileNamePrefix,
       maxImportFileMb: config().pwa.backup.maxImportFileMb,
       historyMaxEntries: config().storage.historyMaxEntries,
+      undoMaxMb: config().pwa.backup.undoMaxMb,
     }),
     onIssue: (issue) => deps.logger?.logError(issue),
   });

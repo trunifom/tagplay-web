@@ -26,6 +26,17 @@ export function createConfigBackupPort(store: ConfigStore): BackupSettingsPort {
       return shared;
     },
 
+    snapshotOverrides: () => structuredClone(store.getSnapshot().overrides),
+
+    async restoreOverrides(overrides) {
+      // "replace" swaps all overrides; device-local secrets already on this device are kept by the store.
+      const restored = await store.importProfile(
+        { schemaVersion: PROFILE_SCHEMA_VERSION, kind: PROFILE_KIND, overrides },
+        'replace',
+      );
+      return restored.ok ? ok(undefined) : err(restored.error);
+    },
+
     async importSharedOverrides(overrides, mode) {
       // In "replace" mode the store replaces ALL overrides; carry the web-only ones over explicitly.
       const kept =

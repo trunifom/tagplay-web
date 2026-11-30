@@ -474,6 +474,13 @@ export const SETTINGS_CATALOG: readonly SettingEntry[] = [
     control: int(1, 100, 'MB'),
   },
   {
+    path: 'pwa.backup.undoMaxMb',
+    category: 'web',
+    label: 'Import rückgängig: größte Sicherungskopie',
+    help: 'Vor jedem Import wird der alte Stand zum Zurückholen aufgehoben, wenn er nicht größer ist. 0 schaltet das ab.',
+    control: int(0, 200, 'MB'),
+  },
+  {
     path: 'pwa.history.pageSize',
     category: 'web',
     label: 'Verlauf: Einträge pro Seite',

@@ -1,11 +1,12 @@
 import type { SaveOutcome } from '../../adapters/file-saver';
-import type { BackupFile, ImportPreview } from '../../storage/backup-service';
+import type { BackupFile, ImportPreview, UndoInfo } from '../../storage/backup-service';
 import type { ImportReport } from '../../domain/backup/types';
 import type { BackupImportMode } from '../../domain/config/types';
 import { createError } from '../../domain/errors';
 import type { TagPlayError } from '../../domain/errors';
 import type { Result } from '../../domain/result';
 import type { PersistenceStatus, StorageUsage } from '../../storage/storage-health';
+import { getLanguage } from './i18n';
 import { BACKUP_TEXT as T, messageForError } from './strings';
 
 /** What the panel needs from the rest of the app (all injectable, so the panel is unit-testable). */
@@ -16,6 +17,9 @@ export interface BackupPanelDeps {
     exportFile(): Promise<Result<BackupFile>>;
     previewImport(text: string, mode: BackupImportMode): Promise<Result<ImportPreview>>;
     importBackup(text: string, mode: BackupImportMode): Promise<Result<ImportReport>>;
+    /** Summary of the last import that can be undone (omit to hide the undo block). */
+    undoInfo?(): Promise<Result<UndoInfo | null>>;
+    undoLastImport?(): Promise<Result<UndoInfo>>;
   };
   health: {
     getUsage(): Promise<Result<StorageUsage>>;
@@ -162,7 +166,32 @@ export function renderBackupPanel(root: HTMLElement, deps: BackupPanelDeps): Bac
     dialog,
   );
 
+  // --- undo block (only visible while a safety copy of the last import exists) ---------------------
+  const undoBlock = el('div', 'flex flex-col gap-2 rounded-xl border border-current p-4');
+  undoBlock.hidden = true;
+  undoBlock.setAttribute('role', 'group');
+  undoBlock.setAttribute('aria-label', T.undoTitle);
+  const undoText = el('p', SUBTLE);
+  const undoWarning = el('p', 'text-sm font-semibold', T.undoWarning);
+  const undoButton = el('button', BUTTON_SECONDARY, T.undoButton);
+  undoButton.type = 'button';
+  const undoConfirm = el('button', BUTTON, T.undoConfirm);
+  undoConfirm.type = 'button';
+  const undoCancel = el('button', BUTTON_SECONDARY, T.cancelButton);
+  undoCancel.type = 'button';
+  const undoRow = el('div', 'flex flex-wrap gap-3');
+  undoRow.hidden = true;
+  undoRow.append(undoConfirm, undoCancel);
+  undoBlock.append(
+    el('h3', 'font-semibold', T.undoTitle),
+    undoText,
+    undoWarning,
+    undoButton,
+    undoRow,
+  );
+
   section.append(title, status, alert, storageBlock, exportBlock, importBlock);
+  if (deps.backup.undoInfo !== undefined) section.append(undoBlock);
   root.append(section);
 
   // --- behaviour -----------------------------------------------------------------------------
@@ -196,6 +225,49 @@ export function renderBackupPanel(root: HTMLElement, deps: BackupPanelDeps): Bac
       persistButton.hidden = true;
     }
   }
+
+  /** Shows or hides the undo block depending on whether a safety copy of the last import exists. */
+  async function refreshUndo(): Promise<void> {
+    if (deps.backup.undoInfo === undefined) return;
+    const info = await deps.backup.undoInfo();
+    if (!info.ok || info.value === null) {
+      undoBlock.hidden = true;
+      return;
+    }
+    const when = new Date(info.value.createdAt).toLocaleString(
+      getLanguage() === 'en' ? 'en-US' : 'de-CH',
+    );
+    undoText.textContent = T.undoInfo(when, info.value.mappings, info.value.history);
+    undoRow.hidden = true;
+    undoButton.hidden = false;
+    undoBlock.hidden = false;
+  }
+
+  undoButton.addEventListener('click', () => {
+    undoButton.hidden = true;
+    undoRow.hidden = false;
+    undoCancel.focus();
+  });
+  undoCancel.addEventListener('click', () => {
+    undoRow.hidden = true;
+    undoButton.hidden = false;
+  });
+  undoConfirm.addEventListener('click', () => {
+    void (async () => {
+      if (deps.backup.undoLastImport === undefined) return;
+      undoConfirm.disabled = true;
+      const result = await deps.backup.undoLastImport();
+      undoConfirm.disabled = false;
+      if (!result.ok) {
+        showError(result.error);
+        return;
+      }
+      showStatus(T.undoDone);
+      deps.onChanged?.();
+      await refreshUndo();
+      await refresh();
+    })();
+  });
 
   function closeDialog(): void {
     pendingText = null;
@@ -290,10 +362,16 @@ export function renderBackupPanel(root: HTMLElement, deps: BackupPanelDeps): Bac
     }
     closeDialog();
     const rejected = result.value.settingsRejected.length;
-    showStatus(
-      rejected > 0 ? `${T.importDone} ${T.importDoneSettingsRejected(rejected)}` : T.importDone,
-    );
+    const base =
+      rejected > 0 ? `${T.importDone} ${T.importDoneSettingsRejected(rejected)}` : T.importDone;
+    // Only mention the undo when this panel offers it at all.
+    const undoNote =
+      deps.backup.undoInfo === undefined
+        ? ''
+        : ` ${result.value.undoAvailable ? T.undoKept : T.undoSkipped}`;
+    showStatus(`${base}${undoNote}`);
     deps.onChanged?.();
+    await refreshUndo();
     await refresh();
   }
 
@@ -345,5 +423,6 @@ export function renderBackupPanel(root: HTMLElement, deps: BackupPanelDeps): Bac
   });
 
   void refresh();
+  void refreshUndo();
   return { refresh };
 }

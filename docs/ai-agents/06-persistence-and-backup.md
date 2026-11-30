@@ -45,3 +45,10 @@ Doppeltes Mapping fuer denselben Tag und unbekannte Mapping-ID: `ERR_CONFIG_SCHE
 - Tabelle `kv` (key, value): App-Zustand, kein Teil des Backups (`app.firstRunAt`, `backup.lastAt`, `backup.reminderSnoozedUntil`, spaeter Spielzeit). Zugriff nur ueber `KvRepository` (Result, nie werfen).
 - Tabelle `covers` (id, dataUri, createdAt): Cover-Bilder als kleine, validierte Data-URIs (jpeg/png/webp, <= 200.000 Zeichen); Zugriff ueber `CoverRepository`.
 - Regel: Neue Tabellen immer als neue Dexie-Version, bestehende Versionen nie aendern; Upgrade-Test in db-schema.test.ts.
+
+## Import: Rollback und "rueckgaengig" (R-10)
+- `importBackup`: validieren -> eine Dexie-Transaktion (lesen, planen, schreiben; liest zusaetzlich die Cover als Snapshot) -> Einstellungen (ein ConfigStore-Commit = alles oder nichts) -> bei Fehler `rollback` (Zuordnungen, Verlauf **und Cover** aus dem Snapshot) -> bei Erfolg `saveUndo`.
+- `saveUndo` legt `backup.undo` (voller Stand inkl. Cover und aller Overrides) und `backup.undoInfo` (Datum, Zahlen) im KV ab, nur wenn die Groesse `pwa.backup.undoMaxMb` nicht uebersteigt; sonst wird eine aeltere Kopie geloescht (sie waere irrefuehrend). Fehler beim Speichern gehen nur ins Diagnoselog (`undoAvailable: false`), der Import bleibt gueltig.
+- `undoLastImport`: eine Transaktion (Zuordnungen, Verlauf, Cover leeren und neu schreiben), dann `settings.restoreOverrides`; erst nach Erfolg werden die KV-Eintraege entfernt, bei einem Fehler bleibt die Kopie erhalten (Wiederholen moeglich). `undoInfo` liest nur die kleine Zusammenfassung (UI-Refresh darf nicht die ganze Kopie parsen).
+- `createConfigBackupPort`: `snapshotOverrides` (Kopie aller Overrides) und `restoreOverrides` (`importProfile` im Modus replace; Geraete-Geheimnisse wie der PIN-Hash bleiben).
+- Die Sicherungskopie ist Geraetezustand: nicht exportieren, nicht in Profile. Das Backup-Panel zeigt den Block nur, wenn `deps.backup.undoInfo` existiert.

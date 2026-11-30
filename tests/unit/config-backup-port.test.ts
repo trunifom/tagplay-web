@@ -95,3 +95,40 @@ describe('config backup port: the PIN hash stays on the device', () => {
     expect(exported).toMatchObject({ kids: { maxVolumePercent: 40 } });
   });
 });
+
+describe('config backup port: snapshot and restore (undo of an import)', () => {
+  it('snapshots ALL overrides (shared and web-only) as a copy and restores them exactly', async () => {
+    await store.setOverride('ui.mode', 'simple');
+    await store.setOverride('pwa.history.pageSize', 20);
+    const port = createConfigBackupPort(store);
+    const snapshot = port.snapshotOverrides();
+    expect(snapshot).toEqual({ ui: { mode: 'simple' }, pwa: { history: { pageSize: 20 } } });
+
+    await port.importSharedOverrides({ nfc: { sameTagPolicy: 'ignore' } }, 'replace');
+    expect(store.getSnapshot().overrides).not.toEqual(snapshot);
+    expect(snapshot).toEqual({ ui: { mode: 'simple' }, pwa: { history: { pageSize: 20 } } }); // a copy
+
+    expect((await port.restoreOverrides(snapshot)).ok).toBe(true);
+    expect(store.getSnapshot().overrides).toEqual(snapshot);
+  });
+
+  it('keeps the PIN hash of this device when restoring', async () => {
+    await store.setOverride('kids.pinHash', 'pbkdf2-sha256$1000$c2FsdA==$aGFzaA==');
+    const port = createConfigBackupPort(store);
+    const snapshot = port.snapshotOverrides();
+    await store.setOverride('ui.mode', 'simple');
+    expect((await port.restoreOverrides(snapshot)).ok).toBe(true);
+    expect(store.getSnapshot().overrides).toMatchObject({
+      kids: { pinHash: 'pbkdf2-sha256$1000$c2FsdA==$aGFzaA==' },
+    });
+    expect(store.getSnapshot().overrides).not.toHaveProperty('ui');
+  });
+
+  it('returns the store error when restoring fails', async () => {
+    const port = createConfigBackupPort(store);
+    repo.failSave = true;
+    expect(errorCode(await port.restoreOverrides({ ui: { mode: 'simple' } }))).toBe(
+      'ERR_STORAGE_QUOTA_EXCEEDED',
+    );
+  });
+});

@@ -15,10 +15,10 @@ import { usedCoverIds } from '../domain/covers/cover';
 import { createError } from '../domain/errors';
 import type { TagPlayError } from '../domain/errors';
 import { isJsonObject } from '../domain/json';
-import type { JsonObject } from '../domain/json';
+import type { JsonObject, JsonValue } from '../domain/json';
 import { err, ok } from '../domain/result';
 import type { Result } from '../domain/result';
-import type { TagPlayDb } from './db';
+import type { CoverRow, TagPlayDb } from './db';
 import { guard, guardResult } from './guard';
 import { trimHistory } from './history-repository';
 
@@ -31,6 +31,10 @@ const BYTES_PER_MB = 1024 * 1024;
 export interface BackupSettingsPort {
   /** Current overrides, restricted to the roots shared with tagplay-android. */
   exportSharedOverrides(): JsonObject;
+  /** All current overrides (shared and web-only), taken before an import so it can be undone. */
+  snapshotOverrides(): JsonObject;
+  /** Puts the overrides of `snapshotOverrides` back (device-local secrets stay as they are). */
+  restoreOverrides(overrides: JsonObject): Promise<Result<void>>;
   /** Applies imported shared overrides. `replace` must keep web-only (`pwa`) overrides untouched. */
   importSharedOverrides(
     overrides: JsonObject,
@@ -43,6 +47,8 @@ export interface BackupSettings {
   fileNamePrefix: string;
   maxImportFileMb: number;
   historyMaxEntries: number;
+  /** Largest safety copy kept for "undo last import", in MB; 0 switches the undo feature off. */
+  undoMaxMb: number;
 }
 
 export interface BackupServiceDeps {
@@ -83,6 +89,53 @@ interface Snapshot {
   history: HistoryEntry[];
 }
 
+/** The snapshot an import keeps for rollback and undo: the tables plus the cover images. */
+interface FullSnapshot extends Snapshot {
+  covers: CoverRow[];
+}
+
+/** Key-value keys of the safety copy: the data itself and a tiny summary the UI can read cheaply. */
+export const KV_IMPORT_UNDO = 'backup.undo';
+export const KV_IMPORT_UNDO_INFO = 'backup.undoInfo';
+
+/** What the UI shows about the last import that can still be undone. */
+export interface UndoInfo {
+  /** When the import happened (ISO). */
+  createdAt: string;
+  /** Number of mappings and history entries the undo brings back. */
+  mappings: number;
+  history: number;
+}
+
+interface UndoRecord {
+  createdAt: string;
+  mappings: TagMapping[];
+  history: HistoryEntry[];
+  covers: Record<string, string>;
+  overrides: JsonObject;
+}
+
+function parseUndoRecord(value: JsonValue | undefined): UndoRecord | null {
+  if (!isJsonObject(value)) return null;
+  const { createdAt, mappings, history, covers, overrides } = value;
+  if (
+    typeof createdAt !== 'string' ||
+    !Array.isArray(mappings) ||
+    !Array.isArray(history) ||
+    !isJsonObject(covers) ||
+    !isJsonObject(overrides)
+  ) {
+    return null;
+  }
+  return {
+    createdAt,
+    mappings: mappings as unknown as TagMapping[],
+    history: history as unknown as HistoryEntry[],
+    covers: covers as Record<string, string>,
+    overrides,
+  };
+}
+
 /** Filesystem-safe UTC timestamp: 2026-11-30T09:05:07.000Z -> 20261130-090507 */
 function fileStamp(date: Date): string {
   return date.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
@@ -101,8 +154,11 @@ function countLeaves(obj: JsonObject): number {
  * Safety guarantees:
  *  - Validate everything first; nothing is written when the file is invalid.
  *  - Mappings and history are written in ONE IndexedDB transaction (all or nothing).
- *  - If applying the settings fails afterwards, the database is restored from a snapshot taken before
- *    the import, so a half-applied import is never left behind.
+ *  - If applying the settings fails afterwards, the database (mappings, history, covers) is restored from a
+ *    snapshot taken before the import, so a half-applied import is never left behind. The settings are written
+ *    in one commit by the config store, so they are applied completely or not at all.
+ *  - A successful import keeps a safety copy (data, covers and all settings) in the key-value table, which
+ *    `undoLastImport` restores. The copy is skipped when it would exceed `pwa.backup.undoMaxMb`.
  */
 export class BackupService {
   private readonly deps: BackupServiceDeps;
@@ -202,6 +258,7 @@ export class BackupService {
     const applied = await guard(() => this.applyImport(envelope, mode));
     if (!applied.ok) return this.fail(applied.error);
     const { snapshot, plan, coversApplied } = applied.value;
+    const overridesBefore = this.deps.settings.snapshotOverrides();
 
     let settingsApplied = 0;
     let settingsRejected: readonly TagPlayError[] = [];
@@ -217,7 +274,118 @@ export class BackupService {
       settingsRejected = imported.value.rejected;
     }
 
-    return ok({ mode, ...plan.counts, settingsApplied, settingsRejected, coversApplied });
+    const undoAvailable = await this.saveUndo(snapshot, overridesBefore);
+    return ok({
+      mode,
+      ...plan.counts,
+      settingsApplied,
+      settingsRejected,
+      coversApplied,
+      undoAvailable,
+    });
+  }
+
+  /** The last import that can be undone, or null. Reads only the small summary. */
+  async undoInfo(): Promise<Result<UndoInfo | null>> {
+    const row = await guard(() => this.deps.db.kv.get(KV_IMPORT_UNDO_INFO));
+    if (!row.ok) return row;
+    const value = row.value?.value;
+    if (
+      !isJsonObject(value) ||
+      typeof value['createdAt'] !== 'string' ||
+      typeof value['mappings'] !== 'number' ||
+      typeof value['history'] !== 'number'
+    ) {
+      return ok(null);
+    }
+    return ok({
+      createdAt: value['createdAt'],
+      mappings: value['mappings'],
+      history: value['history'],
+    });
+  }
+
+  /**
+   * Puts data, covers and settings back to the state before the last import and removes the safety copy.
+   * Changes made after that import are lost. Errors: ERR_ACTION_UNAVAILABLE (nothing to undo),
+   * ERR_STORAGE_UNAVAILABLE (database), or the settings error. The copy is kept when something failed.
+   */
+  async undoLastImport(): Promise<Result<UndoInfo>> {
+    const { db } = this.deps;
+    const row = await guard(() => db.kv.get(KV_IMPORT_UNDO));
+    if (!row.ok) return this.fail(row.error);
+    const record = parseUndoRecord(row.value?.value);
+    if (record === null) {
+      return err(createError('ERR_ACTION_UNAVAILABLE', 'there is no import to undo'));
+    }
+    const restored = await guard(() =>
+      db.transaction('rw', db.mappings, db.history, db.covers, async () => {
+        await db.mappings.clear();
+        await db.history.clear();
+        await db.covers.clear();
+        await db.mappings.bulkPut(record.mappings);
+        await db.history.bulkPut(record.history);
+        await db.covers.bulkPut(
+          Object.entries(record.covers).map(([id, dataUri]) => ({
+            id,
+            dataUri,
+            createdAt: record.createdAt,
+          })),
+        );
+      }),
+    );
+    if (!restored.ok) return this.fail(restored.error);
+    const settings = await this.deps.settings.restoreOverrides(record.overrides);
+    if (!settings.ok) return this.fail(settings.error);
+    const removed = await guard(async () => {
+      await db.kv.bulkDelete([KV_IMPORT_UNDO, KV_IMPORT_UNDO_INFO]);
+    });
+    if (!removed.ok) this.deps.onIssue?.(removed.error); // the undo itself worked; a stale copy is harmless
+    return ok({
+      createdAt: record.createdAt,
+      mappings: record.mappings.length,
+      history: record.history.length,
+    });
+  }
+
+  /** Keeps the state before an import for "undo"; returns false when it was skipped (too large, off, failed). */
+  private async saveUndo(snapshot: FullSnapshot, overrides: JsonObject): Promise<boolean> {
+    const { db } = this.deps;
+    const maxChars = this.deps.getSettings().undoMaxMb * BYTES_PER_MB;
+    const createdAt = this.deps.now().toISOString();
+    const covers: Record<string, string> = {};
+    for (const row of snapshot.covers) covers[row.id] = row.dataUri;
+    const record: UndoRecord = {
+      createdAt,
+      mappings: snapshot.mappings,
+      history: snapshot.history,
+      covers,
+      overrides,
+    };
+    const json = JSON.stringify(record);
+    const keep = maxChars > 0 && json.length <= maxChars;
+    const stored = await guard(async () => {
+      if (!keep) {
+        await db.kv.bulkDelete([KV_IMPORT_UNDO, KV_IMPORT_UNDO_INFO]); // an older copy would be misleading
+        return;
+      }
+      await db.kv.bulkPut([
+        { key: KV_IMPORT_UNDO, value: JSON.parse(json) as JsonValue },
+        {
+          key: KV_IMPORT_UNDO_INFO,
+          value: {
+            createdAt,
+            mappings: snapshot.mappings.length,
+            history: snapshot.history.length,
+          },
+        },
+      ]);
+    });
+    if (!stored.ok) {
+      this.deps.onIssue?.(stored.error);
+      return false;
+    }
+    return keep;
   }
 
   private plan(snapshot: Snapshot, incoming: BackupEnvelope, mode: BackupImportMode): ImportPlan {
@@ -249,10 +417,13 @@ export class BackupService {
   private applyImport(
     envelope: BackupEnvelope,
     mode: BackupImportMode,
-  ): Promise<{ snapshot: Snapshot; plan: ImportPlan; coversApplied: number }> {
+  ): Promise<{ snapshot: FullSnapshot; plan: ImportPlan; coversApplied: number }> {
     const { db } = this.deps;
     return db.transaction('rw', db.mappings, db.history, db.covers, async () => {
-      const snapshot = await this.readTables();
+      const snapshot: FullSnapshot = {
+        ...(await this.readTables()),
+        covers: await db.covers.toArray(),
+      };
       const plan = this.plan(snapshot, envelope, mode);
       // Deletes first: in mode "replace" the unique tagKey index must be free before re-inserting.
       await db.mappings.bulkDelete(plan.mappingIdsToDelete);
@@ -271,14 +442,16 @@ export class BackupService {
   }
 
   /** Puts the database back to the state before the import (used when applying settings failed). */
-  private async rollback(snapshot: Snapshot, cause: TagPlayError): Promise<Result<never>> {
+  private async rollback(snapshot: FullSnapshot, cause: TagPlayError): Promise<Result<never>> {
     const { db } = this.deps;
     const restored = await guardResult(async () => {
-      await db.transaction('rw', db.mappings, db.history, async () => {
+      await db.transaction('rw', db.mappings, db.history, db.covers, async () => {
         await db.mappings.clear();
         await db.history.clear();
         await db.mappings.bulkPut(snapshot.mappings);
         await db.history.bulkPut(snapshot.history);
+        await db.covers.clear();
+        await db.covers.bulkPut(snapshot.covers);
       });
       return ok(undefined);
     });

@@ -190,3 +190,8 @@ Gilt nur im Kindermodus.
 | Einstellung | Standard | Erlaubt |
 | --- | --- | --- |
 | Sprache / Language (`pwa.language`) | de | auto (Browser), de, en |
+
+### Backup: Import rückgängig (nur Web-App)
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Größte Sicherungskopie (`pwa.backup.undoMaxMb`) | 25 MB | 0 (aus) bis 200 |

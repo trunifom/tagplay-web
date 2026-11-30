@@ -10,6 +10,7 @@
       "defaultImportMode": "merge",
       "confirmDestructiveImport": true,
       "maxImportFileMb": 10,
+      "undoMaxMb": 25,
       "fileNamePrefix": "tagplay-backup"
     },
     "history": {

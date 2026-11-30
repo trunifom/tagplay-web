@@ -39,6 +39,16 @@ Tipp: Mache regelmäßig ein Backup, besonders wenn die Speicheranzeige „Nicht
 - Einzelne ungültige Einstellungswerte im Backup werden ignoriert (es gilt der Standard); du siehst einen Hinweis.
 - Zu große Dateien werden abgelehnt (Standard: 10 MB, einstellbar).
 
+## Import rückgängig machen
+Hat ein Import nicht das gebracht, was du wolltest? Vor jedem Import hebt TagPlay den alten Stand auf (Zuordnungen, Verlauf, Cover und Einstellungen). Im Bereich **Daten & Backup** steht dann **Letzten Import rückgängig machen**:
+1. **Import rückgängig machen** tippen.
+2. Mit **Ja, zurückholen** bestätigen (Abbrechen tut nichts).
+Danach ist alles wie vor dem Import. Gut zu wissen:
+- Es geht nur der **letzte** Import; ein neuer Import ersetzt die Sicherungskopie.
+- Was du **nach** dem Import geändert oder neu zugeordnet hast, geht beim Zurückholen verloren.
+- Ist der alte Stand sehr groß (mehr als in den Einstellungen unter "Web-App", "Import rückgängig: größte Sicherungskopie" erlaubt, Standard 25 MB) oder ist die Funktion aus (0), wird er nicht aufgehoben; das steht dann in der Meldung nach dem Import. Exportiere in diesem Fall vorher ein Backup.
+- Die Sicherungskopie liegt nur auf diesem Gerät und kommt nicht ins Backup.
+
 ## Auf ein anderes Gerät oder in die Android-App
 Exportiere das Backup, kopiere die Datei auf das andere Gerät und importiere sie dort. In der Android-App ordnet TagPlay die Mediendateien anschließend automatisch deinem Medienordner zu.
 

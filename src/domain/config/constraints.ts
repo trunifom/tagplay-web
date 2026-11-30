@@ -158,6 +158,7 @@ export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   'pwa.storage.quotaWarnPercent': { type: 'integer', minimum: 1, maximum: 99 },
   'pwa.backup.defaultImportMode': { enum: ['merge', 'overwrite', 'replace'] },
   'pwa.backup.maxImportFileMb': { type: 'number', minimum: 1, maximum: 100 },
+  'pwa.backup.undoMaxMb': { type: 'integer', minimum: 0, maximum: 200 },
   'pwa.backup.fileNamePrefix': { type: 'string', pattern: '^[A-Za-z0-9_-]{1,40}$' },
   'pwa.history.pageSize': { type: 'integer', minimum: 10, maximum: 500 },
   'pwa.diagnostics.logBufferSize': { type: 'integer', minimum: 50, maximum: 5000 },

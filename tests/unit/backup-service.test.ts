@@ -20,6 +20,20 @@ class FakePort implements BackupSettingsPort {
   failWith: TagPlayError | null = null;
   rejected: TagPlayError[] = [];
   applied = 3;
+  /** Overrides the store currently holds (what snapshotOverrides returns). */
+  current: JsonObject = {};
+  restored: JsonObject[] = [];
+  restoreFails: TagPlayError | null = null;
+
+  snapshotOverrides(): JsonObject {
+    return this.current;
+  }
+
+  restoreOverrides(overrides: JsonObject): Promise<Result<void>> {
+    if (this.restoreFails !== null) return Promise.resolve(err(this.restoreFails));
+    this.restored.push(overrides);
+    return Promise.resolve(ok(undefined));
+  }
 
   exportSharedOverrides(): JsonObject {
     return this.overrides;
@@ -55,7 +69,12 @@ beforeEach(() => {
   ctx = createTestDb();
   clock = makeClock();
   port = new FakePort();
-  settings = { fileNamePrefix: 'tagplay-backup', maxImportFileMb: 10, historyMaxEntries: 500 };
+  settings = {
+    fileNamePrefix: 'tagplay-backup',
+    maxImportFileMb: 10,
+    historyMaxEntries: 500,
+    undoMaxMb: 25,
+  };
   issues = [];
   service = new BackupService({
     db: ctx.db,
@@ -612,5 +631,136 @@ describe('BackupService: covers that are referenced but missing', () => {
       makeMapping({ visual: { icon: '', colorToken: '', coverImageRef: 'cover:vanished-cover' } }),
     );
     expect(unwrap(await service.exportBackup()).covers).toBeUndefined();
+  });
+});
+
+describe('BackupService: undo the last import', () => {
+  const PNG = 'data:image/png;base64,iVBORw0KGgo=';
+  const incomingText = (label = 'from backup'): string =>
+    text(makeEnvelope({ mappings: [makeMapping({ tagKey: 'uid:0000AAAA', label })] }));
+
+  it('keeps the old state of mappings, history, covers and settings and brings it back', async () => {
+    await seed(
+      [makeMapping({ id: 'old', tagKey: 'uid:0000BBBB', label: 'mine' })],
+      [makeHistory()],
+    );
+    await ctx.db.covers.put({ id: 'old-cover-1', dataUri: PNG, createdAt: 'x' });
+    port.current = { ui: { theme: 'dark' } };
+
+    const imported = unwrap(await service.importBackup(incomingText(), 'replace'));
+    expect(imported.undoAvailable).toBe(true);
+    expect(await ctx.db.mappings.count()).toBe(1);
+    expect(await ctx.db.mappings.get('old')).toBeUndefined();
+
+    const info = unwrap(await service.undoInfo());
+    expect(info).toMatchObject({ mappings: 1, history: 1 });
+
+    const undone = unwrap(await service.undoLastImport());
+    expect(undone).toMatchObject({ mappings: 1, history: 1 });
+    expect(await ctx.db.mappings.get('old')).toMatchObject({ label: 'mine' });
+    expect(await ctx.db.mappings.count()).toBe(1);
+    expect(await ctx.db.history.count()).toBe(1);
+    expect((await ctx.db.covers.toArray()).map((row) => row.id)).toEqual(['old-cover-1']);
+    expect(port.restored).toEqual([{ ui: { theme: 'dark' } }]);
+    // the copy is used up
+    expect(unwrap(await service.undoInfo())).toBeNull();
+    expect(errorCode(await service.undoLastImport())).toBe('ERR_ACTION_UNAVAILABLE');
+  });
+
+  it('only the latest import can be undone', async () => {
+    unwrap(await service.importBackup(incomingText('first'), 'merge'));
+    unwrap(await service.importBackup(incomingText('second'), 'overwrite'));
+    unwrap(await service.undoLastImport());
+    // back to the state after the first import
+    expect((await ctx.db.mappings.toArray()).map((m) => m.label)).toEqual(['first']);
+  });
+
+  it('keeps no copy when the feature is off or the copy would be too large, and drops an older copy', async () => {
+    unwrap(await service.importBackup(incomingText(), 'merge'));
+    expect(unwrap(await service.undoInfo())).not.toBeNull();
+
+    settings.undoMaxMb = 0;
+    expect(
+      unwrap(await service.importBackup(incomingText('again'), 'overwrite')).undoAvailable,
+    ).toBe(false);
+    expect(unwrap(await service.undoInfo())).toBeNull(); // the old copy would be misleading
+
+    settings.undoMaxMb = 1;
+    await ctx.db.mappings.put(
+      makeMapping({ id: 'big', tagKey: 'uid:0000CCCC', label: 'x'.repeat(1_200_000) }),
+    );
+    expect(unwrap(await service.importBackup(incomingText('third'), 'merge')).undoAvailable).toBe(
+      false,
+    );
+    expect(errorCode(await service.undoLastImport())).toBe('ERR_ACTION_UNAVAILABLE');
+  });
+
+  it('an import that fails leaves the old data (incl. covers) and creates no copy', async () => {
+    await seed();
+    await ctx.db.covers.put({ id: 'keep-cover-1', dataUri: PNG, createdAt: 'x' });
+    port.failWith = createError('ERR_CONFIG_SCHEMA_INVALID');
+    const failing = text(
+      makeEnvelope({
+        mappings: [makeMapping({ tagKey: 'uid:0000DDDD' })],
+        settingsOverrides: { ui: { mode: 'simple' } },
+        covers: { 'new-cover-1': PNG },
+      }),
+    );
+    expect(errorCode(await service.importBackup(failing, 'replace'))).toBe(
+      'ERR_CONFIG_SCHEMA_INVALID',
+    );
+    expect((await ctx.db.covers.toArray()).map((row) => row.id)).toEqual(['keep-cover-1']);
+    expect(await ctx.db.mappings.count()).toBe(1);
+    expect(unwrap(await service.undoInfo())).toBeNull();
+  });
+
+  it('keeps the copy when restoring the settings fails, so the undo can be retried', async () => {
+    unwrap(await service.importBackup(incomingText(), 'merge'));
+    port.restoreFails = createError('ERR_STORAGE_UNAVAILABLE');
+    expect(errorCode(await service.undoLastImport())).toBe('ERR_STORAGE_UNAVAILABLE');
+    expect(issues.at(-1)?.code).toBe('ERR_STORAGE_UNAVAILABLE');
+    expect(unwrap(await service.undoInfo())).not.toBeNull();
+    port.restoreFails = null;
+    expect((await service.undoLastImport()).ok).toBe(true);
+  });
+
+  it('reports a failing safety copy without failing the import', async () => {
+    vi.spyOn(ctx.db.kv, 'bulkPut').mockRejectedValue(new Error('quota'));
+    const report = unwrap(await service.importBackup(incomingText(), 'merge'));
+    expect(report.undoAvailable).toBe(false);
+    expect(issues.some((issue) => issue.code === 'ERR_STORAGE_UNAVAILABLE')).toBe(true);
+    expect(await ctx.db.mappings.count()).toBe(1); // the import itself went through
+  });
+
+  it('treats a damaged copy as "nothing to undo" and reports storage failures', async () => {
+    await ctx.db.kv.put({ key: 'backup.undo', value: { createdAt: 5 } });
+    expect(errorCode(await service.undoLastImport())).toBe('ERR_ACTION_UNAVAILABLE');
+    await ctx.db.kv.put({ key: 'backup.undoInfo', value: 'nonsense' });
+    expect(unwrap(await service.undoInfo())).toBeNull();
+    await ctx.db.open();
+    ctx.db.close();
+    expect(errorCode(await service.undoInfo())).toBe('ERR_STORAGE_UNAVAILABLE');
+    expect(errorCode(await service.undoLastImport())).toBe('ERR_STORAGE_UNAVAILABLE');
+  });
+
+  it('reports a failing restore of the data', async () => {
+    unwrap(await service.importBackup(incomingText(), 'merge'));
+    vi.spyOn(ctx.db.covers, 'bulkPut').mockRejectedValue(new Error('disk'));
+    expect(errorCode(await service.undoLastImport())).toBe('ERR_STORAGE_UNAVAILABLE');
+    expect(unwrap(await service.undoInfo())).not.toBeNull(); // still undoable
+  });
+});
+
+describe('BackupService: undo cleanup', () => {
+  it('still succeeds when the used-up safety copy cannot be removed (reported only)', async () => {
+    unwrap(
+      await service.importBackup(
+        text(makeEnvelope({ mappings: [makeMapping({ tagKey: 'uid:0000EEEE' })] })),
+        'merge',
+      ),
+    );
+    vi.spyOn(ctx.db.kv, 'bulkDelete').mockRejectedValue(new Error('locked'));
+    expect((await service.undoLastImport()).ok).toBe(true);
+    expect(issues.some((issue) => issue.code === 'ERR_STORAGE_UNAVAILABLE')).toBe(true);
   });
 });
