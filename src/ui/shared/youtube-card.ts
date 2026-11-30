@@ -28,7 +28,7 @@ const CARD =
   'rounded-2xl bg-[var(--tp-surface)] p-5 shadow-sm flex flex-col gap-4 border-2 border-[var(--tp-primary)]';
 const LINK_PRIMARY =
   'flex min-h-[var(--tp-touch-target-advanced,48px)] items-center justify-center rounded-xl bg-[var(--tp-primary)] px-5 ' +
-  'text-center text-lg font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+  'text-center text-lg font-bold text-[var(--tp-on-primary,#fff)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 const LINK_SECONDARY =
   'flex min-h-[var(--tp-touch-target-advanced,48px)] items-center justify-center rounded-xl border border-current px-5 ' +
   'text-center font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';

@@ -59,4 +59,11 @@ Diese Punkte lassen sich nur mit einem echten Android-Smartphone pruefen (Chrome
 | F2 | Datei in tagplay-android importieren (Phase 2) bzw. in TagPlay Web "Zusammenfuehren" | Zuordnungen erscheinen | |
 | F3 | Datei als `docs/project-management/archiv/tagplay-web-export-v1-real.json` ablegen | Dient als Referenz fuer P2-03 | |
 
+## G. Barrierefreiheit
+| # | Pruefung | Erwartung | Ergebnis |
+| --- | --- | --- | --- |
+| G1 | TalkBack einschalten, durch alle vier Bereiche wischen | Jedes Element hat einen verstaendlichen Namen, Tabs werden als "Tab 1 von 4" angesagt | |
+| G2 | Schriftgroesse auf "Gross" stellen | Nichts wird abgeschnitten, Tasten bleiben bedienbar | |
+| G3 | Kindermodus im hellen und im dunklen Design ansehen (Sonnenlicht) | Symbole und Ring sind gut erkennbar | |
+
 Nach dem Test: Abweichungen als Risiko oder Fehler im Risikoregister bzw. Changelog erfassen.

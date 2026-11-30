@@ -8,7 +8,7 @@
       "textPrimary": "#1B1C1D",
       "textSecondary": "#575B5F",
       "success": "#137333",
-      "warning": "#B06000",
+      "warning": "#9A5300",
       "error": "#C5221F"
     },
     "dark": {
@@ -27,10 +27,17 @@
       "surface": "#FFF3E0",
       "textPrimary": "#1F2937",
       "textSecondary": "#4B5563",
-      "success": "#16A34A",
-      "warning": "#D97706",
-      "error": "#DC2626",
-      "tilePalette": ["#3B82F6", "#10B981", "#F59E0B", "#EC4899", "#8B5CF6", "#06B6D4"]
+      "success": "#166534",
+      "warning": "#9A4A05",
+      "error": "#C81E1E",
+      "tilePalette": [
+        "#3B82F6",
+        "#10B981",
+        "#F59E0B",
+        "#EC4899",
+        "#8B5CF6",
+        "#06B6D4"
+      ]
     },
     "high_contrast": {
       "primary": "#0000FF",

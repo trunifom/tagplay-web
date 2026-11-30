@@ -308,7 +308,7 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
     for (const [id, chip] of chipButtons) {
       chip.setAttribute('aria-pressed', String(id === filter));
       chip.classList.toggle('bg-[var(--tp-primary)]', id === filter);
-      chip.classList.toggle('text-white', id === filter);
+      chip.classList.toggle('text-[var(--tp-on-primary,#fff)]', id === filter);
     }
     const shown = searchLibrary(snapshot.mappings, {
       query: search.value,

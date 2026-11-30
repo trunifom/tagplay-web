@@ -7,3 +7,4 @@
 5. Keine hartcodierten Magiewerte - alle anpassbaren Parameter stammen aus ConfigStore (config/*.json + GUI-Overrides).
 6. Keine Umgehung von YouTube-Richtlinien (keine versteckten Embeds < 200x200 px, keine Audio/Video-Trennung).
 7. Nutzerdaten (Namen, Dateinamen, Links) nie per innerHTML ausgeben; nur textContent. Die Content Security Policy des Builds (src/pwa/csp.ts) darf nicht gelockert werden (kein unsafe-eval, keine fremden Skriptquellen); neue externe Quellen nur mit Begruendung und Test.
+8. Barrierefreiheit: Textfarbe auf Primaer-/Warnfarbe immer ueber `--tp-on-primary` / `--tp-on-warning` (nie fest `text-white`); jedes interaktive Element und jeder Fortschrittsbalken hat einen zugaenglichen Namen; Farbwerte in config/ui.themes.json muessen theme-contrast.test.ts (4,5:1) bestehen. `npm run test:e2e` enthaelt die axe-Pruefung.

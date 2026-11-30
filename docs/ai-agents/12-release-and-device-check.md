@@ -4,7 +4,7 @@
 | Befehl | Zweck |
 | --- | --- |
 | `npm run verify` | typecheck, lint, format:check, Vitest mit Coverage-Gates, Build |
-| `npm run test:e2e` | Playwright gegen den Dev-Server (Kindermodus, Erweiterter Modus, Backup-Export) |
+| `npm run test:e2e` | Playwright gegen den Dev-Server (Kindermodus, Erweiterter Modus, Backup-Export, Barrierefreiheit mit axe) |
 | `npm run test:e2e:offline` | Playwright gegen den **Produktions-Build** (`vite preview`): Manifest, Service Worker, Offline-Start, Share Target offline |
 | `npm run verify:full` | alles zusammen |
 

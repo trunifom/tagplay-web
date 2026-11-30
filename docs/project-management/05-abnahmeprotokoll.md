@@ -1,5 +1,12 @@
 # Abnahmeprotokoll (TagPlay Web - Phase 1)
 
+## Nachtrag: Barrierefreiheits-Pruefung (axe-core)
+
+- Datum: 2026-11-30
+- Ergebnis: Alle Bildschirme (4 Tabs, Kinderansicht, Elternsperre-Dialog, Zuordnen-Dialog) bestehen die WCAG-2.1-A/AA-Regeln von axe-core in den Themes Hell, Dunkel, Kinder bunt und Hoher Kontrast (6 Playwright-Tests, 1180 Unit-Tests gesamt, 21 Browser-Tests gesamt).
+- Gefundene und behobene Probleme: weisser Buttontext auf heller Primaerfarbe im dunklen Theme (2,1:1) und im Kinder-Theme, Warn-Badge weiss auf Gelb (1,55:1), aktiver Tab 4,27:1, Fortschrittsbalken ohne Namen, vier Theme-Farben unter 4,5:1.
+- Grenze: Automatische Pruefungen finden nur einen Teil der Probleme. Screenreader-Test (TalkBack) und Bedienung mit grosser Schrift gehoeren in den Realgeraete-Test (Checkliste G, siehe 06-geraetetest-checkliste.md).
+
 ## P1-09 - Realgeraet-Check, Doku-Sync & JSON-Export
 
 - Datum: 2026-11-30

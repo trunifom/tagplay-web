@@ -27,7 +27,7 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 | Einstellung | Standard | Erlaubt |
 | --- | --- | --- |
 | Modus (`ui.mode`) | advanced | simple, advanced |
-| Farbschema (`ui.theme`) | system | system, light, dark, kids_vibrant, high_contrast |
+| Farbschema (`ui.theme`) | system | system, light, dark, kids_vibrant, high_contrast (alle erreichen den Kontrast 4,5:1; "Hoher Kontrast" ist am besten lesbar) |
 | Animationen | an | an/aus |
 | Tastengroesse (`buttonSizeScale`) | 1.2 | 1.0 bis 1.5 |
 | Mindest-Tippflaeche (`minTouchTargetDp`) | 72 | mind. 64 |

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { composeLayered, toEffective } from '../../src/domain/config/project-config';
-import { applyTheme, resolveThemeName } from '../../src/ui/shared/theme';
+import { applyTheme, readableTextOn, resolveThemeName } from '../../src/ui/shared/theme';
 import { renderStatus } from '../../src/ui/shared/status-view';
 import type { ConfigSnapshot } from '../../src/domain/config/config-store';
 import { loadBundle } from './helpers';
@@ -148,5 +148,47 @@ describe('renderStatus', () => {
       'prod',
     );
     expect(root.textContent).not.toContain('null');
+  });
+});
+
+describe('readableTextOn (accessible button text in every theme)', () => {
+  const ratio = (a: number, b: number): number => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+  it('picks white on dark colours and black on light colours', () => {
+    expect(readableTextOn('#1A73E8')).toBe('#ffffff'); // light theme primary (4.5:1 with white)
+    expect(readableTextOn('#0000FF')).toBe('#ffffff'); // high contrast primary
+    expect(readableTextOn('#8AB4F8')).toBe('#000000'); // dark theme primary is light
+    expect(readableTextOn('#FCC934')).toBe('#000000'); // dark theme warning
+    expect(readableTextOn('#FF6D00')).toBe('#000000'); // kids theme orange: white would be only ~2.9:1
+  });
+
+  it('accepts colours without # and in any case; unparsable input falls back to a safe choice', () => {
+    expect(readableTextOn('1a73e8')).toBe('#ffffff');
+    expect(readableTextOn('#8ab4f8')).toBe('#000000');
+    expect(['#ffffff', '#000000']).toContain(readableTextOn('not a colour'));
+    expect(['#ffffff', '#000000']).toContain(readableTextOn(''));
+  });
+
+  it('every theme gets text colours on primary and warning with at least 4.5:1', () => {
+    const luminance = (text: string): number => (text === '#ffffff' ? 1 : 0);
+    for (const theme of ['light', 'dark', 'kids_vibrant', 'high_contrast'] as const) {
+      const root = document.createElement('div');
+      const config = structuredClone(effective);
+      config.ui.theme = theme;
+      applyTheme(root, config, false);
+      for (const token of ['primary', 'warning'] as const) {
+        const background = config.themes[theme][token];
+        const text = root.style.getPropertyValue(`--tp-on-${token}`);
+        expect(text, `${theme}/${token}`).toBe(readableTextOn(background));
+        // Recompute the ratio independently from the chosen colour.
+        const c = (shift: number): number => {
+          const v = (parseInt(background.slice(1), 16) >> shift) & 0xff;
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        };
+        const bgLum = 0.2126 * c(16) + 0.7152 * c(8) + 0.0722 * c(0);
+        expect(ratio(bgLum, luminance(text)), `${theme}/${token}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 });

@@ -37,7 +37,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 }
 
 const BUTTON =
-  'min-h-[var(--tp-touch-target-advanced,48px)] rounded-xl bg-[var(--tp-primary)] px-4 font-semibold text-white ' +
+  'min-h-[var(--tp-touch-target-advanced,48px)] rounded-xl bg-[var(--tp-primary)] px-4 font-semibold text-[var(--tp-on-primary,#fff)] ' +
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 const BUTTON_SECONDARY =
   'min-h-[var(--tp-touch-target-advanced,48px)] rounded-xl border border-current px-4 font-semibold ' +
@@ -63,7 +63,7 @@ export function renderSimulatorDrawer(
     el('span', '', T.simulatorTitle),
     el(
       'span',
-      'ml-2 rounded bg-[var(--tp-warning)] px-2 py-0.5 text-xs text-white',
+      'ml-2 rounded bg-[var(--tp-warning)] px-2 py-0.5 text-xs text-[var(--tp-on-warning,#fff)]',
       T.simulatorBadge,
     ),
   );

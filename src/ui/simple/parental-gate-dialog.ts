@@ -38,7 +38,7 @@ const OVERLAY = 'fixed inset-0 z-50 flex items-center justify-center bg-black/60
 const CARD =
   'flex w-full max-w-sm flex-col gap-4 rounded-3xl bg-[var(--tp-surface)] p-6 text-[var(--tp-text-primary)] shadow-xl';
 const BUTTON =
-  'min-h-[var(--tp-touch-target-simple,72px)] rounded-2xl bg-[var(--tp-primary)] px-5 text-lg font-bold text-white ' +
+  'min-h-[var(--tp-touch-target-simple,72px)] rounded-2xl bg-[var(--tp-primary)] px-5 text-lg font-bold text-[var(--tp-on-primary,#fff)] ' +
   'focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2';
 const BUTTON_SECONDARY =
   'min-h-[var(--tp-touch-target-simple,72px)] rounded-2xl border-2 border-current px-5 text-lg font-semibold ' +

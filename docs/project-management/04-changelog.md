@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 ### Added
+- Barrierefreiheit: automatisierte axe-core-Pruefung (WCAG 2.1 A/AA) aller Bildschirme in Hell, Dunkel, Kinder bunt und Hoher Kontrast, Kinderansicht und Dialoge (tests/e2e/accessibility.spec.ts); Kontrast-Waechter fuer alle Theme-Farbpaare (theme-contrast.test.ts).
+- Theme-Engine setzt `--tp-on-primary` und `--tp-on-warning` (lesbare Textfarbe, mind. 4,5:1, `readableTextOn`).
 - Vorschlag zur Erweiterung des Fehlerkatalogs: docs/project-management/08-vorschlag-fehlerkatalog.md.
 - Review: Bericht docs/project-management/07-code-review-bericht.md.
 - Review: Content Security Policy fuer den Produktions-Build (src/pwa/csp.ts, per Vite-Plugin in index.html); Offline-Test prueft, dass die App ohne CSP-Verletzungen laeuft.
@@ -9,6 +11,8 @@
 - P1-09: JSON-v1-Export aus dem echten App-Ablauf (tests/e2e/backup-export.spec.ts) mit Schema-Validierung; Archiv docs/project-management/archiv (Sample fuer Phase 2).
 - P1-09: Realgeraete-Checkliste (docs/project-management/06-geraetetest-checkliste.md), `npm run verify:full`, Playbook 12.
 ### Changed
+- Barrierefreiheit: Buttontexte auf der Primaerfarbe nutzen `--tp-on-primary` statt fest weiss (im dunklen Theme nur 2,1:1); aktiver Tab wird ueber Gewicht und Balken statt farbigem Text gezeigt (4,27:1); Fortschrittsbalken der Kinderansicht hat einen Namen; Titel der Kinder-Kacheln liegen auf dunklem Hintergrund.
+- Theme-Farben (config/ui.themes.json) fuer ausreichenden Kontrast angepasst: light.warning #9A5300, kids_vibrant success #166534, warning #9A4A05, error #C81E1E. **Dieselbe Datei nutzt tagplay-android** (Vorschlag: Werte dort uebernehmen; das Pflichtenheft nennt noch die alten Werte).
 - Medienordner-Verwaltung liegt jetzt im Tab "Einstellungen & Daten" (wie im Pflichtenheft), der Mini-Player bleibt im Start-Tab (MediaPanel in zwei Haelften: `part`).
 - Backup-Import liest, plant und schreibt in einer einzigen Transaktion (parallele Scans oder Zuordnungen gehen nicht mehr verloren); die Rollback-Grenze bleibt.
 - Playwright: Zeitlimit 90 s (kalter Dev-Server-Start dauert bis zu 30 s).

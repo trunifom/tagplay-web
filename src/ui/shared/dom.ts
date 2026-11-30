@@ -18,7 +18,7 @@ const TARGET = 'min-h-[var(--tp-touch-target-advanced,48px)]';
 
 export const STYLE = {
   card: 'rounded-2xl bg-[var(--tp-surface)] p-5 shadow-sm flex flex-col gap-4',
-  button: `${TARGET} rounded-xl bg-[var(--tp-primary)] px-5 font-semibold text-white disabled:opacity-50 ${FOCUS}`,
+  button: `${TARGET} rounded-xl bg-[var(--tp-primary)] px-5 font-semibold text-[var(--tp-on-primary,#fff)] disabled:opacity-50 ${FOCUS}`,
   buttonSecondary: `${TARGET} rounded-xl border border-current px-4 font-semibold disabled:opacity-50 ${FOCUS}`,
   buttonDanger: `${TARGET} rounded-xl border border-[var(--tp-error)] px-4 font-semibold text-[var(--tp-error)] disabled:opacity-50 ${FOCUS}`,
   iconButton: `${TARGET} min-w-[var(--tp-touch-target-advanced,48px)] rounded-xl border border-current text-lg disabled:opacity-50 ${FOCUS}`,

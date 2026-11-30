@@ -11,6 +11,7 @@ export const SIMPLE_TEXT = {
   scanFailed: 'Das Lesen hat nicht geklappt. Bitte Eltern fragen.',
   tilesTitle: 'Meine Lieblinge',
   noTiles: 'Noch nichts da. Bitte Eltern fragen.',
+  progress: 'Fortschritt',
   nothingPlaying: 'Es spielt gerade nichts',
   play: 'Abspielen',
   pause: 'Pause',

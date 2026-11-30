@@ -107,7 +107,10 @@ export function renderTabShell(root: HTMLElement, options: TabShellOptions = {})
       button?.setAttribute('aria-selected', String(active));
       // Roving tabindex: only the active tab is in the tab order, arrows move within the bar.
       if (button !== undefined) button.tabIndex = active ? 0 : -1;
-      button?.classList.toggle('text-[var(--tp-primary)]', active);
+      // Not a coloured label (the primary colour on the surface misses WCAG AA): weight and an indicator bar.
+      button?.classList.toggle('font-extrabold', active);
+      button?.classList.toggle('border-t-4', active);
+      button?.classList.toggle('border-[var(--tp-primary)]', active);
       panels[id].hidden = !active;
     }
   }

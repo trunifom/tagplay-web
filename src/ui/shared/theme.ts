@@ -2,6 +2,28 @@ import type { EffectiveConfig, ThemeName, ThemeSetting } from '../../domain/conf
 
 const CSS_PREFIX = '--tp-';
 
+/** WCAG relative luminance of a #RRGGBB colour (0 = black, 1 = white); unparsable input counts as mid grey. */
+function luminance(hex: string): number {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (match === null) return 0.18;
+  const value = parseInt(match[1] as string, 16);
+  const channel = (shift: number): number => {
+    const c = ((value >> shift) & 0xff) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0);
+}
+
+/**
+ * Text colour that stays readable on `background` (WCAG AA, ratio >= 4.5): white where it is that readable,
+ * otherwise black. Themes only define the background colours (primary, warning); this keeps button texts
+ * accessible in every theme, including future ones, without extra tokens in the shared theme file.
+ */
+export function readableTextOn(background: string): '#ffffff' | '#000000' {
+  const whiteRatio = 1.05 / (luminance(background) + 0.05);
+  return whiteRatio >= 4.5 ? '#ffffff' : '#000000';
+}
+
 /** "textPrimary" -> "text-primary" */
 function toKebab(name: string): string {
   return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -33,6 +55,9 @@ export function applyTheme(root: HTMLElement, config: EffectiveConfig, prefersDa
   const tiles = tilePalette ?? [];
   tiles.forEach((color, i) => set(`tile-${i}`, color));
   root.dataset['tileCount'] = String(tiles.length);
+
+  set('on-primary', readableTextOn(colors.primary));
+  set('on-warning', readableTextOn(colors.warning));
 
   const { layout, ui } = config;
   set('touch-target-simple', `${ui.simple.minTouchTargetDp}px`);

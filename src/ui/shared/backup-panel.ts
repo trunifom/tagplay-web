@@ -69,7 +69,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 
 const CARD = 'rounded-2xl bg-[var(--tp-surface)] p-5 shadow-sm flex flex-col gap-4';
 const BUTTON =
-  'min-h-[var(--tp-touch-target-advanced,48px)] rounded-xl bg-[var(--tp-primary)] px-5 font-semibold text-white ' +
+  'min-h-[var(--tp-touch-target-advanced,48px)] rounded-xl bg-[var(--tp-primary)] px-5 font-semibold text-[var(--tp-on-primary,#fff)] ' +
   'disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 const BUTTON_SECONDARY =
   'min-h-[var(--tp-touch-target-advanced,48px)] rounded-xl border border-current px-5 font-semibold ' +

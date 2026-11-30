@@ -67,7 +67,7 @@ const TARGET =
   'min-h-[var(--tp-touch-target-simple,72px)] min-w-[var(--tp-touch-target-simple,72px)]';
 const FOCUS = 'focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2';
 const BIG_BUTTON =
-  `${TARGET} ${FOCUS} flex items-center justify-center rounded-3xl bg-[var(--tp-primary)] text-4xl text-white ` +
+  `${TARGET} ${FOCUS} flex items-center justify-center rounded-3xl bg-[var(--tp-primary)] text-4xl text-[var(--tp-on-primary,#fff)] ` +
   'disabled:opacity-40 active:scale-95';
 const TILE_BASE =
   `${TARGET} ${FOCUS} flex aspect-square flex-col items-center justify-center gap-2 rounded-3xl p-3 text-white ` +
@@ -209,6 +209,7 @@ export function renderSimpleView(root: HTMLElement, deps: SimpleViewDeps): Simpl
   const nowPlaying = el('p', 'text-center text-xl font-bold');
   const bar = el('div', 'h-6 w-full overflow-hidden rounded-full bg-[var(--tp-text-secondary)]/30');
   bar.setAttribute('role', 'progressbar');
+  bar.setAttribute('aria-label', T.progress);
   bar.setAttribute('aria-valuemin', '0');
   bar.setAttribute('aria-valuemax', '100');
   const fill = el('div', 'h-full rounded-full bg-[var(--tp-primary)]');
@@ -322,7 +323,13 @@ export function renderSimpleView(root: HTMLElement, deps: SimpleViewDeps): Simpl
       tile.setAttribute('aria-label', mapping.label);
       tile.append(el('span', 'text-5xl', tileIcon(mapping)));
       if (settings.showTrackTitles) {
-        tile.append(el('span', 'text-center text-base font-bold leading-tight', mapping.label));
+        tile.append(
+          el(
+            'span',
+            'rounded-lg bg-black/60 px-2 py-0.5 text-center text-base font-bold leading-tight text-white',
+            mapping.label,
+          ),
+        );
       }
       tile.addEventListener('click', () => {
         void deps.runTile(mapping).then((result) => {
