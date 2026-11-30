@@ -53,7 +53,13 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/main.ts', 'src/generated/**', 'src/storage/project-config.ts'],
+      // main.ts and src/app/composition are pure wiring: they are exercised by the Playwright suites.
+      exclude: [
+        'src/main.ts',
+        'src/app/composition/**',
+        'src/generated/**',
+        'src/storage/project-config.ts',
+      ],
       reporter: ['text', 'html'],
       thresholds: {
         // Abnahme-Gate P1-01: >= 95 % fuer Config-Merge/-Store, Domaenenkern >= 90 %, Persistenz 100 %.

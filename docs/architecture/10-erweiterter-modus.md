@@ -37,3 +37,6 @@ flowchart TB
 
 ## Grenzen
 Cover-Bilder und Mehrfachauswahl/Sammelaktionen sind nicht Teil von P1-08. Das Medien-Panel ist in zwei Haelften geteilt (Player im Start-Tab, Ordner im Settings-Tab).
+
+## Verdrahtung (Composition Root)
+`main.ts` baut nur den AppContext (Config, Logger, Persistenz, Datei speichern) und ruft die Module in `src/app/composition` auf: `createMediaStack`, `createInputStack`, `createActionStack` (Controller, Registry, Scan-Pipeline), `createLayout` (Seitengeruest und Tabs), `createLibraryViews`, `mountAdvancedView`, `mountKidsView`. Jede Funktion bekommt nur, was sie braucht; neue Funktionen docken dort an, ohne main.ts zu vergroessern. Die Module sind reine Verdrahtung und werden durch die Playwright-Suiten abgedeckt (aus der Unit-Coverage ausgenommen).

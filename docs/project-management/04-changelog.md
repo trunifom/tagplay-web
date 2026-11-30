@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Added
+- main.ts aufgeteilt: src/app/composition/ (AppContext, Media-/Eingabe-/Aktions-Stack, Layout, Bibliotheks-Ansichten, Verwaltung, Kinderansicht); main.ts hat jetzt ca. 130 statt 660 Zeilen, Verhalten unveraendert (alle Tests und Browser-Tests gruen).
 - Fehlerkatalog um sechs Codes erweitert (ERR_STORAGE_UNAVAILABLE, ERR_MEDIA_AUTOPLAY_BLOCKED, ERR_NFC_INVALID_UID, ERR_ACTION_UNAVAILABLE, ERR_INTERNAL, ERR_BACKUP_TOO_LARGE) mit deutschen Meldungen; die Notbehelfe sind ersetzt. Schema schemas/errors.v1.schema.json angepasst (Android muss spiegeln).
 - CI-Workflow (.github/workflows/ci.yml): verify und beide Playwright-Suiten bei jedem Push; PDFs in docs/ sind per .gitignore ausgenommen.
 - Barrierefreiheit: automatisierte axe-core-Pruefung (WCAG 2.1 A/AA) aller Bildschirme in Hell, Dunkel, Kinder bunt und Hoher Kontrast, Kinderansicht und Dialoge (tests/e2e/accessibility.spec.ts); Kontrast-Waechter fuer alle Theme-Farbpaare (theme-contrast.test.ts).

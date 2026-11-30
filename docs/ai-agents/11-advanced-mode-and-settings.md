@@ -12,6 +12,9 @@ Leitfaden fuer KI-Agenten. Tests: library-domain, catalog, library-controller, l
 
 Das Medien-Panel wird in zwei Instanzen gerendert (`part: 'player'` im Start-Tab, `part: 'folders'` im Settings-Tab); beide teilen sich Controller und Player.
 
+## Verdrahtung
+Neue Panels und Controller werden in src/app/composition angeschlossen (nicht in main.ts). Reihenfolge in main.ts: Kontext -> Media/Input -> Actions -> Layout -> Library-Views -> Advanced-View -> Kids-View (die Kinderansicht merkt sich, wo das Video-Element liegt).
+
 ## Bausteine
 - **Domaene** `src/domain/library/filter.ts`: `searchLibrary` (alle Woerter muessen in Name, Tag-Schluessel, Aktionstyp oder Aktionstext vorkommen), `matchesFilter`, `brokenMappingIds` (letzter Scan je Mapping war ERR_MEDIA_FILE_NOT_FOUND/PERMISSION_REVOKED), `ACTION_BADGES`, `actionSummary`, `defaultLabel`. `inspector.ts`: `inspectTag` (MSB/LSB, Laenge, Zufalls-UID-Hinweis).
 - **Katalog** `src/domain/config/catalog.ts`: beschreibt, wie jede Einstellung im GUI bearbeitet wird (Label, Hilfe, Control, Grenzen) und welche Pfade "Bereich zuruecksetzen" loescht. Der Test catalog.test.ts prueft gegen die echte Config-Engine: Pfad existiert, Typ passt, Grenzen/Optionen werden akzeptiert, jeder Eintrag gehoert genau einem Reset-Bereich.
