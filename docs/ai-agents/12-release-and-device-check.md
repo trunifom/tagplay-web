@@ -6,6 +6,7 @@
 | `npm run verify` | typecheck, lint, format:check, Vitest mit Coverage-Gates, Build |
 | `npm run test:e2e` | Playwright gegen den Dev-Server (Kindermodus, Erweiterter Modus, Backup-Export, Barrierefreiheit mit axe) |
 | `npm run test:e2e:browsers` | dieselbe Dev-Server-Suite in **Firefox und WebKit** (Kompatibilitaetspruefung; einmalig `npx playwright install firefox webkit`; mit `PW_BROWSERS=chromium,firefox,webkit` auch alle zusammen) |
+| `npm run lighthouse` | Lighthouse 12 gegen den Produktions-Build (zuerst `npm run build`; `CHROME_PATH` auf Chrome/Edge setzen). Mindestwerte: Performance 85, Barrierefreiheit 95, Best Practices 95, SEO 90 (Stand: 96/100/100/100). Die PWA-Kategorie gibt es seit Lighthouse 12 nicht mehr; Installierbarkeit, Service Worker und Offline-Start prueft `test:e2e:offline` |
 | `npm run test:e2e:offline` | Playwright gegen den **Produktions-Build** (`vite preview`): Manifest, Service Worker, Offline-Start, Share Target offline |
 | `npm run verify:full` | alles zusammen |
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 ### Added
+- Lighthouse-Pruefung des Produktions-Builds: `npm run lighthouse` (nach `npm run build`; CHROME_PATH auf einen Chromium-Browser setzen) startet `vite preview`, laeuft mit Lighthouse 12 (per npx, keine Abhaengigkeit) und prueft Mindestwerte (Performance 85, Barrierefreiheit 95, Best Practices 95, SEO 90). Gemessen: Performance 96-98, Barrierefreiheit 100, Best Practices 100, SEO 100.
+- `public/robots.txt` (erlaubt alles): behebt die einzige Lighthouse-SEO-Beanstandung (ungueltige robots.txt, vorher 91 Punkte).
 - Weitere Browser fuer die E2E-Tests: `PW_BROWSERS=chromium,firefox,webkit` (Standard: nur Chromium) waehlt die Playwright-Projekte (Pixel 7, Desktop Firefox im Handy-Fenster, iPhone 14 = WebKit); `npm run test:e2e:browsers` startet die Suite in Firefox und WebKit; CI-Job `cross-browser` (informativ, `continue-on-error`). Einmalig: `npx playwright install firefox webkit`.
 - Datenschutz-Karte im Bereich Einstellungen (`ui/advanced/privacy-panel.ts`): sagt in einfachen Worten, was auf dem Geraet gespeichert wird und wann die App ins Internet geht (YouTube-Player, Datenschutz-Modus, Titel nachladen, Vorschaubilder, Webhooks) mit dem Live-Zustand jeder Funktion (An/Aus, folgt den Einstellungen) und dem Hinweis, dass sonst nichts uebertragen wird.
 - "Alle lokalen Daten loeschen" (mit Rueckfrage): loescht die gesamte Datenbank (`StorageServices.erase`), den OPFS-Cache und die Sprachspiegelung und laedt die App neu. Musik-/Videodateien bleiben unberuehrt.
