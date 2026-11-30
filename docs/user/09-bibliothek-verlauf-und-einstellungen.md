@@ -22,6 +22,9 @@ Ein geteilter YouTube-Link (Teilen-Funktion) wird beim Tippen auf "Jetzt zuordne
 ## Bibliothek
 - **Suche** (waehrend du tippst): Name, Dateiname, Link-ID oder Tag-Nummer. Mehrere Woerter muessen alle vorkommen.
 - **Filter**: Alle, Audio lokal, Video lokal, YouTube Music, YouTube, Steuerkarten, **Fehlerhafte Verknuepfung** (die Datei war beim letzten Scan nicht erreichbar).
+- **Sortieren:** Name A–Z oder Z–A, zuletzt hinzugefuegt, aelteste zuerst oder nach Art (Audio, YouTube, Steuerkarten ...). Die Startreihenfolge stellst du unter "Bibliothek: Sortierung" ein.
+- **Mehrere Tags auf einmal:** **Auswaehlen** tippen, Haken setzen (oder **Alle N auswaehlen** fuer alle Treffer von Suche und Filter), dann **Aktivieren**, **Deaktivieren** oder **Loeschen** (mit Rueckfrage). **Fertig** beendet den Auswahlmodus.
+- **Viele Tags:** Die Liste zeigt zuerst 60 Karten; **Mehr anzeigen** (oder Weiterscrollen) laedt die naechsten. So bleibt sie auch mit Tausenden Tags flott.
 - **Abspielen**: startet den Tag wie ein Scan (ohne den Tag aufzulegen).
 - **Bearbeiten**: Name, aktiv/inaktiv, Symbol und Farbe fuer die Kinderansicht.
 - **Neu verknuepfen** (nur lokale Medien): Datei oder Ordner neu waehlen, z. B. nach einem Umzug. Name und Tag bleiben.

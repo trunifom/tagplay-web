@@ -2,6 +2,7 @@ import type { ExecutionContext } from '../domain/actions/registry';
 import type { TagAction } from '../domain/actions/tag-action';
 import type { HistoryEntry, TagMapping, TagVisual } from '../domain/backup/types';
 import { createError } from '../domain/errors';
+import type { TagPlayError } from '../domain/errors';
 import { MAX_LABEL_LENGTH, brokenMappingIds, defaultLabel } from '../domain/library/filter';
 import { err, ok } from '../domain/result';
 import type { Result } from '../domain/result';
@@ -125,6 +126,35 @@ export class LibraryController {
     if (!deleted.value) return invalid(`mapping not found: ${id}`);
     this.notifyChanged();
     return ok(undefined);
+  }
+
+  /**
+   * Switches many mappings on or off. All of them are tried; the first failure is returned after the others
+   * were processed (partial success is visible in the refreshed list). Subscribers are notified once.
+   */
+  async setEnabledMany(ids: readonly string[], enabled: boolean): Promise<Result<number>> {
+    let changed = 0;
+    let firstError: TagPlayError | null = null;
+    for (const id of ids) {
+      const updated = await this.deps.mappings.update(id, { enabled });
+      if (updated.ok) changed += 1;
+      else firstError ??= updated.error;
+    }
+    if (changed > 0) this.notifyChanged();
+    return firstError === null ? ok(changed) : err(firstError);
+  }
+
+  /** Deletes many mappings (same rules as `setEnabledMany`). Unknown ids are skipped. */
+  async removeMany(ids: readonly string[]): Promise<Result<number>> {
+    let removed = 0;
+    let firstError: TagPlayError | null = null;
+    for (const id of ids) {
+      const deleted = await this.deps.mappings.delete(id);
+      if (!deleted.ok) firstError ??= deleted.error;
+      else if (deleted.value) removed += 1;
+    }
+    if (removed > 0) this.notifyChanged();
+    return firstError === null ? ok(removed) : err(firstError);
   }
 
   /** The 1-tap play button of a library card: runs the action exactly like a scan of its tag. */

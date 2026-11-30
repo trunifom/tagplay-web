@@ -91,9 +91,9 @@ describe('library panel', () => {
     expect(first.textContent).toContain('Pumuckl');
     expect(first.textContent).toContain('Hoerspiele/pumuckl_01.mp3');
     expect(first.textContent).toContain('Audio');
-    expect(items()[1]?.textContent).toContain('💃'); // custom icon
-    expect(items()[2]?.textContent).toContain('Aus');
-    expect(items()[2]?.className).toContain('opacity-60');
+    expect(items()[2]?.textContent).toContain('💃'); // custom icon (sorted by name: Pumuckl, Schlaf, Tanzlied)
+    expect(items()[1]?.textContent).toContain('Aus');
+    expect(items()[1]?.className).toContain('opacity-60');
   });
 
   it('searches live and shows the count', async () => {

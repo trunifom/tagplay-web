@@ -151,3 +151,9 @@ Der Kindermodus nutzt ausserdem die Werte aus "Design und Bedienung" (Tippflaech
 | Zeitlimit Titel-Abfrage (`pwa.youtube.oembedTimeoutMs`) | 6000 ms | 1000 bis 30000 |
 
 "YouTube-Titel nachladen" (`media.fetchOEmbedMetadata`) ist standardmaessig **an** (Vorgabe des gemeinsamen Vertrags) und steuert sowohl die Titel-Abfrage als auch das Laden der Vorschaubilder von YouTube.
+
+### Bibliothek (nur Web-App)
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Sortierung beim Oeffnen (`pwa.library.defaultSort`) | name | name, name_desc, newest, oldest, type |
+| Karten pro Seite (`pwa.library.pageSize`) | 60 | 20 bis 500 |

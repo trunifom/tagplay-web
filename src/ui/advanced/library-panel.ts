@@ -4,10 +4,12 @@ import type { TagPlayError } from '../../domain/errors';
 import {
   ACTION_BADGES,
   LIBRARY_FILTERS,
+  LIBRARY_SORTS,
   actionSummary,
   searchLibrary,
+  sortLibrary,
 } from '../../domain/library/filter';
-import type { LibraryFilter } from '../../domain/library/filter';
+import type { LibraryFilter, LibrarySort } from '../../domain/library/filter';
 import type { Result } from '../../domain/result';
 import { STYLE, coverImage, el, shortTagKey } from '../shared/dom';
 import { messageForError } from '../shared/strings';
@@ -27,6 +29,13 @@ export interface LibraryPanelDeps {
   covers?: {
     resolve(ref: string | null | undefined): Promise<string | null>;
     add(file: Blob): Promise<Result<string>>;
+  };
+  /** Live settings: initial sort order and how many cards are drawn at once. */
+  getSettings?: () => { defaultSort: LibrarySort; pageSize: number };
+  /** Bulk actions of the selection mode; each resolves to the number of changed tags. */
+  bulk?: {
+    setEnabled(ids: readonly string[], enabled: boolean): Promise<Result<number>>;
+    remove(ids: readonly string[]): Promise<Result<number>>;
   };
   /** Where the edit/confirm dialogs are mounted (the page root, so they cover the whole screen). */
   dialogRoot: HTMLElement;
@@ -60,6 +69,46 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
   const chips = el('div', 'flex flex-wrap gap-2');
   chips.setAttribute('role', 'group');
   chips.setAttribute('aria-label', 'Filter');
+  // Sort order and selection mode.
+  const toolbar = el('div', 'flex flex-wrap items-end gap-3');
+  const sortLabel = el('label', 'flex flex-col gap-1 text-sm font-medium');
+  const sortSelect = el('select', STYLE.field);
+  for (const id of LIBRARY_SORTS) {
+    const option = el('option', '', T.sorts[id]);
+    option.value = id;
+    sortSelect.append(option);
+  }
+  sortSelect.value = deps.getSettings?.().defaultSort ?? 'name';
+  sortLabel.append(T.sortLabel, sortSelect);
+  const selectToggle = el('button', STYLE.buttonSecondary, T.select);
+  selectToggle.type = 'button';
+  selectToggle.setAttribute('aria-pressed', 'false');
+  toolbar.append(sortLabel);
+  if (deps.bulk !== undefined) toolbar.append(selectToggle);
+
+  const bulkBar = el(
+    'div',
+    'flex flex-wrap items-center gap-2 rounded-xl border border-[var(--tp-primary)] p-3',
+  );
+  bulkBar.hidden = true;
+  const selectedLine = el('span', 'text-sm font-semibold');
+  selectedLine.setAttribute('aria-live', 'polite');
+  const bulkButton = (text: string, style: string): HTMLButtonElement => {
+    const b = el('button', style, text);
+    b.type = 'button';
+    return b;
+  };
+  const allButton = bulkButton('', STYLE.buttonSecondary);
+  const noneButton = bulkButton(T.selectNone, STYLE.buttonSecondary);
+  const enableButton = bulkButton(T.bulkEnable, STYLE.buttonSecondary);
+  const disableButton = bulkButton(T.bulkDisable, STYLE.buttonSecondary);
+  const removeButton = bulkButton(T.bulkRemove, STYLE.buttonDanger);
+  bulkBar.append(selectedLine, allButton, noneButton, enableButton, disableButton, removeButton);
+
+  const moreButton = el('button', STYLE.buttonSecondary, '');
+  moreButton.type = 'button';
+  moreButton.hidden = true;
+
   // The count/empty line describes the list; the status line reports the result of the last action.
   const countLine = el('p', STYLE.subtle);
   const status = el('p', 'text-sm font-medium');
@@ -70,11 +119,26 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
   alert.hidden = true;
   const list = el('ul', 'flex flex-col gap-3');
   list.setAttribute('aria-label', T.title);
-  section.append(title, searchLabel, chips, countLine, status, alert, list);
+  section.append(
+    title,
+    searchLabel,
+    chips,
+    toolbar,
+    bulkBar,
+    countLine,
+    status,
+    alert,
+    list,
+    moreButton,
+  );
   root.append(section);
 
   let snapshot: LibrarySnapshot = { mappings: [], brokenIds: new Set() };
   let filter: LibraryFilter = 'all';
+  let selecting = false;
+  const selected = new Set<string>();
+  const pageSize = (): number => deps.getSettings?.().pageSize ?? 60;
+  let shownCount = pageSize();
 
   const showError = (error: TagPlayError): void => {
     alert.hidden = false;
@@ -96,20 +160,95 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
     chip.type = 'button';
     chip.addEventListener('click', () => {
       filter = id;
+      shownCount = pageSize();
       paint();
     });
     chipButtons.set(id, chip);
     chips.append(chip);
   }
-  search.addEventListener('input', paint);
+  search.addEventListener('input', () => {
+    shownCount = pageSize();
+    paint();
+  });
+  sortSelect.addEventListener('change', () => {
+    shownCount = pageSize();
+    paint();
+  });
+  moreButton.addEventListener('click', () => {
+    shownCount += pageSize();
+    paint();
+  });
+  // Load the next page by itself when the "more" button scrolls into view (where the browser supports it).
+  if (typeof IntersectionObserver === 'function') {
+    new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting) && !moreButton.hidden) moreButton.click();
+    }).observe(moreButton);
+  }
+
+  // --- selection mode -----------------------------------------------------------------------------------
+  selectToggle.addEventListener('click', () => {
+    selecting = !selecting;
+    selected.clear();
+    selectToggle.textContent = selecting ? T.selectDone : T.select;
+    selectToggle.setAttribute('aria-pressed', String(selecting));
+    paint();
+  });
+  /** The mappings the current search and filter show (not only the drawn page). */
+  const visible = (): TagMapping[] =>
+    searchLibrary(snapshot.mappings, {
+      query: search.value,
+      filter,
+      brokenIds: snapshot.brokenIds,
+    });
+  allButton.addEventListener('click', () => {
+    for (const mapping of visible()) selected.add(mapping.id);
+    paint();
+  });
+  noneButton.addEventListener('click', () => {
+    selected.clear();
+    paint();
+  });
+  const runBulk = (
+    action: (ids: string[]) => Promise<Result<number>> | undefined,
+    done: (n: number) => string,
+  ): void => {
+    const ids = [...selected];
+    if (ids.length === 0) {
+      showStatus(T.bulkNone);
+      return;
+    }
+    void action(ids)?.then((result) => {
+      selected.clear();
+      if (result.ok) showStatus(done(result.value));
+      else showError(result.error);
+      paint();
+    });
+  };
+  enableButton.addEventListener('click', () => {
+    runBulk((ids) => deps.bulk?.setEnabled(ids, true), T.bulkEnabled);
+  });
+  disableButton.addEventListener('click', () => {
+    runBulk((ids) => deps.bulk?.setEnabled(ids, false), T.bulkDisabled);
+  });
+  removeButton.addEventListener('click', () => {
+    const ids = [...selected];
+    if (ids.length === 0) {
+      showStatus(T.bulkNone);
+      return;
+    }
+    confirm(T.confirmRemoveMany(ids.length), () => {
+      runBulk((all) => deps.bulk?.remove(all), T.bulkRemoved);
+    });
+  });
 
   // --- dialogs ----------------------------------------------------------------------------------------
-  function confirmDelete(mapping: TagMapping): void {
+  /** A small yes/no dialog for destructive actions (single delete and bulk delete). */
+  function confirm(message: string, onYes: () => void): void {
     const overlay = el('div', STYLE.overlay);
     const dialog = el('div', STYLE.dialog);
     dialog.setAttribute('role', 'alertdialog');
     dialog.setAttribute('aria-modal', 'true');
-    const text = el('p', 'text-lg', T.confirmRemove(mapping.label));
+    const text = el('p', 'text-lg', message);
     dialog.setAttribute('aria-label', text.textContent ?? '');
     const yes = el('button', STYLE.buttonDanger, T.removeYes);
     yes.type = 'button';
@@ -127,9 +266,14 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
       if (event.key === 'Escape') close();
     });
     yes.addEventListener('click', () => {
-      yes.disabled = true;
+      close();
+      onYes();
+    });
+  }
+
+  function confirmDelete(mapping: TagMapping): void {
+    confirm(T.confirmRemove(mapping.label), () => {
       void deps.remove(mapping.id).then((result) => {
-        close();
         if (result.ok) showStatus(T.removed);
         else showError(result.error);
       });
@@ -330,6 +474,18 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
       `flex flex-col gap-2 rounded-xl border p-3 ${broken ? 'border-[var(--tp-error)]' : 'border-[var(--tp-text-secondary)]/30'} ${mapping.enabled ? '' : 'opacity-60'}`,
     );
     const head = el('div', 'flex items-start gap-3');
+    if (selecting) {
+      const box = el('input', 'mt-4 h-6 w-6 shrink-0');
+      box.type = 'checkbox';
+      box.checked = selected.has(mapping.id);
+      box.setAttribute('aria-label', `${T.chooseCard}: ${mapping.label}`);
+      box.addEventListener('change', () => {
+        if (box.checked) selected.add(mapping.id);
+        else selected.delete(mapping.id);
+        updateBulkBar();
+      });
+      head.append(box);
+    }
     const thumb = el('span', 'flex h-14 w-14 shrink-0 items-center justify-center text-3xl');
     thumb.textContent = mapping.visual?.icon || badge.icon;
     const coverRef = mapping.visual?.coverImageRef ?? null;
@@ -395,6 +551,10 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
         confirmDelete(mapping);
       }),
     );
+    if (selecting) {
+      item.append(head); // no single-card actions while selecting: fewer taps, fewer mistakes
+      return item;
+    }
     item.append(head, actions);
     return item;
   }
@@ -405,16 +565,24 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
       chip.classList.toggle('bg-[var(--tp-primary)]', id === filter);
       chip.classList.toggle('text-[var(--tp-on-primary,#fff)]', id === filter);
     }
-    const shown = searchLibrary(snapshot.mappings, {
-      query: search.value,
-      filter,
-      brokenIds: snapshot.brokenIds,
-    });
-    list.replaceChildren(...shown.map(card));
+    const matches = sortLibrary(visible(), sortSelect.value as LibrarySort);
+    const drawn = matches.slice(0, shownCount);
+    list.replaceChildren(...drawn.map(card));
     const total = snapshot.mappings.length;
     if (total === 0) countLine.textContent = T.empty;
-    else if (shown.length === 0) countLine.textContent = T.noMatch;
-    else countLine.textContent = T.count(shown.length, total);
+    else if (matches.length === 0) countLine.textContent = T.noMatch;
+    else countLine.textContent = T.count(matches.length, total);
+    // Large libraries are drawn page by page: "show more" (or scrolling) adds the next page.
+    const rest = matches.length - drawn.length;
+    moreButton.hidden = rest <= 0;
+    moreButton.textContent = T.more(rest);
+    bulkBar.hidden = !selecting;
+    allButton.textContent = T.selectAll(matches.length);
+    updateBulkBar();
+  }
+
+  function updateBulkBar(): void {
+    selectedLine.textContent = T.selectedCount(selected.size);
   }
 
   let loadSequence = 0;
@@ -428,6 +596,9 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
     }
     alert.hidden = true;
     snapshot = loaded.value;
+    // Selected tags that no longer exist (deleted elsewhere) are dropped from the selection.
+    const existing = new Set(snapshot.mappings.map((mapping) => mapping.id));
+    for (const id of [...selected]) if (!existing.has(id)) selected.delete(id);
     paint();
   }
 

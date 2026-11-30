@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 ### Added
+- Bibliothek: Sortierung (Name A–Z/Z–A, zuletzt hinzugefuegt, aelteste, nach Art), Auswahlmodus mit Sammelaktionen (aktivieren, deaktivieren, loeschen mit Rueckfrage, "Alle N auswaehlen" ueber alle Treffer) und seitenweises Zeichnen ("Mehr anzeigen", laedt beim Scrollen nach) fuer grosse Bibliotheken.
+- Neue Einstellungen `pwa.library.defaultSort` und `pwa.library.pageSize`.
 - Cover-Bilder: eigenes Bild pro Tag (im Bearbeiten-Dialog gewaehlt, im Browser auf max. 256 px / JPEG verkleinert und lokal gespeichert), automatisch uebernommen werden das YouTube-Vorschaubild und `cover.jpg`/`folder.png` aus dem Medienordner. Angezeigt in Bibliothek, "Zuletzt verwendet" und den Kacheln der Kinderansicht (`ui.simple.showCoverArt`).
 - Cover im Backup: erweitertes JSON v1 mit optionalem Feld `covers` (id -> Data-URI); ungueltige Eintraege werden beim Import uebersprungen, die Kachel zeigt dann ihr Symbol.
 - YouTube-Titel nachladen (oEmbed, `media.fetchOEmbedMetadata`, Standard an): Beim Einfuegen eines Links wird der Titel als Namensvorschlag geladen; Zeitlimit `pwa.youtube.oembedTimeoutMs`; Offline/Fehler sind nur Hinweise.

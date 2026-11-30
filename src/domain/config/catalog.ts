@@ -538,6 +538,26 @@ export const SETTINGS_CATALOG: readonly SettingEntry[] = [
     control: bool(),
   },
   {
+    path: 'pwa.library.defaultSort',
+    category: 'web',
+    label: 'Bibliothek: Sortierung',
+    help: 'Reihenfolge der Tags, wenn die Bibliothek geöffnet wird.',
+    control: choice(
+      ['name', 'Name A–Z'],
+      ['name_desc', 'Name Z–A'],
+      ['newest', 'Zuletzt hinzugefügt'],
+      ['oldest', 'Älteste zuerst'],
+      ['type', 'Nach Art'],
+    ),
+  },
+  {
+    path: 'pwa.library.pageSize',
+    category: 'web',
+    label: 'Bibliothek: Karten pro Seite',
+    help: 'So viele Karten werden auf einmal gezeichnet; „Mehr anzeigen“ lädt weitere (hält die Liste auch bei vielen Tags flüssig).',
+    control: int(20, 500),
+  },
+  {
     path: 'pwa.youtube.oembedTimeoutMs',
     category: 'web',
     label: 'YouTube-Titel: Zeitlimit',

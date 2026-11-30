@@ -25,6 +25,11 @@ Neue Panels und Controller werden in src/app/composition angeschlossen (nicht in
 - Regeln: Cover nur als jpeg/png/webp-Data-URI (kein SVG); `yt:`-Referenz wird immer gespeichert, angezeigt nur bei `pwa.covers.youtubeThumbnails && media.fetchOEmbedMetadata`; Backup-Feld `covers` ist eine optionale Erweiterung von JSON v1 (ungueltige Eintraege werden uebersprungen); nicht mehr genutzte Bilder raeumt `collectGarbage` nach jeder Bibliotheksaenderung auf.
 - CSP: `img-src` erlaubt `data:`, `blob:` und `i.ytimg.com`; `connect-src` `www.youtube.com` (oEmbed).
 
+## Bibliothek im Detail
+- `sortLibrary` (domain/library/filter.ts) ist rein und aendert die Eingabe nie; Gleichstand faellt immer auf den Namen zurueck.
+- Auswahlmodus: Auswahl lebt im Panel (`Set` von Ids), "Alle" waehlt alle Treffer der Suche (nicht nur die gezeichnete Seite); Sammelaktionen laufen ueber `LibraryController.setEnabledMany/removeMany` (alle Ids werden versucht, erster Fehler wird gemeldet, eine Benachrichtigung).
+- Grosse Listen: statt Virtualisierung wird seitenweise gezeichnet (`pwa.library.pageSize`, IntersectionObserver laedt nach, Knopf als Rueckfall); Suche und Filter arbeiten weiter auf allen Mappings im Speicher.
+
 ## Bausteine
 - **Domaene** `src/domain/library/filter.ts`: `searchLibrary` (alle Woerter muessen in Name, Tag-Schluessel, Aktionstyp oder Aktionstext vorkommen), `matchesFilter`, `brokenMappingIds` (letzter Scan je Mapping war ERR_MEDIA_FILE_NOT_FOUND/PERMISSION_REVOKED), `ACTION_BADGES`, `actionSummary`, `defaultLabel`. `inspector.ts`: `inspectTag` (MSB/LSB, Laenge, Zufalls-UID-Hinweis).
 - **Katalog** `src/domain/config/catalog.ts`: beschreibt, wie jede Einstellung im GUI bearbeitet wird (Label, Hilfe, Control, Grenzen) und welche Pfade "Bereich zuruecksetzen" loescht. Der Test catalog.test.ts prueft gegen die echte Config-Engine: Pfad existiert, Typ passt, Grenzen/Optionen werden akzeptiert, jeder Eintrag gehoert genau einem Reset-Bereich.

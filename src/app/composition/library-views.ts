@@ -95,6 +95,11 @@ export function createLibraryViews(
       resolve: (ref) => covers.service.resolve(ref),
       add: (file) => covers.service.addFromFile(file),
     },
+    getSettings: () => config().pwa.library,
+    bulk: {
+      setEnabled: (ids, enabled) => library.setEnabledMany(ids, enabled),
+      remove: (ids) => library.removeMany(ids),
+    },
     dialogRoot,
   });
   const historyPanel = renderHistoryPanel(layout.history.historyRoot, {

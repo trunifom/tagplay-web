@@ -169,6 +169,8 @@ export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   'pwa.youtube.embedWidthPx': { type: 'integer', minimum: 200, maximum: 1920 },
   'pwa.youtube.embedHeightPx': { type: 'integer', minimum: 200, maximum: 1080 },
   'pwa.youtube.oembedTimeoutMs': { type: 'integer', minimum: 1000, maximum: 30000 },
+  'pwa.library.defaultSort': { enum: ['name', 'name_desc', 'newest', 'oldest', 'type'] },
+  'pwa.library.pageSize': { type: 'integer', minimum: 20, maximum: 500 },
   'pwa.covers.maxEdgePx': { type: 'integer', minimum: 64, maximum: 512 },
   'pwa.covers.jpegQuality': { type: 'number', minimum: 0.3, maximum: 0.95 },
   'pwa.parental.holdDurationMs': { type: 'integer', minimum: 500, maximum: 10000 },

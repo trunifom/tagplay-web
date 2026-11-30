@@ -154,6 +154,12 @@ export interface EffectiveConfig {
       /** Give up the title lookup (oEmbed) after this many milliseconds. */
       oembedTimeoutMs: number;
     };
+    library: {
+      /** Initial sort order of the library. */
+      defaultSort: 'name' | 'name_desc' | 'newest' | 'oldest' | 'type';
+      /** How many cards are drawn at once; "show more" adds the next page. */
+      pageSize: number;
+    };
     covers: {
       /** Longest edge (px) of stored cover images. */
       maxEdgePx: number;

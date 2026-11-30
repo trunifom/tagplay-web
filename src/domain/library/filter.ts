@@ -170,3 +170,37 @@ export function defaultLabel(action: TagAction): string {
       return 'Webhook';
   }
 }
+
+/** Sort orders of the library. */
+export type LibrarySort = 'name' | 'name_desc' | 'newest' | 'oldest' | 'type';
+
+export const LIBRARY_SORTS: readonly LibrarySort[] = [
+  'name',
+  'name_desc',
+  'newest',
+  'oldest',
+  'type',
+];
+
+const byName = (a: TagMapping, b: TagMapping): number =>
+  a.label.localeCompare(b.label, 'de', { sensitivity: 'base' }) || a.id.localeCompare(b.id);
+
+/**
+ * Returns a sorted copy (the input is never changed). Ties always fall back to the name so the order is
+ * deterministic: "newest" = by creation date descending, "type" = grouped by action type.
+ */
+export function sortLibrary(mappings: readonly TagMapping[], order: LibrarySort): TagMapping[] {
+  const copy = [...mappings];
+  switch (order) {
+    case 'name':
+      return copy.sort(byName);
+    case 'name_desc':
+      return copy.sort((a, b) => byName(b, a));
+    case 'newest':
+      return copy.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || byName(a, b));
+    case 'oldest':
+      return copy.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || byName(a, b));
+    case 'type':
+      return copy.sort((a, b) => a.action.type.localeCompare(b.action.type) || byName(a, b));
+  }
+}

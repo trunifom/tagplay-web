@@ -42,6 +42,10 @@
       "embedPrivacyMode": true,
       "oembedTimeoutMs": 6000
     },
+    "library": {
+      "defaultSort": "name",
+      "pageSize": 60
+    },
     "covers": {
       "maxEdgePx": 256,
       "jpegQuality": 0.82,
