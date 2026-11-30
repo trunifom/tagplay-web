@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "randomUidByteLength": 4,
+  "randomUidPrefixHex": "08",
+  "iso15693ReverseByteOrderOnAndroid": true,
+  "tonieSlixLPrefixHex": "E00403",
+  "allowedUrlSchemes": ["https", "vnd.youtube"],
+  "debounceBoundsMs": {
+    "min": 500,
+    "max": 5000,
+    "default": 2000
+  }
+}

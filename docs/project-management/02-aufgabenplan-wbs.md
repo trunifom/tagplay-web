@@ -1,0 +1,13 @@
+# Aufgabenplan (WBS) - Phase 1: TagPlay Web
+
+| Task-ID | Aufgabe | Status | Abnahmekriterium |
+| --- | --- | --- | --- |
+| P1-01 | PWA-Projektgeruest (Vite/TS/Tailwind/PWA) & Config-Engine | Offen | Vitest >= 95 % Config-Merge, tsc & ESLint gruen |
+| P1-02 | Domaenenkern, Error-Handling & DiagnosticLogger | Offen | Alle test-fixtures bestanden, >= 90 % Coverage |
+| P1-03 | Dexie-Persistenz, Verlauf & JSON-v1-Backup | Offen | fake-indexeddb CRUD-, Konflikt- & Rollback-Tests gruen |
+| P1-04 | Tag-Eingangs-Adapter (Web NFC, Simulator, QR) | Offen | Mock-Tests fuer alle NDEFReader-Fehlerpfade gruen |
+| P1-05 | Lokale Medien (FSA + OPFS) & Media Session API | Offen | Pfad-, Permission-, AbortError- & Cleanup-Tests gruen |
+| P1-06 | YouTube/YT-Music-Karte, Mod-Karten & Share Target | Offen | Intent-URI-, Sleep-Timer- & Share-Parsing-Tests gruen |
+| P1-07 | UX 1: Einfacher Modus (Kindermodus) & Parental Gate | Offen | Testing-Library- & Playwright-Tests gruen |
+| P1-08 | UX 2: Erweiterter 4-Tab-Modus, Settings-GUI & Hilfe | Offen | Vollstaendige Playwright-E2E-Suite gruen |
+| P1-09 | Realgeraet-Check (adb reverse), Doku-Sync & JSON-Export | Offen | npm run verify 100 % gruen, Abnahmeprotokoll erstellt |

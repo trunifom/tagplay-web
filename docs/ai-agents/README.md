@@ -1,0 +1,7 @@
+# Dokumentation fuer KI-Agenten (TagPlay Web - PWA-Prototyp)
+
+Ergaenzung zu AGENTS.md fuer die Umsetzung von TagPlay Web - PWA-Prototyp (Phase 1: P1-01 bis P1-09).
+
+## Dateien
+- 01-coding-guardrails.md - Unveraenderliche Verbote & Sicherheitsregeln
+- 02-definition-of-done.md - Verbindliche Abnahme-Checkliste pro Task

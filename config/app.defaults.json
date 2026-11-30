@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "ui": {
+    "mode": "advanced",
+    "theme": "system",
+    "animationsEnabled": true,
+    "simple": {
+      "buttonSizeScale": 1.2,
+      "minTouchTargetDp": 72,
+      "buttonGapDp": 16,
+      "gridColumns": 2,
+      "showTrackTitles": false,
+      "showCoverArt": true
+    }
+  },
+  "kids": {
+    "parentalGateType": "math_challenge",
+    "pinHash": null,
+    "blockExternalLinks": true,
+    "allowQuickTilesWithoutTag": true,
+    "lockButtonsMode": false,
+    "maxVolumePercent": 75,
+    "enableScreenPinningPrompt": false
+  },
+  "nfc": {
+    "debounceMs": 2000,
+    "sameTagPolicy": "toggle_pause",
+    "pauseOnTagRemoved": false,
+    "presenceCheckDelayMs": 300,
+    "suppressPlatformSound": true,
+    "backgroundLaunchAliasEnabled": true,
+    "vibrateOnScan": true,
+    "feedbackSoundProfile": "gentle",
+    "rejectRandomUid08": true
+  },
+  "media": {
+    "resumePlaybackDefault": true,
+    "resumeSaveIntervalSec": 10,
+    "seekStepSeconds": 15,
+    "pauseOnHeadsetUnplug": true,
+    "defaultSleepTimerMin": 30,
+    "sleepTimerFinishTrack": true,
+    "youtubeOpenMode": "native_app",
+    "fetchOEmbedMetadata": true
+  },
+  "storage": {
+    "historyMaxEntries": 500,
+    "recordUnknownTagsInHistory": true,
+    "backupReminderDays": 30,
+    "autoRelinkStrategy": "strict_then_size",
+    "pwaOpfsCacheLimitMb": 250
+  },
+  "debug": {
+    "logLevel": "warn",
+    "showTagInspector": true
+  }
+}

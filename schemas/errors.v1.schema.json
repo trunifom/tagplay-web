@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TagPlay Error Codes v1",
+  "type": "object",
+  "required": ["code", "category", "recoverable", "userMessageKey"],
+  "properties": {
+    "code": {
+      "type": "string",
+      "enum": [
+        "ERR_NFC_UNSUPPORTED",
+        "ERR_NFC_DISABLED",
+        "ERR_NFC_PERMISSION_DENIED",
+        "ERR_NFC_NON_NDEF_WEB",
+        "ERR_NFC_RANDOM_UID",
+        "ERR_NFC_TAG_LOST",
+        "ERR_NFC_INTENT_BLOCKED_OS",
+        "ERR_MEDIA_FILE_NOT_FOUND",
+        "ERR_MEDIA_PERMISSION_REVOKED",
+        "ERR_MEDIA_SAF_GRANT_LIMIT",
+        "ERR_MEDIA_SAMSUNG_EXT_STORAGE_BUG",
+        "ERR_MEDIA_CODEC_UNSUPPORTED",
+        "ERR_MEDIA_PICKER_ABORTED",
+        "ERR_YT_APP_NOT_INSTALLED",
+        "ERR_YT_OFFLINE",
+        "ERR_YT_INVALID_URL",
+        "ERR_YT_OEMBED_FAILED",
+        "ERR_YT_BLOCKED_IN_KIDS_MODE",
+        "ERR_STORAGE_QUOTA_EXCEEDED",
+        "ERR_BACKUP_INVALID_JSON",
+        "ERR_BACKUP_UNSUPPORTED_SCHEMA",
+        "ERR_BACKUP_PARTIAL_RELINK",
+        "ERR_DB_MIGRATION_FAILED",
+        "ERR_CONFIG_SCHEMA_INVALID",
+        "ERR_CONFIG_VALUE_OUT_OF_RANGE",
+        "ERR_PARENTAL_GATE_FAILED"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "enum": ["nfc", "media", "youtube", "storage", "backup", "config", "security"]
+    },
+    "recoverable": { "type": "boolean" },
+    "userMessageKey": { "type": "string" },
+    "technicalDetail": { "type": ["string", "null"] }
+  }
+}

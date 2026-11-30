@@ -1,0 +1,30 @@
+{
+  "cases": [
+    {
+      "name": "YouTube Music track with si tracking param",
+      "input": "https://music.youtube.com/watch?v=dQw4w9WgXcQ&si=abc123XYZ",
+      "expectedService": "youtube_music",
+      "expectedVideoId": "dQw4w9WgXcQ",
+      "expectedPlaylistId": null
+    },
+    {
+      "name": "YouTube Music playlist",
+      "input": "https://music.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI&si=test",
+      "expectedService": "youtube_music",
+      "expectedVideoId": null,
+      "expectedPlaylistId": "PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI"
+    },
+    {
+      "name": "Short youtu.be link with start time and si param",
+      "input": "https://youtu.be/dQw4w9WgXcQ?si=stripme&t=90",
+      "expectedService": "youtube",
+      "expectedVideoId": "dQw4w9WgXcQ",
+      "expectedStartSeconds": 90
+    },
+    {
+      "name": "Unsafe javascript URL must be rejected",
+      "input": "javascript:alert(1)",
+      "expectedError": "ERR_YT_INVALID_URL"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "cases": [
+    {
+      "name": "NTAG215 hyphenated lowercase from Web NFC",
+      "input": "04-85-c8-5a-40-2b-80",
+      "techList": ["android.nfc.tech.NfcA", "android.nfc.tech.Ndef"],
+      "isRawAndroidBytes": false,
+      "expectedTagKey": "uid:0485C85A402B80",
+      "expectedRandomUid": false,
+      "expectedTechHint": "NFC_A_NTAG"
+    },
+    {
+      "name": "Tonie ICODE SLIX-L raw Android NfcV LSB-first bytes",
+      "input": "E7:21:01:35:32:03:04:E0",
+      "techList": ["android.nfc.tech.NfcV"],
+      "isRawAndroidBytes": true,
+      "expectedTagKey": "uid:E0040332350121E7",
+      "expectedRandomUid": false,
+      "expectedTechHint": "ISO_15693_SLIX_L"
+    },
+    {
+      "name": "Hotel MIFARE Classic 4-byte static UID",
+      "input": "1a:2b:3c:4d",
+      "techList": ["android.nfc.tech.NfcA", "android.nfc.tech.MifareClassic"],
+      "isRawAndroidBytes": true,
+      "expectedTagKey": "uid:1A2B3C4D",
+      "expectedRandomUid": false,
+      "expectedTechHint": "NFC_A_MIFARE_CLASSIC"
+    },
+    {
+      "name": "EMV Credit Card 4-byte Random UID prefix 08 must be rejected",
+      "input": "08:A1:B2:C3",
+      "techList": ["android.nfc.tech.NfcA", "android.nfc.tech.IsoDep"],
+      "isRawAndroidBytes": true,
+      "expectedTagKey": "uid:08A1B2C3",
+      "expectedRandomUid": true,
+      "expectedError": "ERR_NFC_RANDOM_UID"
+    },
+    {
+      "name": "7-byte UID starting with 08 must NOT be rejected as 4-byte random UID",
+      "input": "08:11:22:33:44:55:66",
+      "techList": ["android.nfc.tech.NfcA"],
+      "isRawAndroidBytes": true,
+      "expectedTagKey": "uid:08112233445566",
+      "expectedRandomUid": false
+    }
+  ]
+}

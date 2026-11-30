@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "themes": {
+    "light": {
+      "primary": "#1A73E8",
+      "background": "#FFFFFF",
+      "surface": "#F8F9FA",
+      "textPrimary": "#1B1C1D",
+      "textSecondary": "#575B5F",
+      "success": "#137333",
+      "warning": "#B06000",
+      "error": "#C5221F"
+    },
+    "dark": {
+      "primary": "#8AB4F8",
+      "background": "#141414",
+      "surface": "#1E1F20",
+      "textPrimary": "#FFFFFF",
+      "textSecondary": "#A2A9B0",
+      "success": "#81C995",
+      "warning": "#FCC934",
+      "error": "#F28B82"
+    },
+    "kids_vibrant": {
+      "primary": "#FF6D00",
+      "background": "#FFFDF7",
+      "surface": "#FFF3E0",
+      "textPrimary": "#1F2937",
+      "textSecondary": "#4B5563",
+      "success": "#16A34A",
+      "warning": "#D97706",
+      "error": "#DC2626",
+      "tilePalette": ["#3B82F6", "#10B981", "#F59E0B", "#EC4899", "#8B5CF6", "#06B6D4"]
+    },
+    "high_contrast": {
+      "primary": "#0000FF",
+      "background": "#FFFFFF",
+      "surface": "#F0F0F0",
+      "textPrimary": "#000000",
+      "textSecondary": "#111111",
+      "success": "#006600",
+      "warning": "#994C00",
+      "error": "#B30000"
+    }
+  },
+  "layout": {
+    "simpleModeMinTouchTargetDp": 72,
+    "simpleModeMinGapDp": 16,
+    "advancedModeMinTouchTargetDp": 48,
+    "borderRadiusSimpleDp": 20,
+    "borderRadiusAdvancedDp": 12
+  }
+}

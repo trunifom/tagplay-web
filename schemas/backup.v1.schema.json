@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TagPlay Backup Envelope v1",
+  "type": "object",
+  "required": ["schemaVersion", "exportedAt", "sourcePlatform", "appVersion", "mappings"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "sourcePlatform": { "type": "string", "enum": ["pwa", "android"] },
+    "appVersion": { "type": "string" },
+    "settingsOverrides": { "type": "object" },
+    "mappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "tagKey", "label", "action", "enabled", "createdAt", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "tagKey": { "type": "string", "pattern": "^(uid:[0-9A-F]{8,20}|ndef:.+)$" },
+          "label": { "type": "string", "minLength": 1 },
+          "enabled": { "type": "boolean" },
+          "action": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "local_audio",
+                  "local_video",
+                  "local_folder_playlist",
+                  "youtube_video",
+                  "youtube_music_track",
+                  "youtube_playlist",
+                  "modifier_sleep_timer",
+                  "modifier_playback_control",
+                  "modifier_admin_mode",
+                  "webhook_http"
+                ]
+              }
+            }
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "history": { "type": "array" }
+  }
+}

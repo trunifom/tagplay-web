@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "enableTagSimulator": false,
+  "enableQrFallback": true,
+  "enableModificationCards": true,
+  "enableAdminTag": true,
+  "enableWebhooks": false,
+  "enableEmbeddedYouTubePlayer": false,
+  "enableDiagnosticLogExport": true
+}

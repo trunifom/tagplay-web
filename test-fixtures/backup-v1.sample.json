@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-11-30T09:00:00Z",
+  "sourcePlatform": "pwa",
+  "appVersion": "1.0.0",
+  "settingsOverrides": {
+    "ui": {
+      "mode": "simple",
+      "theme": "kids_vibrant"
+    },
+    "nfc": {
+      "debounceMs": 2000,
+      "sameTagPolicy": "toggle_pause"
+    }
+  },
+  "mappings": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "tagKey": "uid:E004035012345678",
+      "label": "Pumuckl Folge 1",
+      "action": {
+        "type": "local_audio",
+        "relativePath": "Hoerspiele/Pumuckl/folge_01.mp3",
+        "fileName": "folge_01.mp3",
+        "fileSizeBytes": 42819044,
+        "mimeType": "audio/mpeg",
+        "resumePlayback": true
+      },
+      "enabled": true,
+      "createdAt": "2026-11-20T14:00:00Z",
+      "updatedAt": "2026-11-29T19:12:00Z"
+    }
+  ],
+  "history": []
+}

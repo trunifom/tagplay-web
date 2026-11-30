@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TagPlay Settings v1",
+  "type": "object",
+  "required": ["schemaVersion", "ui", "kids", "nfc", "media", "storage", "debug"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "ui": {
+      "type": "object",
+      "required": ["mode", "theme", "animationsEnabled", "simple"],
+      "properties": {
+        "mode": { "enum": ["simple", "advanced"] },
+        "theme": { "enum": ["system", "light", "dark", "kids_vibrant", "high_contrast"] },
+        "animationsEnabled": { "type": "boolean" }
+      }
+    },
+    "kids": {
+      "type": "object",
+      "properties": {
+        "parentalGateType": { "enum": ["none", "hold_3s", "math_challenge", "pin"] },
+        "maxVolumePercent": { "type": "integer", "minimum": 10, "maximum": 100 }
+      }
+    },
+    "nfc": {
+      "type": "object",
+      "properties": {
+        "debounceMs": { "type": "integer", "minimum": 500, "maximum": 5000 },
+        "sameTagPolicy": { "enum": ["ignore", "toggle_pause", "restart"] },
+        "rejectRandomUid08": { "type": "boolean" }
+      }
+    },
+    "media": { "type": "object" },
+    "storage": {
+      "type": "object",
+      "properties": {
+        "historyMaxEntries": { "type": "integer", "minimum": 50, "maximum": 2000 }
+      }
+    },
+    "debug": {
+      "type": "object",
+      "properties": {
+        "logLevel": { "enum": ["error", "warn", "info", "debug"] }
+      }
+    }
+  }
+}
