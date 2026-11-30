@@ -49,6 +49,9 @@ Gut zu wissen:
 - **Diagnoselog**: Anzahl Eintraege, Export als Datei und Leeren. Das Log enthaelt keine Namen oder Dateiinhalte.
 - **Hilfe**: Antennenposition, passende Tags, Tonie-Figuren, Bankkarten, 125-kHz-Chips, "Es passiert nichts?".
 
+## Sprache wechseln
+Unter **Einstellungen, "Design & Bedienung", "Sprache / Language"**: **Deutsch**, **English** oder **Automatisch** (folgt der Sprache des Browsers). Nach dem Wechsel laedt sich die App einmal neu. Betroffen sind alle Texte der App; Namen, die du selbst vergeben hast, und automatisch erzeugte Namen aus der Zeit vor dem Wechsel (z. B. "YouTube-Video") bleiben, wie sie sind.
+
 ## Aussehen anpassen (Farbwelt, Schriftgroesse)
 Unter **Einstellungen, "Design & Bedienung"**:
 - **Farbwelt:** Meer, Wald, Sonnenuntergang, Beere, Schiefer oder **Eigene Farbe** (Farbwaehler bei "Eigene Farbe"). Die Farbe wird automatisch so angepasst, dass Knoepfe und Texte gut lesbar bleiben, auch im dunklen Farbschema. "Hoher Kontrast" bleibt immer unveraendert.

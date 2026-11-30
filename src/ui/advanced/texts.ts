@@ -1,280 +1,591 @@
 /** Texts of the advanced mode (tabs, library, history, inspector, help, settings, dialogs). */
-export const TAB_TEXT = {
-  navLabel: 'Bereiche',
-  tabs: {
-    start: 'Start & Scan',
-    library: 'Bibliothek',
-    history: 'Verlauf & Diagnose',
-    settings: 'Einstellungen & Daten',
-  },
-} as const;
+import { localized } from '../shared/i18n';
 
-export const LIBRARY_TEXT = {
-  title: 'Bibliothek',
-  searchLabel: 'Suchen',
-  searchPlaceholder: 'Name, Datei oder Tag-Nummer',
-  filters: {
-    all: 'Alle',
-    audio: 'Audio lokal',
-    video: 'Video lokal',
-    youtube_music: 'YouTube Music',
-    youtube: 'YouTube',
-    modifier: 'Steuerkarten',
-    broken: 'Fehlerhafte Verknüpfung',
-  },
-  badges: {
-    audio: 'Audio',
-    playlist: 'Ordner',
-    video: 'Video',
-    youtube: 'YouTube',
-    youtube_music: 'YT Music',
-    youtube_playlist: 'Playlist',
-    sleep: 'Timer',
-    control: 'Steuerung',
-    admin: 'Admin',
-    webhook: 'Webhook',
-  },
-  count: (shown: number, total: number): string =>
-    shown === total ? `${total} Tags` : `${shown} von ${total} Tags`,
-  sortLabel: 'Sortieren',
-  sorts: {
-    name: 'Name A–Z',
-    name_desc: 'Name Z–A',
-    newest: 'Zuletzt hinzugefügt',
-    oldest: 'Älteste zuerst',
-    type: 'Nach Art',
-  },
-  select: 'Auswählen',
-  selectDone: 'Fertig',
-  selectAll: (n: number): string => `Alle ${n} auswählen`,
-  selectNone: 'Keine',
-  selectedCount: (n: number): string => (n === 1 ? '1 Tag ausgewählt' : `${n} Tags ausgewählt`),
-  bulkEnable: 'Aktivieren',
-  bulkDisable: 'Deaktivieren',
-  bulkRemove: 'Löschen',
-  bulkNone: 'Bitte zuerst Tags auswählen.',
-  confirmRemoveMany: (n: number): string =>
-    `${n} Tags wirklich löschen? Die Tags selbst bleiben unverändert.`,
-  bulkEnabled: (n: number): string => `${n} Tags aktiviert.`,
-  bulkDisabled: (n: number): string => `${n} Tags deaktiviert.`,
-  bulkRemoved: (n: number): string => `${n} Tags gelöscht.`,
-  more: (rest: number): string => `Mehr anzeigen (${rest} weitere)`,
-  chooseCard: 'Auswählen',
-  empty:
-    'Noch keine Tags zugeordnet. Scanne auf „Start & Scan“ einen Tag und tippe auf „Jetzt zuordnen“.',
-  noMatch: 'Nichts gefunden. Anderen Suchbegriff oder Filter probieren.',
-  disabled: 'Aus',
-  broken: 'Datei nicht erreichbar',
-  play: 'Abspielen',
-  edit: 'Bearbeiten',
-  relink: 'Neu verknüpfen',
-  remove: 'Löschen',
-  confirmRemove: (label: string): string =>
-    `„${label}“ wirklich löschen? Der Tag selbst bleibt unverändert.`,
-  removeYes: 'Ja, löschen',
-  removed: 'Gelöscht.',
-  played: 'Gestartet.',
-  loadFailed: 'Die Bibliothek konnte nicht geladen werden.',
-  saved: 'Gespeichert.',
-} as const;
-
-export const EDIT_TEXT = {
-  title: 'Tag bearbeiten',
-  label: 'Name',
-  enabled: 'Aktiv (reagiert auf den Tag)',
-  icon: 'Symbol',
-  color: 'Farbe',
-  colorNames: ['Blau', 'Grün', 'Gelb', 'Pink', 'Violett', 'Türkis'],
-  icons: ['🎵', '📚', '🎬', '📺', '🎶', '😴', '🌙', '⭐', '🐻', '🚗', '🦖', '🧸'],
-  automatic: 'Automatisch',
-  cover: 'Cover-Bild',
-  coverChoose: 'Bild wählen',
-  coverRemove: 'Bild entfernen',
-  coverHint:
-    'Das Bild wird verkleinert, nur auf diesem Gerät gespeichert und ins Backup übernommen.',
-  coverYoutube: 'YouTube-Vorschaubild (automatisch)',
-  coverNone: 'Kein Bild',
-  coverFailed: 'Das Bild konnte nicht verwendet werden.',
-  save: 'Speichern',
-  cancel: 'Abbrechen',
-} as const;
-
-export const ASSIGN_TEXT = {
-  titleNew: 'Tag zuordnen',
-  titleRelink: 'Neu verknüpfen',
-  tag: 'Tag',
-  label: 'Name (optional)',
-  labelHint: 'Ohne Namen wird einer aus der Datei oder dem Link gebildet.',
-  type: 'Was soll der Tag tun?',
-  types: {
-    youtube: 'YouTube / YouTube Music Link',
-    file: 'Lokale Datei (Audio oder Video)',
-    folder: 'Lokaler Ordner als Playlist',
-    sleep: 'Schlummer-Timer',
-    control: 'Wiedergabe steuern',
-    admin: 'Admin-Karte (Moduswechsel)',
-    webhook: 'Webhook (Internet-Adresse aufrufen)',
-  },
-  webhookUrl: 'Adresse (https://…)',
-  webhookHint:
-    'Die Adresse wird mit dem Tag gespeichert und steht im Backup: Backup-Dateien deshalb vertraulich behandeln.',
-  webhookMethod: 'Methode',
-  webhookConfirm: 'Vor dem Senden fragen',
-  webhookInvalid: 'Bitte eine Adresse mit https:// ohne Benutzername und Passwort eingeben.',
-  youtubeUrl: 'Link',
-  youtubeHint: 'Link aus YouTube oder YouTube Music einfügen.',
-  titleLoading: 'Titel wird geladen …',
-  titleFound: (title: string): string => `Titel gefunden: „${title}“`,
-  titleOffline: 'Keine Internetverbindung: Bitte den Namen selbst eintragen.',
-  titleFailed: 'Der Titel konnte nicht geladen werden: Bitte den Namen selbst eintragen.',
-  chooseFile: 'Datei',
-  chooseFolder: 'Ordner',
-  loadMedia: 'Medienordner durchsuchen',
-  loading: 'Suche läuft …',
-  noMedia:
-    'Keine abspielbaren Dateien gefunden. Medienordner unter „Einstellungen & Daten“ hinzufügen.',
-  truncated: 'Der Ordner ist sehr groß, die Liste ist unvollständig.',
-  rootFolder: '(Hauptordner)',
-  minutes: 'Dauer in Minuten',
-  finishTrack: 'Aktuellen Titel zu Ende spielen',
-  command: 'Befehl',
-  commands: {
-    toggle_pause: 'Pause / Weiter',
-    stop: 'Stopp',
-    next: 'Nächster Titel',
-    previous: 'Vorheriger Titel',
-    volume_cap_toggle: 'Lautstärkegrenze an/aus',
-  },
-  adminInfo: 'Dieser Tag wechselt beim Auflegen zwischen Kindermodus und Erweitertem Modus.',
-  save: 'Zuordnen',
-  cancel: 'Abbrechen',
-  saved: (label: string): string => `„${label}“ wurde zugeordnet.`,
-  relinked: 'Die Verknüpfung wurde erneuert.',
-  pickFirst: 'Bitte zuerst eine Datei oder einen Ordner wählen.',
-  urlFirst: 'Bitte einen Link einfügen.',
-} as const;
-
-export const HISTORY_TEXT = {
-  title: 'Verlauf',
-  empty: 'Noch keine Scans.',
-  more: 'Mehr laden',
-  clear: 'Verlauf leeren',
-  confirmClear: 'Den ganzen Verlauf löschen?',
-  clearYes: 'Ja, leeren',
-  cleared: 'Verlauf geleert.',
-  unknownTag: 'Unbekannter Tag',
-  loadFailed: 'Der Verlauf konnte nicht geladen werden.',
-  badges: { success: 'OK', unknown: 'Unbekannt', error: 'Fehler' },
-  sources: { nfc: 'NFC', simulator: 'Simulator', qr: 'QR', quick_tile: 'Kachel' },
-  relink: 'Datei neu verknüpfen',
-  count: (shown: number, total: number): string => `${shown} von ${total} Einträgen`,
-} as const;
-
-export const INSPECTOR_TEXT = {
-  title: 'Tag-Inspektor',
-  none: 'Noch kein Tag gescannt. Lege einen Tag auf oder nutze den Simulator.',
-  uid: 'UID (MSB zuerst)',
-  uidLsb: 'UID (LSB zuerst)',
-  length: 'Länge',
-  bytes: (n: number): string => `${n} Bytes`,
-  tech: 'Technik',
-  random: 'Zufalls-UID',
-  yes: 'Ja',
-  no: 'Nein',
-  stable: 'Die Nummer wirkt stabil.',
-} as const;
-
-export const DIAGNOSTICS_TEXT = {
-  title: 'Diagnoselog',
-  entries: (n: number): string => `${n} Einträge im Log`,
-  export: 'Log exportieren',
-  clear: 'Log leeren',
-  exported: 'Das Log wurde gespeichert.',
-  cleared: 'Das Log wurde geleert.',
-  disabled: 'Der Export ist in den Einstellungen ausgeschaltet.',
-  privacy:
-    'Das Log enthält keine Nutzernamen oder Dateiinhalte; Tag-Nummern und Pfade sind unkenntlich gemacht.',
-} as const;
-
-export const HELP_TEXT = {
-  title: 'Hilfe zu NFC und Tags',
-  sections: [
-    {
-      title: 'Wo liegt die NFC-Antenne?',
-      body: 'Meist auf der Rückseite oben in der Mitte, bei manchen Geräten nahe der Kamera. Den Tag ruhig auflegen und 1 bis 2 Sekunden warten. Hüllen aus Metall oder dicke Magnete stören.',
+export const TAB_TEXT = localized(
+  {
+    navLabel: 'Bereiche',
+    tabs: {
+      start: 'Start & Scan',
+      library: 'Bibliothek',
+      history: 'Verlauf & Diagnose',
+      settings: 'Einstellungen & Daten',
     },
-    {
-      title: 'Welche Tags gehen?',
-      body: 'NTAG213/215/216-Sticker funktionieren im Browser am besten. Der Browser liest nur Tags mit NDEF-Format; Hotelkarten und Tonie-Figuren brauchen die Android-App.',
+  } as const,
+  {
+    navLabel: 'Sections',
+    tabs: {
+      start: 'Start & Scan',
+      library: 'Library',
+      history: 'History & Diagnostics',
+      settings: 'Settings & Data',
     },
-    {
-      title: 'Tonie-Figuren',
-      body: 'Tonies (SLIX-L) lassen sich im Browser nicht lesen. Klopfmethode der Android-App: Figur flach auflegen und mit dem Finger leicht auf die Rückseite klopfen, bis sie erkannt wird.',
-    },
-    {
-      title: 'Bankkarten und Zufalls-UID',
-      body: 'Bank- und Kreditkarten ändern bei jedem Kontakt ihre Nummer (UID beginnt mit 08). TagPlay blockiert sie und sendet nie Daten an Karten. Bitte keine Bankkarten verwenden.',
-    },
-    {
-      title: '125-kHz-Chips',
-      body: 'Alte Schlüsselanhänger mit 125 kHz (LF) sind kein NFC und werden nicht erkannt. TagPlay arbeitet mit 13,56 MHz.',
-    },
-    {
-      title: 'Es passiert nichts?',
-      body: 'NFC am Handy einschalten, die Seite im Vordergrund lassen und auf „Scan starten“ tippen. Im Tag-Inspektor siehst du, was gelesen wurde. Als Ersatz gibt es den QR-Code und den Simulator.',
-    },
-  ],
-} as const;
+  },
+);
 
-export const SETTINGS_TEXT = {
-  title: 'Einstellungen',
-  intro: 'Änderungen gelten sofort. Eine Markierung „geändert“ zeigt Abweichungen vom Standard.',
-  changed: 'geändert',
-  defaultValue: (value: string): string => `Standard: ${value}`,
-  reset: 'Zurücksetzen',
-  resetCategory: 'Bereich zurücksetzen',
-  resetAll: 'Alle Einstellungen zurücksetzen',
-  confirmResetAll:
-    'Wirklich alle Einstellungen auf den Standard zurücksetzen? Zuordnungen und Verlauf bleiben erhalten.',
-  confirmResetAllYes: 'Ja, zurücksetzen',
-  resetDone: 'Zurückgesetzt.',
-  saved: 'Gespeichert.',
-  invalidList: 'Bitte ganze Zahlen mit Komma trennen, z. B. 15, 30, 45.',
-  invalidHosts:
-    'Bitte nur Server-Namen wie homeassistant.local angeben, getrennt durch Komma (ohne https://).',
-  anyHost: 'jeder Server',
-  invalidNumber: 'Bitte eine gültige Zahl eingeben.',
-  outOfRange: (min: number, max: number): string => `Erlaubt sind Werte von ${min} bis ${max}.`,
-  profileTitle: 'Einstellungsprofil',
-  profileHint: 'Ein Profil enthält nur Einstellungen (keine Tags, keine Dateien).',
-  profileExport: 'Profil exportieren',
-  profileImport: 'Profil importieren',
-  profileImportMode: 'Beim Import',
-  profileMerge: 'Mit bestehenden Werten zusammenführen',
-  profileReplace: 'Alle Werte ersetzen',
-  profileExported: 'Das Profil wurde gespeichert.',
-  profileImported: (applied: number, rejected: number): string =>
-    rejected === 0
-      ? `${applied} Einstellungen importiert.`
-      : `${applied} Einstellungen importiert, ${rejected} ungültige Werte wurden übersprungen.`,
-  profileInvalid: 'Die Datei ist kein gültiges Einstellungsprofil.',
-  kidsNote:
-    'Kindersicherung, PIN und Kindermodus findest du in der Karte „Kindersicherung“ weiter unten.',
-  expertNote: 'Experten-Bereich: Änderungen können Funktionen ausschalten.',
-} as const;
+export const LIBRARY_TEXT = localized(
+  {
+    title: 'Bibliothek',
+    searchLabel: 'Suchen',
+    filterLabel: 'Filter',
+    searchPlaceholder: 'Name, Datei oder Tag-Nummer',
+    filters: {
+      all: 'Alle',
+      audio: 'Audio lokal',
+      video: 'Video lokal',
+      youtube_music: 'YouTube Music',
+      youtube: 'YouTube',
+      modifier: 'Steuerkarten',
+      broken: 'Fehlerhafte Verknüpfung',
+    },
+    badges: {
+      audio: 'Audio',
+      playlist: 'Ordner',
+      video: 'Video',
+      youtube: 'YouTube',
+      youtube_music: 'YT Music',
+      youtube_playlist: 'Playlist',
+      sleep: 'Timer',
+      control: 'Steuerung',
+      admin: 'Admin',
+      webhook: 'Webhook',
+    },
+    count: (shown: number, total: number): string =>
+      shown === total ? `${total} Tags` : `${shown} von ${total} Tags`,
+    sortLabel: 'Sortieren',
+    sorts: {
+      name: 'Name A–Z',
+      name_desc: 'Name Z–A',
+      newest: 'Zuletzt hinzugefügt',
+      oldest: 'Älteste zuerst',
+      type: 'Nach Art',
+    },
+    select: 'Auswählen',
+    selectDone: 'Fertig',
+    selectAll: (n: number): string => `Alle ${n} auswählen`,
+    selectNone: 'Keine',
+    selectedCount: (n: number): string => (n === 1 ? '1 Tag ausgewählt' : `${n} Tags ausgewählt`),
+    bulkEnable: 'Aktivieren',
+    bulkDisable: 'Deaktivieren',
+    bulkRemove: 'Löschen',
+    bulkNone: 'Bitte zuerst Tags auswählen.',
+    confirmRemoveMany: (n: number): string =>
+      `${n} Tags wirklich löschen? Die Tags selbst bleiben unverändert.`,
+    bulkEnabled: (n: number): string => `${n} Tags aktiviert.`,
+    bulkDisabled: (n: number): string => `${n} Tags deaktiviert.`,
+    bulkRemoved: (n: number): string => `${n} Tags gelöscht.`,
+    more: (rest: number): string => `Mehr anzeigen (${rest} weitere)`,
+    chooseCard: 'Auswählen',
+    empty:
+      'Noch keine Tags zugeordnet. Scanne auf „Start & Scan“ einen Tag und tippe auf „Jetzt zuordnen“.',
+    noMatch: 'Nichts gefunden. Anderen Suchbegriff oder Filter probieren.',
+    disabled: 'Aus',
+    broken: 'Datei nicht erreichbar',
+    play: 'Abspielen',
+    edit: 'Bearbeiten',
+    relink: 'Neu verknüpfen',
+    remove: 'Löschen',
+    confirmRemove: (label: string): string =>
+      `„${label}“ wirklich löschen? Der Tag selbst bleibt unverändert.`,
+    removeYes: 'Ja, löschen',
+    removed: 'Gelöscht.',
+    played: 'Gestartet.',
+    loadFailed: 'Die Bibliothek konnte nicht geladen werden.',
+    saved: 'Gespeichert.',
+  } as const,
+  {
+    title: 'Library',
+    searchLabel: 'Search',
+    filterLabel: 'Filter',
+    searchPlaceholder: 'Name, file or tag number',
+    filters: {
+      all: 'All',
+      audio: 'Local audio',
+      video: 'Local video',
+      youtube_music: 'YouTube Music',
+      youtube: 'YouTube',
+      modifier: 'Control cards',
+      broken: 'Broken link',
+    },
+    badges: {
+      audio: 'Audio',
+      playlist: 'Folder',
+      video: 'Video',
+      youtube: 'YouTube',
+      youtube_music: 'YT Music',
+      youtube_playlist: 'Playlist',
+      sleep: 'Timer',
+      control: 'Control',
+      admin: 'Admin',
+      webhook: 'Webhook',
+    },
+    count: (shown: number, total: number): string => {
+      const noun = total === 1 ? 'tag' : 'tags';
+      return shown === total ? `${total} ${noun}` : `${shown} of ${total} ${noun}`;
+    },
+    sortLabel: 'Sort',
+    sorts: {
+      name: 'Name A–Z',
+      name_desc: 'Name Z–A',
+      newest: 'Recently added',
+      oldest: 'Oldest first',
+      type: 'By type',
+    },
+    select: 'Select',
+    selectDone: 'Done',
+    selectAll: (n: number): string => `Select all ${n}`,
+    selectNone: 'None',
+    selectedCount: (n: number): string => (n === 1 ? '1 tag selected' : `${n} tags selected`),
+    bulkEnable: 'Enable',
+    bulkDisable: 'Disable',
+    bulkRemove: 'Delete',
+    bulkNone: 'Please select tags first.',
+    confirmRemoveMany: (n: number): string =>
+      `Really delete ${n} ${n === 1 ? 'tag' : 'tags'}? The tags themselves stay unchanged.`,
+    bulkEnabled: (n: number): string => `${n} ${n === 1 ? 'tag' : 'tags'} enabled.`,
+    bulkDisabled: (n: number): string => `${n} ${n === 1 ? 'tag' : 'tags'} disabled.`,
+    bulkRemoved: (n: number): string => `${n} ${n === 1 ? 'tag' : 'tags'} deleted.`,
+    more: (rest: number): string => `Show more (${rest} more)`,
+    chooseCard: 'Select',
+    empty: 'No tags assigned yet. Scan a tag under “Start & Scan” and tap “Assign now”.',
+    noMatch: 'Nothing found. Try a different search term or filter.',
+    disabled: 'Off',
+    broken: 'File not reachable',
+    play: 'Play',
+    edit: 'Edit',
+    relink: 'Relink',
+    remove: 'Delete',
+    confirmRemove: (label: string): string =>
+      `Really delete “${label}”? The tag itself stays unchanged.`,
+    removeYes: 'Yes, delete',
+    removed: 'Deleted.',
+    played: 'Started.',
+    loadFailed: 'The library could not be loaded.',
+    saved: 'Saved.',
+  },
+);
 
-export const NOTICE_TEXT = {
-  backupNever:
-    'Du hast noch kein Backup erstellt. Sichere deine Zuordnungen, falls der Browser Daten löscht.',
-  backupDays: (days: number): string =>
-    `Dein letztes Backup ist ${days} Tag${days === 1 ? '' : 'e'} alt. Jetzt sichern?`,
-  backupNow: 'Jetzt sichern',
-  backupLater: 'Morgen erinnern',
-  backupSaved: 'Backup gespeichert. Danke!',
-  backupCancelled: 'Speichern abgebrochen.',
-  accessOne: 'Ein Medienordner braucht neue Freigabe, damit deine Hörspiele abspielen.',
-  accessMany: (n: number): string =>
-    `${n} Medienordner brauchen neue Freigabe, damit deine Hörspiele abspielen.`,
-  accessRenew: 'Freigabe erneuern',
-  accessDone: 'Fertig, die Ordner sind freigegeben.',
-} as const;
+export const EDIT_TEXT = localized(
+  {
+    title: 'Tag bearbeiten',
+    label: 'Name',
+    enabled: 'Aktiv (reagiert auf den Tag)',
+    icon: 'Symbol',
+    color: 'Farbe',
+    colorNames: ['Blau', 'Grün', 'Gelb', 'Pink', 'Violett', 'Türkis'],
+    icons: ['🎵', '📚', '🎬', '📺', '🎶', '😴', '🌙', '⭐', '🐻', '🚗', '🦖', '🧸'],
+    automatic: 'Automatisch',
+    cover: 'Cover-Bild',
+    coverChoose: 'Bild wählen',
+    coverRemove: 'Bild entfernen',
+    coverHint:
+      'Das Bild wird verkleinert, nur auf diesem Gerät gespeichert und ins Backup übernommen.',
+    coverYoutube: 'YouTube-Vorschaubild (automatisch)',
+    coverNone: 'Kein Bild',
+    coverFailed: 'Das Bild konnte nicht verwendet werden.',
+    save: 'Speichern',
+    cancel: 'Abbrechen',
+  } as const,
+  {
+    title: 'Edit tag',
+    label: 'Name',
+    enabled: 'Active (reacts to the tag)',
+    icon: 'Icon',
+    color: 'Color',
+    colorNames: ['Blue', 'Green', 'Yellow', 'Pink', 'Purple', 'Turquoise'],
+    icons: ['🎵', '📚', '🎬', '📺', '🎶', '😴', '🌙', '⭐', '🐻', '🚗', '🦖', '🧸'],
+    automatic: 'Automatic',
+    cover: 'Cover image',
+    coverChoose: 'Choose image',
+    coverRemove: 'Remove image',
+    coverHint: 'The image is downscaled, stored only on this device and included in the backup.',
+    coverYoutube: 'YouTube thumbnail (automatic)',
+    coverNone: 'No image',
+    coverFailed: 'The image could not be used.',
+    save: 'Save',
+    cancel: 'Cancel',
+  },
+);
+
+export const ASSIGN_TEXT = localized(
+  {
+    titleNew: 'Tag zuordnen',
+    titleRelink: 'Neu verknüpfen',
+    tag: 'Tag',
+    label: 'Name (optional)',
+    labelHint: 'Ohne Namen wird einer aus der Datei oder dem Link gebildet.',
+    type: 'Was soll der Tag tun?',
+    types: {
+      youtube: 'YouTube / YouTube Music Link',
+      file: 'Lokale Datei (Audio oder Video)',
+      folder: 'Lokaler Ordner als Playlist',
+      sleep: 'Schlummer-Timer',
+      control: 'Wiedergabe steuern',
+      admin: 'Admin-Karte (Moduswechsel)',
+      webhook: 'Webhook (Internet-Adresse aufrufen)',
+    },
+    webhookUrl: 'Adresse (https://…)',
+    webhookHint:
+      'Die Adresse wird mit dem Tag gespeichert und steht im Backup: Backup-Dateien deshalb vertraulich behandeln.',
+    webhookMethod: 'Methode',
+    webhookConfirm: 'Vor dem Senden fragen',
+    webhookInvalid: 'Bitte eine Adresse mit https:// ohne Benutzername und Passwort eingeben.',
+    youtubeUrl: 'Link',
+    youtubeHint: 'Link aus YouTube oder YouTube Music einfügen.',
+    titleLoading: 'Titel wird geladen …',
+    titleFound: (title: string): string => `Titel gefunden: „${title}“`,
+    titleOffline: 'Keine Internetverbindung: Bitte den Namen selbst eintragen.',
+    titleFailed: 'Der Titel konnte nicht geladen werden: Bitte den Namen selbst eintragen.',
+    chooseFile: 'Datei',
+    chooseFolder: 'Ordner',
+    loadMedia: 'Medienordner durchsuchen',
+    loading: 'Suche läuft …',
+    noMedia:
+      'Keine abspielbaren Dateien gefunden. Medienordner unter „Einstellungen & Daten“ hinzufügen.',
+    truncated: 'Der Ordner ist sehr groß, die Liste ist unvollständig.',
+    rootFolder: '(Hauptordner)',
+    minutes: 'Dauer in Minuten',
+    finishTrack: 'Aktuellen Titel zu Ende spielen',
+    command: 'Befehl',
+    commands: {
+      toggle_pause: 'Pause / Weiter',
+      stop: 'Stopp',
+      next: 'Nächster Titel',
+      previous: 'Vorheriger Titel',
+      volume_cap_toggle: 'Lautstärkegrenze an/aus',
+    },
+    adminInfo: 'Dieser Tag wechselt beim Auflegen zwischen Kindermodus und Erweitertem Modus.',
+    save: 'Zuordnen',
+    cancel: 'Abbrechen',
+    saved: (label: string): string => `„${label}“ wurde zugeordnet.`,
+    relinked: 'Die Verknüpfung wurde erneuert.',
+    pickFirst: 'Bitte zuerst eine Datei oder einen Ordner wählen.',
+    urlFirst: 'Bitte einen Link einfügen.',
+  } as const,
+  {
+    titleNew: 'Assign tag',
+    titleRelink: 'Relink',
+    tag: 'Tag',
+    label: 'Name (optional)',
+    labelHint: 'Without a name, one is derived from the file or the link.',
+    type: 'What should the tag do?',
+    types: {
+      youtube: 'YouTube / YouTube Music link',
+      file: 'Local file (audio or video)',
+      folder: 'Local folder as playlist',
+      sleep: 'Sleep timer',
+      control: 'Control playback',
+      admin: 'Admin card (mode switch)',
+      webhook: 'Webhook (call an internet address)',
+    },
+    webhookUrl: 'Address (https://…)',
+    webhookHint:
+      'The address is stored with the tag and included in the backup: treat backup files as confidential.',
+    webhookMethod: 'Method',
+    webhookConfirm: 'Ask before sending',
+    webhookInvalid: 'Please enter an address with https:// without username and password.',
+    youtubeUrl: 'Link',
+    youtubeHint: 'Paste a link from YouTube or YouTube Music.',
+    titleLoading: 'Loading title …',
+    titleFound: (title: string): string => `Title found: “${title}”`,
+    titleOffline: 'No internet connection: please enter the name yourself.',
+    titleFailed: 'The title could not be loaded: please enter the name yourself.',
+    chooseFile: 'File',
+    chooseFolder: 'Folder',
+    loadMedia: 'Search media folders',
+    loading: 'Searching …',
+    noMedia: 'No playable files found. Add a media folder under “Settings & Data”.',
+    truncated: 'The folder is very large, the list is incomplete.',
+    rootFolder: '(Main folder)',
+    minutes: 'Duration in minutes',
+    finishTrack: 'Finish the current track',
+    command: 'Command',
+    commands: {
+      toggle_pause: 'Pause / Resume',
+      stop: 'Stop',
+      next: 'Next track',
+      previous: 'Previous track',
+      volume_cap_toggle: 'Volume limit on/off',
+    },
+    adminInfo: 'When placed on the device, this tag switches between kids mode and advanced mode.',
+    save: 'Assign',
+    cancel: 'Cancel',
+    saved: (label: string): string => `“${label}” has been assigned.`,
+    relinked: 'The link has been renewed.',
+    pickFirst: 'Please choose a file or a folder first.',
+    urlFirst: 'Please paste a link.',
+  },
+);
+
+export const HISTORY_TEXT = localized(
+  {
+    title: 'Verlauf',
+    empty: 'Noch keine Scans.',
+    more: 'Mehr laden',
+    clear: 'Verlauf leeren',
+    confirmClear: 'Den ganzen Verlauf löschen?',
+    clearYes: 'Ja, leeren',
+    cleared: 'Verlauf geleert.',
+    unknownTag: 'Unbekannter Tag',
+    loadFailed: 'Der Verlauf konnte nicht geladen werden.',
+    cancel: 'Abbrechen',
+    badges: { success: 'OK', unknown: 'Unbekannt', error: 'Fehler' },
+    sources: { nfc: 'NFC', simulator: 'Simulator', qr: 'QR', quick_tile: 'Kachel' },
+    relink: 'Datei neu verknüpfen',
+    count: (shown: number, total: number): string => `${shown} von ${total} Einträgen`,
+  } as const,
+  {
+    title: 'History',
+    empty: 'No scans yet.',
+    more: 'Load more',
+    clear: 'Clear history',
+    confirmClear: 'Delete the entire history?',
+    clearYes: 'Yes, clear',
+    cleared: 'History cleared.',
+    unknownTag: 'Unknown tag',
+    loadFailed: 'The history could not be loaded.',
+    cancel: 'Cancel',
+    badges: { success: 'OK', unknown: 'Unknown', error: 'Error' },
+    sources: { nfc: 'NFC', simulator: 'Simulator', qr: 'QR', quick_tile: 'Tile' },
+    relink: 'Relink file',
+    count: (shown: number, total: number): string =>
+      `${shown} of ${total} ${total === 1 ? 'entry' : 'entries'}`,
+  },
+);
+
+export const INSPECTOR_TEXT = localized(
+  {
+    title: 'Tag-Inspektor',
+    none: 'Noch kein Tag gescannt. Lege einen Tag auf oder nutze den Simulator.',
+    uid: 'UID (MSB zuerst)',
+    uidLsb: 'UID (LSB zuerst)',
+    length: 'Länge',
+    bytes: (n: number): string => `${n} Bytes`,
+    tech: 'Technik',
+    random: 'Zufalls-UID',
+    yes: 'Ja',
+    no: 'Nein',
+    stable: 'Die Nummer wirkt stabil.',
+    randomNote:
+      'Die Nummer beginnt mit 08 und hat 4 Bytes: das ist eine Zufalls-UID. Sie ändert sich bei jedem Kontakt (typisch für Bankkarten), daher ist die Karte als Tag ungeeignet.',
+  } as const,
+  {
+    title: 'Tag inspector',
+    none: 'No tag scanned yet. Place a tag on the device or use the simulator.',
+    uid: 'UID (MSB first)',
+    uidLsb: 'UID (LSB first)',
+    length: 'Length',
+    bytes: (n: number): string => `${n} ${n === 1 ? 'byte' : 'bytes'}`,
+    tech: 'Technology',
+    random: 'Random UID',
+    yes: 'Yes',
+    no: 'No',
+    stable: 'The number looks stable.',
+    randomNote:
+      'The number starts with 08 and has 4 bytes: this is a random UID. It changes with every contact (typical for bank cards), so the card is unsuitable as a tag.',
+  },
+);
+
+export const DIAGNOSTICS_TEXT = localized(
+  {
+    title: 'Diagnoselog',
+    entries: (n: number): string => `${n} Einträge im Log`,
+    export: 'Log exportieren',
+    clear: 'Log leeren',
+    exported: 'Das Log wurde gespeichert.',
+    cleared: 'Das Log wurde geleert.',
+    disabled: 'Der Export ist in den Einstellungen ausgeschaltet.',
+    privacy:
+      'Das Log enthält keine Nutzernamen oder Dateiinhalte; Tag-Nummern und Pfade sind unkenntlich gemacht.',
+  } as const,
+  {
+    title: 'Diagnostic log',
+    entries: (n: number): string => `${n} ${n === 1 ? 'entry' : 'entries'} in the log`,
+    export: 'Export log',
+    clear: 'Clear log',
+    exported: 'The log has been saved.',
+    cleared: 'The log has been cleared.',
+    disabled: 'Export is turned off in the settings.',
+    privacy: 'The log contains no user names or file contents; tag numbers and paths are obscured.',
+  },
+);
+
+export const HELP_TEXT = localized(
+  {
+    title: 'Hilfe zu NFC und Tags',
+    sections: [
+      {
+        title: 'Wo liegt die NFC-Antenne?',
+        body: 'Meist auf der Rückseite oben in der Mitte, bei manchen Geräten nahe der Kamera. Den Tag ruhig auflegen und 1 bis 2 Sekunden warten. Hüllen aus Metall oder dicke Magnete stören.',
+      },
+      {
+        title: 'Welche Tags gehen?',
+        body: 'NTAG213/215/216-Sticker funktionieren im Browser am besten. Der Browser liest nur Tags mit NDEF-Format; Hotelkarten und Tonie-Figuren brauchen die Android-App.',
+      },
+      {
+        title: 'Tonie-Figuren',
+        body: 'Tonies (SLIX-L) lassen sich im Browser nicht lesen. Klopfmethode der Android-App: Figur flach auflegen und mit dem Finger leicht auf die Rückseite klopfen, bis sie erkannt wird.',
+      },
+      {
+        title: 'Bankkarten und Zufalls-UID',
+        body: 'Bank- und Kreditkarten ändern bei jedem Kontakt ihre Nummer (UID beginnt mit 08). TagPlay blockiert sie und sendet nie Daten an Karten. Bitte keine Bankkarten verwenden.',
+      },
+      {
+        title: '125-kHz-Chips',
+        body: 'Alte Schlüsselanhänger mit 125 kHz (LF) sind kein NFC und werden nicht erkannt. TagPlay arbeitet mit 13,56 MHz.',
+      },
+      {
+        title: 'Es passiert nichts?',
+        body: 'NFC am Handy einschalten, die Seite im Vordergrund lassen und auf „Scan starten“ tippen. Im Tag-Inspektor siehst du, was gelesen wurde. Als Ersatz gibt es den QR-Code und den Simulator.',
+      },
+    ],
+  } as const,
+  {
+    title: 'Help for NFC and tags',
+    sections: [
+      {
+        title: 'Where is the NFC antenna?',
+        body: 'Usually on the back, at the top center; on some devices near the camera. Hold the tag steady and wait 1 to 2 seconds. Metal cases or thick magnets interfere.',
+      },
+      {
+        title: 'Which tags work?',
+        body: 'NTAG213/215/216 stickers work best in the browser. The browser only reads tags with NDEF format; hotel cards and Tonie figures need the Android app.',
+      },
+      {
+        title: 'Tonie figures',
+        body: 'Tonies (SLIX-L) cannot be read in the browser. Tap method of the Android app: place the figure flat and gently tap the back with a finger until it is recognized.',
+      },
+      {
+        title: 'Bank cards and random UID',
+        body: 'Bank and credit cards change their number on every contact (UID starts with 08). TagPlay blocks them and never sends data to cards. Please do not use bank cards.',
+      },
+      {
+        title: '125 kHz chips',
+        body: 'Old key fobs with 125 kHz (LF) are not NFC and are not recognized. TagPlay works with 13.56 MHz.',
+      },
+      {
+        title: 'Nothing happens?',
+        body: 'Turn on NFC on the phone, keep the page in the foreground and tap “Start scan”. The tag inspector shows what was read. As a fallback there are the QR code and the simulator.',
+      },
+    ],
+  },
+);
+
+export const SETTINGS_TEXT = localized(
+  {
+    title: 'Einstellungen',
+    intro: 'Änderungen gelten sofort. Eine Markierung „geändert“ zeigt Abweichungen vom Standard.',
+    changed: 'geändert',
+    defaultValue: (value: string): string => `Standard: ${value}`,
+    reset: 'Zurücksetzen',
+    resetCategory: 'Bereich zurücksetzen',
+    resetAll: 'Alle Einstellungen zurücksetzen',
+    confirmResetAll:
+      'Wirklich alle Einstellungen auf den Standard zurücksetzen? Zuordnungen und Verlauf bleiben erhalten.',
+    confirmResetAllYes: 'Ja, zurücksetzen',
+    resetDone: 'Zurückgesetzt.',
+    saved: 'Gespeichert.',
+    invalidList: 'Bitte ganze Zahlen mit Komma trennen, z. B. 15, 30, 45.',
+    invalidHosts:
+      'Bitte nur Server-Namen wie homeassistant.local angeben, getrennt durch Komma (ohne https://).',
+    anyHost: 'jeder Server',
+    invalidNumber: 'Bitte eine gültige Zahl eingeben.',
+    outOfRange: (min: number, max: number): string => `Erlaubt sind Werte von ${min} bis ${max}.`,
+    profileTitle: 'Einstellungsprofil',
+    profileHint: 'Ein Profil enthält nur Einstellungen (keine Tags, keine Dateien).',
+    profileExport: 'Profil exportieren',
+    profileImport: 'Profil importieren',
+    profileImportMode: 'Beim Import',
+    profileMerge: 'Mit bestehenden Werten zusammenführen',
+    profileReplace: 'Alle Werte ersetzen',
+    profileExported: 'Das Profil wurde gespeichert.',
+    profileImported: (applied: number, rejected: number): string =>
+      rejected === 0
+        ? `${applied} Einstellungen importiert.`
+        : `${applied} Einstellungen importiert, ${rejected} ungültige Werte wurden übersprungen.`,
+    profileInvalid: 'Die Datei ist kein gültiges Einstellungsprofil.',
+    kidsNote:
+      'Kindersicherung, PIN und Kindermodus findest du in der Karte „Kindersicherung“ weiter unten.',
+    expertNote: 'Experten-Bereich: Änderungen können Funktionen ausschalten.',
+  } as const,
+  {
+    title: 'Settings',
+    intro: 'Changes take effect immediately. A “changed” marker shows deviations from the default.',
+    changed: 'changed',
+    defaultValue: (value: string): string => `Default: ${value}`,
+    reset: 'Reset',
+    resetCategory: 'Reset section',
+    resetAll: 'Reset all settings',
+    confirmResetAll: 'Really reset all settings to the default? Assignments and history are kept.',
+    confirmResetAllYes: 'Yes, reset',
+    resetDone: 'Reset.',
+    saved: 'Saved.',
+    invalidList: 'Please separate whole numbers with commas, e.g. 15, 30, 45.',
+    invalidHosts:
+      'Please enter only server names like homeassistant.local, separated by commas (without https://).',
+    anyHost: 'any server',
+    invalidNumber: 'Please enter a valid number.',
+    outOfRange: (min: number, max: number): string => `Allowed values are ${min} to ${max}.`,
+    profileTitle: 'Settings profile',
+    profileHint: 'A profile contains settings only (no tags, no files).',
+    profileExport: 'Export profile',
+    profileImport: 'Import profile',
+    profileImportMode: 'On import',
+    profileMerge: 'Merge with existing values',
+    profileReplace: 'Replace all values',
+    profileExported: 'The profile has been saved.',
+    profileImported: (applied: number, rejected: number): string =>
+      rejected === 0
+        ? `${applied} ${applied === 1 ? 'setting' : 'settings'} imported.`
+        : `${applied} ${applied === 1 ? 'setting' : 'settings'} imported, ${rejected} invalid ${rejected === 1 ? 'value was' : 'values were'} skipped.`,
+    profileInvalid: 'The file is not a valid settings profile.',
+    kidsNote:
+      'You can find parental controls, PIN and kids mode in the “Parental controls” card further down.',
+    expertNote: 'Expert area: changes can turn off features.',
+  },
+);
+
+export const RECENT_TEXT = localized(
+  {
+    title: 'Zuletzt verwendet',
+    empty: 'Hier erscheinen die zuletzt gestarteten Tags.',
+    play: 'Abspielen',
+  } as const,
+  {
+    title: 'Recently used',
+    empty: 'The tags you started most recently appear here.',
+    play: 'Play',
+  },
+);
+
+export const NOTICE_TEXT = localized(
+  {
+    backupNever:
+      'Du hast noch kein Backup erstellt. Sichere deine Zuordnungen, falls der Browser Daten löscht.',
+    backupDays: (days: number): string =>
+      `Dein letztes Backup ist ${days} Tag${days === 1 ? '' : 'e'} alt. Jetzt sichern?`,
+    backupNow: 'Jetzt sichern',
+    backupLater: 'Morgen erinnern',
+    backupSaved: 'Backup gespeichert. Danke!',
+    backupCancelled: 'Speichern abgebrochen.',
+    accessOne: 'Ein Medienordner braucht neue Freigabe, damit deine Hörspiele abspielen.',
+    accessMany: (n: number): string =>
+      `${n} Medienordner brauchen neue Freigabe, damit deine Hörspiele abspielen.`,
+    accessRenew: 'Freigabe erneuern',
+    accessDone: 'Fertig, die Ordner sind freigegeben.',
+  } as const,
+  {
+    backupNever:
+      'You have not created a backup yet. Back up your assignments in case the browser deletes data.',
+    backupDays: (days: number): string =>
+      `Your last backup is ${days} ${days === 1 ? 'day' : 'days'} old. Back up now?`,
+    backupNow: 'Back up now',
+    backupLater: 'Remind me tomorrow',
+    backupSaved: 'Backup saved. Thank you!',
+    backupCancelled: 'Saving cancelled.',
+    accessOne: 'A media folder needs to be re-authorized so your audio stories can play.',
+    accessMany: (n: number): string =>
+      `${n} media folders need to be re-authorized so your audio stories can play.`,
+    accessRenew: 'Renew access',
+    accessDone: 'Done, the folders are authorized.',
+  },
+);

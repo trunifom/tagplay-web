@@ -52,7 +52,7 @@ export const CATEGORIES: readonly CategoryInfo[] = [
     id: 'design',
     title: 'Design & Bedienung',
     description: 'Farben, Größe der Tasten und Aussehen der Kinderansicht.',
-    resetPaths: ['ui.theme', 'ui.animationsEnabled', 'ui.simple', 'pwa.appearance'],
+    resetPaths: ['ui.theme', 'ui.animationsEnabled', 'ui.simple', 'pwa.appearance', 'pwa.language'],
   },
   {
     id: 'nfc',
@@ -124,6 +124,13 @@ export const SETTINGS_CATALOG: readonly SettingEntry[] = [
       ['kids_vibrant', 'Kinder bunt'],
       ['high_contrast', 'Hoher Kontrast'],
     ),
+  },
+  {
+    path: 'pwa.language',
+    category: 'design',
+    label: 'Sprache / Language',
+    help: 'Sprache der Oberfläche. Die App lädt sich nach dem Wechsel neu.',
+    control: choice(['auto', 'Automatisch (Browser)'], ['de', 'Deutsch'], ['en', 'English']),
   },
   {
     path: 'pwa.appearance.accent',

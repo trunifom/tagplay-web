@@ -176,6 +176,7 @@ export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   'pwa.youtube.embedWidthPx': { type: 'integer', minimum: 200, maximum: 1920 },
   'pwa.youtube.embedHeightPx': { type: 'integer', minimum: 200, maximum: 1080 },
   'pwa.youtube.oembedTimeoutMs': { type: 'integer', minimum: 1000, maximum: 30000 },
+  'pwa.language': { enum: ['auto', 'de', 'en'] },
   'pwa.appearance.accent': { enum: ['theme', 'ocean', 'forest', 'sunset', 'berry', 'slate', 'custom'] },
   'pwa.appearance.customAccent': { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
   'pwa.appearance.fontScale': { type: 'number', minimum: 0.85, maximum: 1.5 },

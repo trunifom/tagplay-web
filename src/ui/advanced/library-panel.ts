@@ -68,7 +68,7 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
 
   const chips = el('div', 'flex flex-wrap gap-2');
   chips.setAttribute('role', 'group');
-  chips.setAttribute('aria-label', 'Filter');
+  chips.setAttribute('aria-label', T.filterLabel);
   // Sort order and selection mode.
   const toolbar = el('div', 'flex flex-wrap items-end gap-3');
   const sortLabel = el('label', 'flex flex-col gap-1 text-sm font-medium');

@@ -64,3 +64,12 @@ Neue Panels und Controller werden in src/app/composition angeschlossen (nicht in
 - Neue `pwa`-Wurzel = in genau einen Bereich von `CATEGORIES[...].resetPaths` eintragen (Web-Bereich listet die Wurzeln einzeln auf, weil `pwa.appearance` zu "Design" gehoert).
 - Neuer Steuertyp `color` (`#RRGGBB`, Farbwaehler); jeder neue Typ braucht Zweige in catalog.test.ts und settings-panel.ts.
 - Tests: tests/unit/appearance.test.ts prueft Kontrast (Akzent >= 3:1, Knopftext >= 4,5:1, Text auf Flaeche >= 7 bzw. 4,5:1) fuer alle Voreinstellungen x alle Schemata x Extremfarben; tests/e2e/appearance.spec.ts prueft zusaetzlich axe, Neuladen und Zuruecksetzen.
+
+## Sprachen (de/en)
+- Regel: **Jeder sichtbare Text ist `localized(de, en)`** (src/ui/shared/i18n.ts). Das deutsche Objekt bleibt die Quelle; das englische muss dieselbe Form haben (Typ `Shape`, Funktionen mit gleicher Signatur). Aufrufstellen lesen `T.xyz` wie zuvor: das Proxy-Objekt liest beim Zugriff die aktive Sprache.
+- Texte nie in Konstanten auf Modulebene "einfrieren" (z. B. `const label = T.save` ausserhalb von Funktionen): sie bleiben sonst in der Sprache des Ladezeitpunkts.
+- Neue Einstellung = Eintrag in `ENTRY_EN` (catalog-texts.ts), bei `choice`-Steuerung auch in `OPTION_EN`, bei neuen Bereichen in `CATEGORY_EN`; tests/unit/catalog-texts.test.ts schlaegt sonst fehl.
+- Fehlermeldungen: `ERROR_MESSAGES` ist ebenfalls `localized`; neue Fehlercodes brauchen beide Sprachen.
+- Start: `language-boot.ts` (erster Import von main.ts) liest die gespiegelte Sprache aus localStorage; `language-sync.ts` setzt nach dem Laden die konfigurierte Sprache, setzt `<html lang>` und laedt bei einem spaeteren Wechsel neu (kein Reload, wenn localStorage gesperrt ist: kein Schleifenrisiko).
+- Domaene und Adapter bleiben deutsch bzw. neutral (Domaenen-Texte wie Standardnamen von Zuordnungen werden beim Anlegen gespeichert). Datums- und Sortierfunktionen nutzen feste Locales.
+- Tests: tests/unit/i18n.test.ts (Mechanik), tests/unit/i18n-completeness.test.ts (alle Textobjekte in beiden Sprachen, keine Umlaute im Englischen), E2E: tests/e2e/language.spec.ts.

@@ -140,7 +140,7 @@ export function renderHistoryPanel(root: HTMLElement, deps: HistoryPanelDeps): H
     dialog.setAttribute('aria-label', T.confirmClear);
     const yes = el('button', STYLE.buttonDanger, T.clearYes);
     yes.type = 'button';
-    const no = el('button', STYLE.buttonSecondary, 'Abbrechen');
+    const no = el('button', STYLE.buttonSecondary, T.cancel);
     no.type = 'button';
     const buttons = el('div', 'flex flex-wrap justify-end gap-2');
     buttons.append(no, yes);

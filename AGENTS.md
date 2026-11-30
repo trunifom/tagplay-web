@@ -32,7 +32,7 @@ Dieses Repository implementiert App 1 (Phase 1: Tasks P1-01 bis P1-09) gemaess d
 6. Nach jedem Task alle 4 Dokumentationen (AGENTS.md/docs/ai-agents, docs/user, docs/project-management, docs/architecture) synchronisieren.
 7. Git: Niemals pushen (kein git push, auch nicht mit --force oder ueber Tools/API) - ausschliesslich lokal committen (nach jedem abgeschlossenen Task bzw. sinnvollen Teilschritt). Pushen macht immer der Mensch. Details: docs/ai-agents/03-git-workflow.md.
 8. Web-only Einstellungen liegen in config/web.defaults.json (Wurzel `pwa`, nicht im geteilten Vertrag mit tagplay-android, nicht im JSON-v1-Backup). Geteilte Einstellungen weiterhin nur in app.defaults.json/features.flags.json.
-9. Code-Kommentare sind englisch, Dokumentation ist deutsch. Jede neue Funktion/Klasse bekommt einen Kommentar zum Zweck und zu Fehlerverhalten.
+9. Code-Kommentare sind englisch, Dokumentation ist deutsch. Jede neue Funktion/Klasse bekommt einen Kommentar zum Zweck und zu Fehlerverhalten. Sichtbare UI-Texte stehen in den Textmodulen als `localized(de, en)` (src/ui/shared/i18n.ts, siehe docs/ai-agents/11) - nie als Literale in Komponenten.
 10. Neue oder geaenderte Einstellung = immer alle vier Schritte: (a) Wert in config/app.defaults.json bzw. features.flags.json, (b) Typ in src/domain/config/types.ts (EffectiveConfig), (c) Wertebereich im Schema oder in EXTRA_CONSTRAINTS (src/domain/config/constraints.ts), (d) Test + Eintrag in docs/user/06-einstellungen-referenz.md. Die geteilten Vertragsdateien (schemas/, config/, test-fixtures/) nie nur in einem der beiden Repos aendern.
 
 ## Git-Server-Repository

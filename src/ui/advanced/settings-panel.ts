@@ -1,5 +1,5 @@
 import { CATEGORIES, entriesOf } from '../../domain/config/catalog';
-import type { CategoryInfo, Control, SettingEntry } from '../../domain/config/catalog';
+import type { CategoryInfo, SettingEntry } from '../../domain/config/catalog';
 import type { ConfigStore } from '../../domain/config/config-store';
 import { HOST_PATTERN } from '../../domain/config/constraints';
 import type { TagPlayError } from '../../domain/errors';
@@ -7,7 +7,9 @@ import type { JsonValue } from '../../domain/json';
 import { getAtPath } from '../../domain/config/paths';
 import type { Result } from '../../domain/result';
 import { STYLE, el } from '../shared/dom';
+import { localized } from '../shared/i18n';
 import { messageForError } from '../shared/strings';
+import { categoryText, entryText, optionLabel, unitLabel } from './catalog-texts';
 import { SETTINGS_TEXT as T } from './texts';
 
 export interface SettingsPanelDeps {
@@ -44,6 +46,12 @@ interface Row {
   hint: HTMLElement;
 }
 
+/** Small texts of the panel that SETTINGS_TEXT does not carry. */
+const PANEL_TEXT = localized(
+  { on: 'an', off: 'aus', cancel: 'Abbrechen' },
+  { on: 'on', off: 'off', cancel: 'Cancel' },
+);
+
 /** Plain text of a setting value; settings are never objects, so those render as empty text. */
 function asText(value: JsonValue | undefined): string {
   if (Array.isArray(value)) return value.map(asText).join(', ');
@@ -54,13 +62,15 @@ function asText(value: JsonValue | undefined): string {
 }
 
 /** Human-readable default for the "Standard: …" hint. */
-function describeDefault(control: Control, value: JsonValue | undefined): string {
-  if (control.kind === 'boolean') return value === true ? 'an' : 'aus';
+function describeDefault(entry: SettingEntry, value: JsonValue | undefined): string {
+  const { control } = entry;
+  if (control.kind === 'boolean') return value === true ? PANEL_TEXT.on : PANEL_TEXT.off;
   if (control.kind === 'choice') {
-    return control.options.find((option) => option.value === value)?.label ?? asText(value);
+    const match = control.options.find((option) => option.value === value);
+    return match === undefined ? asText(value) : optionLabel(entry, match);
   }
   if (control.kind === 'hostList' && asText(value) === '') return T.anyHost;
-  const unit = 'unit' in control && control.unit !== undefined ? ` ${control.unit}` : '';
+  const unit = 'unit' in control && control.unit !== undefined ? ` ${unitLabel(control.unit)}` : '';
   return `${asText(value)}${unit}`;
 }
 
@@ -143,7 +153,7 @@ export function renderSettingsPanel(
       const select = el('select', STYLE.field);
       select.id = id;
       control.options.forEach((option, index) => {
-        const node = el('option', '', option.label);
+        const node = el('option', '', optionLabel(entry, option));
         node.value = String(index);
         select.append(node);
       });
@@ -241,7 +251,8 @@ export function renderSettingsPanel(
       'flex flex-col gap-1 border-t border-[var(--tp-text-secondary)]/20 pt-3',
     );
     const head = el('div', 'flex flex-wrap items-center gap-2');
-    const label = el('label', 'font-medium', entry.label);
+    const text = entryText(entry);
+    const label = el('label', 'font-medium', text.label);
     label.htmlFor = `setting-${entry.path}`;
     const badge = el('span', STYLE.badge, T.changed);
     const reset = el(
@@ -250,7 +261,7 @@ export function renderSettingsPanel(
       T.reset,
     );
     reset.type = 'button';
-    reset.setAttribute('aria-label', `${T.reset}: ${entry.label}`);
+    reset.setAttribute('aria-label', `${T.reset}: ${text.label}`);
     reset.addEventListener('click', () => {
       void deps.store.resetOverride(entry.path).then((result) => {
         if (result.ok) showOk(T.resetDone);
@@ -265,9 +276,9 @@ export function renderSettingsPanel(
     const controlLine = el('div', isBool ? 'flex items-center gap-3' : 'flex items-center gap-2');
     controlLine.append(built.node);
     if ('unit' in entry.control && entry.control.unit !== undefined) {
-      controlLine.append(el('span', STYLE.subtle, entry.control.unit));
+      controlLine.append(el('span', STYLE.subtle, unitLabel(entry.control.unit)));
     }
-    wrapper.append(head, controlLine, el('p', STYLE.subtle, entry.help), hint);
+    wrapper.append(head, controlLine, el('p', STYLE.subtle, text.help), hint);
     rows.push({ entry, read: built.read, badge, reset, hint });
     return wrapper;
   }
@@ -275,14 +286,15 @@ export function renderSettingsPanel(
   function buildCategory(category: CategoryInfo): HTMLElement {
     const details = el('details', 'rounded-xl border border-[var(--tp-text-secondary)]/30 p-3');
     details.open = category.expert !== true;
-    const summary = el('summary', 'cursor-pointer text-lg font-semibold', category.title);
+    const text = categoryText(category);
+    const summary = el('summary', 'cursor-pointer text-lg font-semibold', text.title);
     const body = el('div', 'mt-3 flex flex-col gap-3');
-    body.append(el('p', STYLE.subtle, category.description));
+    body.append(el('p', STYLE.subtle, text.description));
     if (category.expert === true) body.append(el('p', STYLE.subtle, T.expertNote));
     for (const entry of entriesOf(category.id)) body.append(buildRow(entry));
     const resetCategory = el('button', STYLE.buttonSecondary, T.resetCategory);
     resetCategory.type = 'button';
-    resetCategory.setAttribute('aria-label', `${T.resetCategory}: ${category.title}`);
+    resetCategory.setAttribute('aria-label', `${T.resetCategory}: ${text.title}`);
     resetCategory.addEventListener('click', () => {
       void (async () => {
         for (const path of category.resetPaths) {
@@ -315,7 +327,7 @@ export function renderSettingsPanel(
     dialog.setAttribute('aria-label', T.resetAll);
     const yes = el('button', STYLE.buttonDanger, T.confirmResetAllYes);
     yes.type = 'button';
-    const no = el('button', STYLE.buttonSecondary, 'Abbrechen');
+    const no = el('button', STYLE.buttonSecondary, PANEL_TEXT.cancel);
     no.type = 'button';
     const buttons = el('div', 'flex flex-wrap justify-end gap-2');
     buttons.append(no, yes);
@@ -414,7 +426,7 @@ export function renderSettingsPanel(
       row.badge.hidden = !overridden;
       row.reset.hidden = !overridden;
       row.hint.textContent = overridden
-        ? T.defaultValue(describeDefault(row.entry.control, deps.store.getDefault(row.entry.path)))
+        ? T.defaultValue(describeDefault(row.entry, deps.store.getDefault(row.entry.path)))
         : '';
     }
     for (const category of CATEGORIES) {

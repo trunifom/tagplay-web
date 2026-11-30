@@ -47,7 +47,7 @@ export function renderDiagnosticsPanel(
   inspector.append(inspectorTitle, inspectorNote, inspectorBody);
 
   function showTag(info: TagInspection): void {
-    inspectorNote.textContent = info.randomUidNote ?? T.stable;
+    inspectorNote.textContent = info.isRandomUid ? T.randomNote : T.stable;
     inspectorNote.className = info.isRandomUid
       ? 'text-sm font-medium text-[var(--tp-error)]'
       : STYLE.subtle;

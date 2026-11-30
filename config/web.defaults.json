@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "pwa": {
+    "language": "de",
     "storage": {
       "requestPersistentStorage": true,
       "quotaWarnPercent": 80

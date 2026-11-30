@@ -1,7 +1,66 @@
 import type { SimulatorProfile } from '../../adapters/tag-simulator-adapter';
 import type { TagPlayError } from '../../domain/errors';
 import type { Result } from '../../domain/result';
+import { localized } from './i18n';
 import { SCAN_TEXT as T, messageForError } from './strings';
+
+/** Names and explanations of the built-in simulator profiles (by profile id) in both languages. */
+const PROFILE_TEXT = localized(
+  {
+    ntag215: {
+      label: 'NTAG215 Sticker',
+      description: '7 Byte, NDEF - der Standardfall für Web NFC',
+    },
+    tonie: {
+      label: 'Tonie-Figur',
+      description: 'ICODE SLIX-L (ISO 15693), UID beginnt mit E00403',
+    },
+    hotel_card: { label: 'Hotelkarte (MIFARE Classic)', description: '4 Byte, statische UID' },
+    bank_card: {
+      label: 'Bankkarte (Random UID 08)',
+      description: '4 Byte mit Präfix 08 - muss abgelehnt werden',
+    },
+    seven_byte_08: {
+      label: '7-Byte-UID mit 08',
+      description: 'Darf NICHT als Random UID abgelehnt werden',
+    },
+    unknown_ntag: {
+      label: 'Neuer, unbekannter Tag',
+      description: 'NTAG ohne Zuordnung - löst "Jetzt zuordnen" aus',
+    },
+  },
+  {
+    ntag215: {
+      label: 'NTAG215 sticker',
+      description: '7 bytes, NDEF - the standard case for Web NFC',
+    },
+    tonie: {
+      label: 'Tonie figure',
+      description: 'ICODE SLIX-L (ISO 15693), UID starts with E00403',
+    },
+    hotel_card: { label: 'Hotel card (MIFARE Classic)', description: '4 bytes, static UID' },
+    bank_card: {
+      label: 'Bank card (random UID 08)',
+      description: '4 bytes with prefix 08 - must be rejected',
+    },
+    seven_byte_08: {
+      label: '7-byte UID with 08',
+      description: 'Must NOT be rejected as a random UID',
+    },
+    unknown_ntag: {
+      label: 'New, unknown tag',
+      description: 'NTAG without assignment - triggers "Assign now"',
+    },
+  },
+);
+
+/** The profile's label and description in the active language (unknown profiles keep their own text). */
+function profileText(profile: SimulatorProfile): { label: string; description: string } {
+  const known = (PROFILE_TEXT as Record<string, { label: string; description: string }>)[
+    profile.id
+  ];
+  return known ?? { label: profile.label, description: profile.description };
+}
 
 /** The simulator operations the drawer needs (matches TagSimulatorAdapter). */
 export interface SimulatorLike {
@@ -91,9 +150,10 @@ export function renderSimulatorDrawer(
   for (const profile of deps.profiles) {
     const item = el('li', 'flex flex-wrap items-center justify-between gap-2');
     const info = el('div');
+    const text = profileText(profile);
     info.append(
-      el('p', 'font-semibold', profile.label),
-      el('p', SUBTLE, `${profile.description} · ${profile.uid}`),
+      el('p', 'font-semibold', text.label),
+      el('p', SUBTLE, `${text.description} · ${profile.uid}`),
     );
     const actions = el('div', 'flex gap-2');
     const tap = el('button', BUTTON, T.simulatorTap);

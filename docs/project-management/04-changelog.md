@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 ### Added
+- Sprachen: Die Oberflaeche gibt es auf Deutsch und Englisch (Einstellung `pwa.language`: Automatisch/Deutsch/English, Standard Deutsch, Eintrag "Sprache / Language" unter "Design & Bedienung"). Ein Wechsel laedt die App einmal neu, damit nichts gemischt erscheint; die Wahl wird auch in localStorage gespiegelt, damit der naechste Start die Sprache vor dem Laden der Einstellungen kennt. `<html lang>` folgt der Sprache.
+- Uebersetzungsschicht `src/ui/shared/i18n.ts`: `localized(de, en)` liefert ein Objekt, das je nach aktiver Sprache liest; Aufrufstellen bleiben unveraendert, der Compiler erzwingt gleiche Form (`Shape`). Einstellungskatalog-Uebersetzungen in `src/ui/advanced/catalog-texts.ts`.
 - Darstellung (Web-Einstellungen `pwa.appearance.*`, Bereich "Design & Bedienung"): "Farbwelt" mit fuenf Voreinstellungen (Meer, Wald, Sonnenuntergang, Beere, Schiefer) oder eigener Farbe, "Schriftgroesse" (0,85 bis 1,5) und "Gut lesbare Schrift" (breite Schrift, mehr Buchstaben- und Zeilenabstand). Wirkt sofort, ohne Neustart.
 - Kontrastgarantie: Die Akzentfarbe wird je Farbschema so abgedunkelt oder aufgehellt, dass sie mindestens 3:1 zum Hintergrund hat; Knopftexte erreichen 4,5:1 (abgeleitet), Flaechen werden nur um 6 % getoent. "Hoher Kontrast" bleibt unveraendert. Die geteilte Datei config/ui.themes.json wurde nicht angefasst (Android unberuehrt).
 - Neuer Katalog-Steuertyp `color` (Farbwaehler) in der Einstellungs-GUI; neue Hilfsmodule `src/ui/shared/color.ts` (Kontrast, Mischen) und `palettes.ts`.

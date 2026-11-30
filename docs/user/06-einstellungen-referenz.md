@@ -185,3 +185,8 @@ Gilt nur im Kindermodus.
 | Eigene Farbe (`pwa.appearance.customAccent`) | #1A73E8 | #RRGGBB (gilt bei Farbwelt "custom") |
 | Schriftgroesse (`pwa.appearance.fontScale`) | 1 | 0,85 bis 1,5 |
 | Gut lesbare Schrift (`pwa.appearance.readableFont`) | aus | an/aus |
+
+### Sprache (nur Web-App)
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Sprache / Language (`pwa.language`) | de | auto (Browser), de, en |

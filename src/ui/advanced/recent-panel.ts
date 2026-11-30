@@ -3,6 +3,7 @@ import { ACTION_BADGES } from '../../domain/library/filter';
 import type { Result } from '../../domain/result';
 import { STYLE, coverImage, el } from '../shared/dom';
 import { messageForError } from '../shared/strings';
+import { RECENT_TEXT as TEXT } from './texts';
 
 export interface RecentPanelDeps {
   /** The most recently used mappings (newest first); the app derives them from the scan history. */
@@ -17,12 +18,6 @@ export interface RecentPanelDeps {
 export interface RecentPanelHandle {
   refresh(): Promise<void>;
 }
-
-const TEXT = {
-  title: 'Zuletzt verwendet',
-  empty: 'Hier erscheinen die zuletzt gestarteten Tags.',
-  play: 'Abspielen',
-} as const;
 
 /** "Recently used" quick-start tiles of the start tab: one tap runs the action like a scan would. */
 export function renderRecentPanel(root: HTMLElement, deps: RecentPanelDeps): RecentPanelHandle {

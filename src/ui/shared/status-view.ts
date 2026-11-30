@@ -1,6 +1,18 @@
 import type { ConfigSnapshot } from '../../domain/config/config-store';
 import type { EnvironmentName } from '../../domain/config/types';
 import { flattenLeaves } from '../../domain/config/paths';
+import { localized } from './i18n';
+
+const T = localized(
+  {
+    summary: (mode: string, environment: string, overrides: number): string =>
+      `Modus: ${mode} - Umgebung: ${environment} - Overrides: ${overrides}`,
+  },
+  {
+    summary: (mode: string, environment: string, overrides: number): string =>
+      `Mode: ${mode} - Environment: ${environment} - Overrides: ${overrides}`,
+  },
+);
 
 function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -31,7 +43,7 @@ export function renderStatus(
     element(
       'p',
       'text-sm opacity-80',
-      `Modus: ${effective.ui.mode} - Umgebung: ${environment} - Overrides: ${flattenLeaves(overrides).length}`,
+      T.summary(effective.ui.mode, environment, flattenLeaves(overrides).length),
     ),
   );
 

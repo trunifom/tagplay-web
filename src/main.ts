@@ -1,4 +1,5 @@
 import './styles.css';
+import './ui/shared/language-boot';
 import { registerSW } from 'virtual:pwa-register';
 import { saveTextFile } from './adapters/file-saver';
 import type { SaveFileEnv } from './adapters/file-saver';
@@ -19,6 +20,7 @@ import { TagPlayDb } from './storage/db';
 import { currentEnvironment, projectConfig } from './storage/project-config';
 import { DexieOverrideRepository } from './storage/settings-repository';
 import { createStorageServices } from './storage/services';
+import { startLanguageSync } from './ui/shared/language-sync';
 import { applyTheme } from './ui/shared/theme';
 import { renderYouTubeCard } from './ui/shared/youtube-card';
 
@@ -94,6 +96,15 @@ async function main(): Promise<void> {
   if (root === null) throw new Error('#app container missing in index.html');
 
   const ctx = await createContext(root);
+  startLanguageSync({
+    getSetting: () => ctx.config().pwa.language,
+    subscribe: (listener) => ctx.configStore.subscribe(listener),
+    doc: document,
+    languages: navigator.languages,
+    reload: () => {
+      location.reload();
+    },
+  });
   const media = createMediaStack(ctx);
   const input = createInputStack(ctx);
   const actions = createActionStack(ctx, media, input);
@@ -137,5 +148,5 @@ async function main(): Promise<void> {
 
 main().catch((error: unknown) => {
   console.error('[app] Startup failed', error);
-  document.body.textContent = 'TagPlay konnte nicht gestartet werden.';
+  document.body.textContent = 'TagPlay konnte nicht gestartet werden. / TagPlay could not start.';
 });

@@ -12,6 +12,9 @@ export type YoutubeOpenMode = 'native_app' | 'embedded_iframe';
 export type AutoRelinkStrategy = 'strict_then_size' | 'ask_always';
 export type LogLevel = 'error' | 'warn' | 'info' | 'debug';
 
+/** Language of the web app: "auto" follows the browser. */
+export type LanguageSetting = 'auto' | 'de' | 'en';
+
 export type AccentSetting = 'theme' | 'ocean' | 'forest' | 'sunset' | 'berry' | 'slate' | 'custom';
 
 export interface ThemeTokens {
@@ -113,6 +116,8 @@ export interface EffectiveConfig {
    * tagplay-android and are therefore excluded from the JSON-v1 backup (see SHARED_SETTINGS_ROOTS).
    */
   pwa: {
+    /** Language of the user interface (reloads the app when changed). */
+    language: LanguageSetting;
     storage: { requestPersistentStorage: boolean; quotaWarnPercent: number };
     backup: {
       defaultImportMode: BackupImportMode;
