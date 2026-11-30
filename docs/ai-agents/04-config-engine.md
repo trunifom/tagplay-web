@@ -3,7 +3,7 @@
 Single Source of Truth fuer alle anpassbaren Parameter. Magiewerte im Code sind verboten (Guardrail 5).
 
 ## Ebenen (hoeher gewinnt)
-1. config/app.defaults.json, ui.themes.json, features.flags.json, nfc.profiles.json -> `composeBase()`
+1. config/app.defaults.json, ui.themes.json, features.flags.json, nfc.profiles.json und die web-only Datei web.defaults.json (Wurzel `pwa`) -> `composeBase()`
 2. config/env.dev.json bzw. env.prod.json (Auswahl ueber `import.meta.env.PROD`) -> `composeLayered()`
 3. GUI-Overrides aus IndexedDB (Tabelle `settings_overrides`, eine Zeile pro Blatt) -> `ConfigStore`
 
@@ -29,7 +29,7 @@ store.exportProfile(); await store.importProfile(json, 'merge' | 'replace');
 - **Overrides gleich Default werden entfernt** (keine falsche Abweichungsmarkierung).
 - **Rollback:** schlaegt `repository.save` fehl, bleibt der alte Zustand; kein Listener-Aufruf.
 - **Serialisierung:** Schreibzugriffe laufen nacheinander (keine Lost Updates).
-- **Nur diese Wurzeln sind per GUI aenderbar:** ui, kids, nfc, media, storage, debug, features. themes, layout, nfcProfiles und schemaVersion sind code-only.
+- **Nur diese Wurzeln sind per GUI aenderbar:** ui, kids, nfc, media, storage, debug, features, pwa. Das JSON-v1-Backup enthaelt nur die geteilten Wurzeln (`SHARED_SETTINGS_ROOTS`, ohne `pwa`); das Einstellungsprofil enthaelt alle. themes, layout, nfcProfiles und schemaVersion sind code-only.
 - Gefaehrliche Schluessel (`__proto__`, `constructor`, `prototype`) werden in Merge, Pfaden und Repository abgewiesen.
 
 ## Fehlercodes in diesem Modul
@@ -45,6 +45,7 @@ store.exportProfile(); await store.importProfile(json, 'merge' | 'replace');
 ## Wertebereiche (Quelle)
 - Aus schemas/settings.v1.schema.json: ui.mode/theme, kids.parentalGateType, kids.maxVolumePercent (10-100), nfc.debounceMs, nfc.sameTagPolicy, storage.historyMaxEntries (50-2000), debug.logLevel.
 - Aus EXTRA_CONSTRAINTS (Pflichtenheft 6.2): buttonSizeScale 1.0-1.5, gridColumns 2|3, minTouchTargetDp >= 64, buttonGapDp >= 12, alle Boolean-Typen, Enums fuer youtubeOpenMode/feedbackSoundProfile/autoRelinkStrategy, positive Ganzzahlen.
+- Aus EXTRA_CONSTRAINTS fuer `pwa.*` (Web-only): Importmodus, Dateiname-Praefix (`^[A-Za-z0-9_-]{1,40}$`), Verlaufsseite 10-500, Log-Puffer 50-5000, Quota-Warnung 1-99 %, QR-Intervall 50-2000 ms usw.
 - Dynamisch aus nfc.profiles.json: Grenzen von nfc.debounceMs (debounceBoundsMs.min/max).
 
 ## Bekannte Stolpersteine

@@ -48,7 +48,10 @@ export interface DiagnosticLoggerOptions {
   /** Liefert die aktuelle Stufe (debug.logLevel) - Aenderungen wirken live. */
   getLevel: () => LogLevel;
   now?: () => Date;
+  /** Fixed ring-buffer size. Ignored when `getCapacity` is given. */
   capacity?: number;
+  /** Live ring-buffer size (pwa.diagnostics.logBufferSize); changes apply on the next log call. */
+  getCapacity?: () => number;
 }
 
 function truncate(text: string, max: number): string {
@@ -86,13 +89,14 @@ function sanitizeContext(context: LogContext): LogContext {
 export class DiagnosticLogger {
   private readonly getLevel: () => LogLevel;
   private readonly now: () => Date;
-  private readonly capacity: number;
+  private readonly getCapacity: () => number;
   private entries: LogEntry[] = [];
 
   constructor(options: DiagnosticLoggerOptions) {
     this.getLevel = options.getLevel;
     this.now = options.now ?? (() => new Date());
-    this.capacity = options.capacity ?? DEFAULT_LOG_CAPACITY;
+    const fixed = options.capacity ?? DEFAULT_LOG_CAPACITY;
+    this.getCapacity = options.getCapacity ?? (() => fixed);
   }
 
   log(
@@ -109,8 +113,10 @@ export class DiagnosticLogger {
       code,
       context: sanitizeContext(context),
     });
-    if (this.entries.length > this.capacity) {
-      this.entries = this.entries.slice(this.entries.length - this.capacity);
+    // Evict the oldest entries; evaluated on every call so a shrinking config value takes effect at once.
+    const capacity = this.getCapacity();
+    if (this.entries.length > capacity) {
+      this.entries = this.entries.slice(this.entries.length - capacity);
     }
   }
 

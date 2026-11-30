@@ -169,3 +169,14 @@ describe('DiagnosticLogger: Export', () => {
     expect(JSON.stringify(parsed)).not.toContain('geheim');
   });
 });
+
+describe('DiagnosticLogger: config-driven capacity', () => {
+  it('follows getCapacity live (a shrinking value evicts old entries on the next log)', () => {
+    let capacity = 5;
+    const logger = new DiagnosticLogger({ getLevel: () => 'debug', getCapacity: () => capacity });
+    for (const n of [1, 2, 3, 4, 5]) logger.info(`e${n}`);
+    capacity = 2;
+    logger.info('e6');
+    expect(logger.getEntries().map((e) => e.message)).toEqual(['e5', 'e6']);
+  });
+});

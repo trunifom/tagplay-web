@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "pwa": {
+    "storage": {
+      "requestPersistentStorage": true,
+      "quotaWarnPercent": 80
+    },
+    "backup": {
+      "defaultImportMode": "merge",
+      "confirmDestructiveImport": true,
+      "maxImportFileMb": 10,
+      "fileNamePrefix": "tagplay-backup"
+    },
+    "history": {
+      "pageSize": 50
+    },
+    "diagnostics": {
+      "logBufferSize": 500
+    },
+    "input": {
+      "qrScanIntervalMs": 250,
+      "qrFormats": ["qr_code"],
+      "simulatorRemoveDelayMs": 600,
+      "simulatorDoubleTapGapMs": 150
+    }
+  }
+}

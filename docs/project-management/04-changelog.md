@@ -2,11 +2,10 @@
 
 ## [Unreleased]
 ### Added
+- Web-only Settings-Datei config/web.defaults.json (Wurzel `pwa`) inkl. Validierung (Build-Sync), Constraints, GUI-Override und Doku (ADR-006); DiagnosticLogger-Puffergroesse jetzt live aus `pwa.diagnostics.logBufferSize`.
 - P1-02: Domaenenkern: NfcTagNormalizer (`normalizeTag`/`admitTag`: UID-Normalisierung, NfcV-Inversion, Random-UID-Block, techHint), DebounceStateMachine (Same-Tag-Policy, live aus der Config), YouTubeUrlParser (alle Formate, `si`-Bereinigung, Schema-/Host-Allowlist), TagAction-Union mit Validierung, ActionExecutorRegistry, ErrorMapper und DiagnosticLogger (Ringpuffer 500, Schwaerzung sensibler Daten, JSON-Export).
 - P1-02: Alle Fixtures aus test-fixtures/ (nfc-uids, youtube-urls, backup-v1.sample) laufen als Tests; Vertragstest zwischen `ACTION_TYPES` und backup.v1.schema.json.
 - P1-02: Doku: docs/ai-agents/05-domain-core.md, docs/user/04-medien-und-youtube.md, docs/user/07-fehlerbehebung-faq.md, docs/architecture/05-error-handling-und-sicherheit.md, ADR-005.
-### Changed
-- P1-02: `mapStorageError` nutzt den zentralen ErrorMapper; main.ts protokolliert Config-Probleme ueber den DiagnosticLogger statt per Konsole.
 - P1-01: PWA-Geruest (Vite 8, TypeScript strict + noUncheckedIndexedAccess, Tailwind 4, vite-plugin-pwa mit Manifest und PNG-Icons), ESLint/Prettier/Vitest-Toolchain und Abnahme-Gate `npm run verify`.
 - P1-01: Build-Sync `scripts/sync-config.ts` (Vite-Plugin + CLI): validiert config/*.json (JSON-Schema, Wertebereiche, Merge je Umgebung) und bricht bei Fehlern den Build ab.
 - P1-01: Config-Engine in src/domain/config (Deep-Merge, Validierung mit Grenzwert-Fallback, reaktiver ConfigStore mit Reset je Parameter/Kategorie/alles sowie Profil-Export/-Import), Result/TagPlayError gemaess errors.v1.schema.json.
@@ -15,3 +14,6 @@
 - docs/PFLICHTENHEFT.md (Master-Pflichtenheft) im Repository abgelegt.
 - Git-Remote origin (https://github.com/trunifom/tagplay-web.git) verknuepft; Git-Workflow dokumentiert (nur lokale Commits, niemals pushen).
 - Initiales Projekt-Grundgeruest, VS-Code-Konfiguration, geteilte JSON-Schemas v1, Projekt-Settingdateien (config/*.json), Test-Fixtures und 4-Saeulen-Dokumentation.
+
+### Changed
+- P1-02: `mapStorageError` nutzt den zentralen ErrorMapper; main.ts protokolliert Config-Probleme ueber den DiagnosticLogger statt per Konsole.

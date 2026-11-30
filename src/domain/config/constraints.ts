@@ -9,6 +9,10 @@ export interface SchemaNode {
   const?: unknown;
   minimum?: number;
   maximum?: number;
+  /** Minimum string length (JSON Schema `minLength`). */
+  minLength?: number;
+  /** Regular expression a string value must match (JSON Schema `pattern`). */
+  pattern?: string;
   properties?: Readonly<Record<string, SchemaNode>>;
 }
 
@@ -60,6 +64,14 @@ export function checkConstraint(value: JsonValue, node: SchemaNode): ConstraintV
       return { kind: 'range', detail: `value must be <= ${node.maximum}` };
     }
   }
+  if (typeof value === 'string') {
+    if (node.minLength !== undefined && value.length < node.minLength) {
+      return { kind: 'range', detail: `text must have at least ${node.minLength} characters` };
+    }
+    if (node.pattern !== undefined && !new RegExp(node.pattern).test(value)) {
+      return { kind: 'range', detail: `text must match ${node.pattern}` };
+    }
+  }
   return null;
 }
 
@@ -88,6 +100,8 @@ const BOOLEAN_SETTINGS: readonly string[] = [
   'features.enableWebhooks',
   'features.enableEmbeddedYouTubePlayer',
   'features.enableDiagnosticLogExport',
+  'pwa.storage.requestPersistentStorage',
+  'pwa.backup.confirmDestructiveImport',
 ];
 
 /**
@@ -110,6 +124,17 @@ export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   'storage.backupReminderDays': { type: 'integer', minimum: 0 },
   'storage.autoRelinkStrategy': { enum: ['strict_then_size', 'ask_always'] },
   'storage.pwaOpfsCacheLimitMb': { type: 'integer', minimum: 0 },
+  // Web-only settings (config/web.defaults.json), documented in docs/user/06-einstellungen-referenz.md
+  'pwa.storage.quotaWarnPercent': { type: 'integer', minimum: 1, maximum: 99 },
+  'pwa.backup.defaultImportMode': { enum: ['merge', 'overwrite', 'replace'] },
+  'pwa.backup.maxImportFileMb': { type: 'number', minimum: 1, maximum: 100 },
+  'pwa.backup.fileNamePrefix': { type: 'string', pattern: '^[A-Za-z0-9_-]{1,40}$' },
+  'pwa.history.pageSize': { type: 'integer', minimum: 10, maximum: 500 },
+  'pwa.diagnostics.logBufferSize': { type: 'integer', minimum: 50, maximum: 5000 },
+  'pwa.input.qrScanIntervalMs': { type: 'integer', minimum: 50, maximum: 2000 },
+  'pwa.input.qrFormats': { type: 'array' },
+  'pwa.input.simulatorRemoveDelayMs': { type: 'integer', minimum: 0, maximum: 10000 },
+  'pwa.input.simulatorDoubleTapGapMs': { type: 'integer', minimum: 0, maximum: 2000 },
 };
 
 /** Grenzen, die zur Laufzeit aus der Konfiguration selbst stammen (nfc.profiles.json). */

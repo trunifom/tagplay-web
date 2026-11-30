@@ -130,3 +130,32 @@ describe('validateBundle (Build-Sync-Regeln)', () => {
     expect(validateBundle(bundle).some((e) => e.includes('debounceBoundsMs'))).toBe(true);
   });
 });
+
+describe('web-only settings (config/web.defaults.json)', () => {
+  it('merges the pwa root into the base tree without its schemaVersion', () => {
+    const base = composeBase(loadBundle());
+    expect(getAtPath(base, 'pwa.diagnostics.logBufferSize')).toBe(500);
+    expect(getAtPath(base, 'pwa.backup.defaultImportMode')).toBe('merge');
+    expect(base['schemaVersion']).toBe(1);
+  });
+
+  it('requires schemaVersion 1 in web.defaults.json', () => {
+    const bundle = cloneBundle(loadBundle());
+    setAtPath(bundle.webDefaults, 'schemaVersion', 2);
+    expect(validateBundle(bundle)).toContain('web.defaults.json: schemaVersion must be 1');
+  });
+
+  it('attributes invalid pwa defaults to web.defaults.json', () => {
+    const bundle = cloneBundle(loadBundle());
+    setAtPath(bundle.webDefaults, 'pwa.history.pageSize', 1);
+    expect(
+      validateBundle(bundle).some((e) => e.startsWith('web.defaults.json: pwa.history.pageSize')),
+    ).toBe(true);
+  });
+
+  it('allows env files to override pwa values', () => {
+    const bundle = cloneBundle(loadBundle());
+    setAtPath(bundle.env.dev, 'pwa.history.pageSize', 20);
+    expect(validateBundle(bundle)).toEqual([]);
+  });
+});

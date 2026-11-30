@@ -2,7 +2,7 @@ import './styles.css';
 import { registerSW } from 'virtual:pwa-register';
 import { createConfigStore } from './domain/config/config-store';
 import type { ConfigStore } from './domain/config/config-store';
-import { DiagnosticLogger } from './domain/diagnostics/logger';
+import { DEFAULT_LOG_CAPACITY, DiagnosticLogger } from './domain/diagnostics/logger';
 import { TagPlayDb } from './storage/db';
 import { currentEnvironment, projectConfig } from './storage/project-config';
 import { DexieOverrideRepository } from './storage/settings-repository';
@@ -18,6 +18,9 @@ async function main(): Promise<void> {
   let store: ConfigStore | null = null;
   const logger = new DiagnosticLogger({
     getLevel: () => store?.getSnapshot().effective.debug.logLevel ?? 'warn',
+    // Ring-buffer size comes from config (pwa.diagnostics.logBufferSize); default until the store exists.
+    getCapacity: () =>
+      store?.getSnapshot().effective.pwa.diagnostics.logBufferSize ?? DEFAULT_LOG_CAPACITY,
   });
   store = await createConfigStore({
     project: projectConfig,

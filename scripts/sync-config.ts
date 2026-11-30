@@ -52,6 +52,7 @@ export function readProjectConfig(configDir: string): ReadResult {
   const uiThemes = read('ui.themes.json');
   const featureFlags = read('features.flags.json');
   const nfcProfiles = read('nfc.profiles.json');
+  const webDefaults = read('web.defaults.json');
   const dev = read('env.dev.json');
   const prod = read('env.prod.json');
   if (
@@ -60,13 +61,14 @@ export function readProjectConfig(configDir: string): ReadResult {
     uiThemes === null ||
     featureFlags === null ||
     nfcProfiles === null ||
+    webDefaults === null ||
     dev === null ||
     prod === null
   ) {
     return { bundle: null, errors };
   }
   return {
-    bundle: { appDefaults, uiThemes, featureFlags, nfcProfiles, env: { dev, prod } },
+    bundle: { appDefaults, uiThemes, featureFlags, nfcProfiles, webDefaults, env: { dev, prod } },
     errors,
   };
 }

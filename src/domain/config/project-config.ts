@@ -14,6 +14,7 @@ const SCHEMA_VERSION_FILES: ReadonlyArray<readonly [string, keyof ProjectConfigB
   ['ui.themes.json', 'uiThemes'],
   ['features.flags.json', 'featureFlags'],
   ['nfc.profiles.json', 'nfcProfiles'],
+  ['web.defaults.json', 'webDefaults'],
 ];
 
 function withoutSchemaVersion(file: JsonObject): JsonObject {
@@ -26,9 +27,9 @@ function objectOrEmpty(value: unknown): JsonObject {
   return isJsonObject(value) ? value : {};
 }
 
-/** Stufe 1: alle vier Default-Dateien zu einem Baum zusammenfuehren. */
+/** Stage 1: merge all default files (shared contract + web-only settings) into a single tree. */
 export function composeBase(bundle: ProjectConfigBundle): JsonObject {
-  return deepMerge(bundle.appDefaults, {
+  return deepMerge(bundle.appDefaults, withoutSchemaVersion(bundle.webDefaults), {
     features: withoutSchemaVersion(bundle.featureFlags),
     nfcProfiles: withoutSchemaVersion(bundle.nfcProfiles),
     themes: objectOrEmpty(ownValue(bundle.uiThemes, 'themes')),
@@ -104,7 +105,11 @@ export function validateBundle(bundle: ProjectConfigBundle): string[] {
   for (const issue of sanitizeOverrides(pickOverridableRoots(base), baseContext).issues) {
     // technicalDetail ist bei Sanitizer-Fehlern immer "<pfad>: <grund>"
     const detail = String(issue.technicalDetail);
-    const file = detail.startsWith('features.') ? 'features.flags.json' : 'app.defaults.json';
+    const file = detail.startsWith('features.')
+      ? 'features.flags.json'
+      : detail.startsWith('pwa.')
+        ? 'web.defaults.json'
+        : 'app.defaults.json';
     errors.push(`${file}: ${detail}`);
   }
   for (const environment of ['dev', 'prod'] as const) {

@@ -41,6 +41,7 @@ describe('syncConfig (Build-Sync aus config/)', () => {
       'featureFlags',
       'nfcProfiles',
       'uiThemes',
+      'webDefaults',
     ]);
   });
 

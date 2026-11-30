@@ -79,4 +79,21 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 | QR-Fallback, Mod-Karten, Admin-Tag | an | an/aus |
 | Webhooks, eingebetteter YouTube-Player | aus | an/aus |
 
+### App-Einstellungen (nur Web-App)
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Dauerhaften Speicher anfordern (`pwa.storage.requestPersistentStorage`) | an | an/aus |
+| Speicher-Warnung ab (`quotaWarnPercent`) | 80 % | 1 bis 99 % |
+| Standard-Importmodus (`pwa.backup.defaultImportMode`) | merge | merge, overwrite, replace |
+| Vor ersetzendem Import nachfragen | an | an/aus |
+| Maximale Importdatei (`maxImportFileMb`) | 10 MB | 1 bis 100 MB |
+| Dateiname-Praefix fuer Backups | tagplay-backup | Buchstaben, Ziffern, _ und -, 1 bis 40 Zeichen |
+| Verlaufseintraege pro Seite | 50 | 10 bis 500 |
+| Diagnose-Puffer (`logBufferSize`) | 500 Ereignisse | 50 bis 5000 |
+| QR-Scan-Intervall | 250 ms | 50 bis 2000 ms |
+| Simulator: Tag-Entfernen nach | 600 ms | 0 bis 10000 ms |
+| Simulator: Doppel-Tap-Abstand | 150 ms | 0 bis 2000 ms |
+
+Diese Werte gehoeren nur zur Web-App; sie werden nicht in das Backup fuer die Android-App uebernommen, sind aber im Einstellungsprofil enthalten.
+
 Hinweis: Die Entprell-Grenzen (500 bis 5000 ms) stammen aus den NFC-Profilen der App und koennen dort angepasst werden.

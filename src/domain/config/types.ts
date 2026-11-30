@@ -106,19 +106,45 @@ export interface EffectiveConfig {
     allowedUrlSchemes: string[];
     debounceBoundsMs: { min: number; max: number; default: number };
   };
+  /**
+   * Web-only settings (config/web.defaults.json). They are NOT part of the shared contract with
+   * tagplay-android and are therefore excluded from the JSON-v1 backup (see SHARED_SETTINGS_ROOTS).
+   */
+  pwa: {
+    storage: { requestPersistentStorage: boolean; quotaWarnPercent: number };
+    backup: {
+      defaultImportMode: ImportMode;
+      confirmDestructiveImport: boolean;
+      maxImportFileMb: number;
+      fileNamePrefix: string;
+    };
+    history: { pageSize: number };
+    diagnostics: { logBufferSize: number };
+    input: {
+      qrScanIntervalMs: number;
+      qrFormats: string[];
+      simulatorRemoveDelayMs: number;
+      simulatorDoubleTapGapMs: number;
+    };
+  };
 }
 
-/** Die sechs config/*.json-Dateien (Stufe 1 und 2 der Hierarchie). */
+/** How an incoming backup/profile is combined with the data already on the device. */
+export type ImportMode = 'merge' | 'overwrite' | 'replace';
+
+/** The config/*.json files (stage 1 and 2 of the hierarchy). */
 export interface ProjectConfigBundle {
   appDefaults: JsonObject;
   uiThemes: JsonObject;
   featureFlags: JsonObject;
   nfcProfiles: JsonObject;
+  /** config/web.defaults.json (web-only settings under the `pwa` root). */
+  webDefaults: JsonObject;
   env: Record<EnvironmentName, JsonObject>;
 }
 
-/** Nur diese Wurzeln duerfen per GUI ueberschrieben werden; themes/layout/nfcProfiles sind code-only. */
-export const OVERRIDABLE_ROOTS: readonly string[] = [
+/** Roots shared with tagplay-android; only these are written to / read from the JSON-v1 backup. */
+export const SHARED_SETTINGS_ROOTS: readonly string[] = [
   'ui',
   'kids',
   'nfc',
@@ -127,6 +153,9 @@ export const OVERRIDABLE_ROOTS: readonly string[] = [
   'debug',
   'features',
 ];
+
+/** Only these roots may be overridden via the GUI; themes/layout/nfcProfiles are code-only. */
+export const OVERRIDABLE_ROOTS: readonly string[] = [...SHARED_SETTINGS_ROOTS, 'pwa'];
 
 /** Einstellungsprofil (JSON). `overrides` hat dieselbe Form wie `settingsOverrides` im Backup v1. */
 export const PROFILE_KIND = 'tagplay-config-profile';

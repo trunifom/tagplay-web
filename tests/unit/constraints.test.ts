@@ -87,3 +87,37 @@ describe('dynamicConstraintsFrom', () => {
     ).toEqual({});
   });
 });
+
+describe('checkConstraint: string rules', () => {
+  it('checks minLength and pattern', () => {
+    expect(checkConstraint('abc', { minLength: 3 })).toBeNull();
+    expect(checkConstraint('ab', { minLength: 3 })?.kind).toBe('range');
+    expect(checkConstraint('ok_1', { pattern: '^[a-z_0-9]+$' })).toBeNull();
+    expect(checkConstraint('Not OK', { pattern: '^[a-z_0-9]+$' })?.detail).toContain('must match');
+  });
+
+  it('ignores string rules for non-strings', () => {
+    expect(checkConstraint(5, { minLength: 3, pattern: '^x$' })).toBeNull();
+  });
+});
+
+describe('EXTRA_CONSTRAINTS: web-only pwa settings', () => {
+  it('covers every pwa leaf of web.defaults.json', () => {
+    for (const path of [
+      'pwa.storage.requestPersistentStorage',
+      'pwa.storage.quotaWarnPercent',
+      'pwa.backup.defaultImportMode',
+      'pwa.backup.confirmDestructiveImport',
+      'pwa.backup.maxImportFileMb',
+      'pwa.backup.fileNamePrefix',
+      'pwa.history.pageSize',
+      'pwa.diagnostics.logBufferSize',
+      'pwa.input.qrScanIntervalMs',
+      'pwa.input.qrFormats',
+      'pwa.input.simulatorRemoveDelayMs',
+      'pwa.input.simulatorDoubleTapGapMs',
+    ]) {
+      expect(EXTRA_CONSTRAINTS[path], path).toBeDefined();
+    }
+  });
+});

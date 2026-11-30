@@ -194,3 +194,51 @@ describe('sanitizeOverrides: Struktur- und Typfehler', () => {
     expect(codes({ ui: { plain: [1] } }, custom)).toEqual(['ERR_CONFIG_SCHEMA_INVALID']);
   });
 });
+
+describe('sanitizeOverrides: web-only pwa settings', () => {
+  it('accepts valid pwa overrides', () => {
+    const input = {
+      pwa: {
+        storage: { quotaWarnPercent: 90, requestPersistentStorage: false },
+        backup: {
+          defaultImportMode: 'overwrite',
+          maxImportFileMb: 25,
+          fileNamePrefix: 'my-backup_1',
+        },
+        history: { pageSize: 100 },
+        diagnostics: { logBufferSize: 1000 },
+        input: { qrScanIntervalMs: 500, qrFormats: ['qr_code', 'ean_13'] },
+      },
+    };
+    expect(sanitizeOverrides(input, ctx)).toEqual({ clean: input, issues: [] });
+  });
+
+  it('rejects out-of-range and malformed pwa values with the right error class', () => {
+    expect(codes({ pwa: { storage: { quotaWarnPercent: 0 } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { storage: { quotaWarnPercent: 100 } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { backup: { defaultImportMode: 'delete_all' } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { backup: { fileNamePrefix: 'bad name!' } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { backup: { maxImportFileMb: 0 } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { history: { pageSize: 5 } } })).toEqual(['ERR_CONFIG_VALUE_OUT_OF_RANGE']);
+    expect(codes({ pwa: { diagnostics: { logBufferSize: 10 } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { input: { qrScanIntervalMs: 10 } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { input: { qrFormats: 'qr_code' } } })).toEqual([
+      'ERR_CONFIG_SCHEMA_INVALID',
+    ]);
+    expect(codes({ pwa: { input: { unknownKey: 1 } } })).toEqual(['ERR_CONFIG_SCHEMA_INVALID']);
+  });
+});

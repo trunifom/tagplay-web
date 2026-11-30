@@ -4,6 +4,7 @@
 - adr/ADR-001-two-stage-shared-contract.md - Zweistufige App-Strategie & JSON v1
 - 04-konfigurations-architektur.md - Config-Engine: Datenfluss, Bausteine, Kernregeln, Profil-Format
 - 05-error-handling-und-sicherheit.md - Result/TagPlayError, ErrorMapper, Sicherheitsregeln im Domaenenkern
+- adr/ADR-006-web-only-settings-file.md - Web-only Einstellungen in config/web.defaults.json
 - adr/ADR-005-tagaction-validation-and-registry.md - TagAction-Union, Registry, ErrorMapper
 - adr/ADR-002-dual-configuration.md - Code-Settingdateien + GUI-Overrides
 - adr/ADR-003-config-validation-and-fallback.md - Schema + Code-Constraints, Grenzwert-Fallback
