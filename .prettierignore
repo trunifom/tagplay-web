@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dev-dist/
+coverage/
+playwright-report/
+test-results/
+src/generated/
+package-lock.json
+# Geteilter Vertrag (byte-identisch zu tagplay-android) und Dokumentation bleiben unformatiert
+schemas/
+config/
+test-fixtures/
+docs/
+*.pdf
+.vscode/
+AGENTS.md
+README.md

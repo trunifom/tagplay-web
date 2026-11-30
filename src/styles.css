@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/* Fallback-Werte; zur Laufzeit ueberschreibt die Theme-Engine (applyTheme) alle --tp-* Variablen
+   aus config/ui.themes.json. */
+:root {
+  --tp-primary: #1a73e8;
+  --tp-background: #ffffff;
+  --tp-surface: #f8f9fa;
+  --tp-text-primary: #1b1c1d;
+  --tp-text-secondary: #575b5f;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--tp-background);
+  color: var(--tp-text-primary);
+  font-family: system-ui, sans-serif;
+}
+
+[data-animations='off'] *,
+[data-animations='off'] *::before,
+[data-animations='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+}

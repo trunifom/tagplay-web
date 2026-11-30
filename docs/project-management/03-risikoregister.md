@@ -7,3 +7,7 @@
 | Web-NFC-Beschraenkung auf NDEF im Vordergrund | Hoch | Tag-Simulator und QR-Fallback in App 1; volle Hardware-Unterstuetzung in App 2 |
 | Android SAF 512-Grant-Limit | Hoch | Ordner-First (ACTION_OPEN_DOCUMENT_TREE) + DocumentsContract-Indexer |
 | Android Developer Verification 2027 | Mittel | ADB fuer Entwicklung; kostenloser Limited Distribution Account (bis 20 Geraete) |
+| R-05: settings.v1.schema.json ist unvollstaendig (ui.simple nicht definiert, viele Wertebereiche und Boolean-Typen fehlen) | Mittel | Zusaetzliche Constraints im Code (EXTRA_CONSTRAINTS, Pflichtenheft 6.2); Schema-Erweiterung nur gemeinsam in beiden Repos als Vorschlag an den Projektleiter |
+| R-06: Fehlerkatalog hat keinen generischen Storage-Fehlercode (z. B. IndexedDB nicht oeffenbar) | Niedrig | Notbehelf ERR_DB_MIGRATION_FAILED mit technicalDetail; Katalog-Erweiterung (z. B. ERR_STORAGE_UNAVAILABLE) als Vorschlag fuer beide Repos |
+| R-07: Sehr junge Toolchain-Versionen (Vite 8, Vitest 5, TypeScript 6, ESLint 10, vite-plugin-pwa 2) | Niedrig | package-lock.json eingecheckt, Versionen im Abnahmeprotokoll dokumentiert; Updates nur ueber den Gate `npm run verify` |
+| R-08: Browser kann IndexedDB-Daten (GUI-Overrides) bei Speicherdruck verwerfen | Mittel | storage.persist()/estimate() in P1-03; Einstellungsprofil-Export als manuelles Backup |

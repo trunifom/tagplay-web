@@ -17,6 +17,7 @@ Er validiert das komplette UX-Konzept (Einfacher Kindermodus + Erweiterter Modus
 ## Lokaler Schnellstart in VS Code (ab Task P1-01)
 ```bash
 npm install
+npm run verify   # Abnahme-Gate: typecheck, lint, format:check, test:unit (Coverage), build
 npm run dev
 # Fuer echte Web-NFC-Tests auf Android via USB:
 adb reverse tcp:5173 tcp:5173

@@ -11,3 +11,13 @@
 - Adapters / Platform: NFC, Dateisystem (FSA/OPFS bzw. SAF), Medienwiedergabe, externe Intents.
 - Storage: Dexie/IndexedDB (App 1) bzw. Room/DataStore (App 2).
 - UI: Simple/Kids Mode + Advanced Mode auf derselben Datenbasis.
+
+## 3. Bausteinsicht (Stand P1-01)
+- Domain: Result/TagPlayError, Config-Engine (ConfigMerger, Sanitizer, ConfigStore) - ohne DOM/IndexedDB-Abhaengigkeit.
+- Storage: Dexie-DB `tagplay` mit Tabelle `settings_overrides`; weitere Tabellen folgen in P1-03.
+- UI/shared: Theme-Engine (CSS-Variablen aus ui.themes.json) und Status-Shell; Simple/Advanced-UI folgen in P1-07/P1-08.
+- Build: Config-Sync (Ajv + Constraints) als Vite-Plugin/CLI, PWA ueber vite-plugin-pwa (generateSW).
+- Detailsicht: 04-konfigurations-architektur.md
+
+## 4. Technologie-Stand (P1-01)
+Vite 8, TypeScript 6 (strict, noUncheckedIndexedAccess), Tailwind 4, Dexie 4, Vitest 5 + fake-indexeddb, ESLint 10 (typed), Prettier 3, vite-plugin-pwa 2. Exakte Versionen: package-lock.json.

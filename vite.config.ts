@@ -1,0 +1,66 @@
+import tailwindcss from '@tailwindcss/vite';
+import { VitePWA } from 'vite-plugin-pwa';
+import { defineConfig } from 'vitest/config';
+import fs from 'node:fs';
+import { configSyncPlugin } from './scripts/vite-plugin-config-sync.ts';
+
+interface ThemeFile {
+  themes: { light: { primary: string; background: string } };
+}
+
+// Manifest-Farben stammen aus config/ui.themes.json (keine duplizierten Magiewerte).
+const uiThemes = JSON.parse(fs.readFileSync('./config/ui.themes.json', 'utf8')) as ThemeFile;
+const lightTheme = uiThemes.themes.light;
+
+export default defineConfig({
+  plugins: [
+    configSyncPlugin(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icons/*.png'],
+      manifest: {
+        name: 'TagPlay',
+        short_name: 'TagPlay',
+        description: 'Local-First NFC Media & Action Player',
+        lang: 'de',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        orientation: 'any',
+        theme_color: lightTheme.primary,
+        background_color: lightTheme.background,
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: 'icons/icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest}'],
+      },
+    }),
+  ],
+  server: { host: 'localhost', port: 5173, strictPort: true },
+  test: {
+    environment: 'node',
+    include: ['tests/unit/**/*.test.ts', 'tests/integration/**/*.test.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: ['src/main.ts', 'src/generated/**', 'src/storage/project-config.ts'],
+      reporter: ['text', 'html'],
+      thresholds: {
+        // Abnahme-Gate P1-01: >= 95 % fuer Config-Merge/-Store, Domaenenkern >= 90 %, Persistenz 100 %.
+        'src/domain/**': { lines: 95, branches: 95, functions: 95, statements: 95 },
+        'src/storage/**': { lines: 100, branches: 100, functions: 100, statements: 100 },
+        'src/ui/shared/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
+      },
+    },
+  },
+});

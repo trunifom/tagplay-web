@@ -1,0 +1,82 @@
+# Einstellungen - Referenz
+
+Diese Seite beschreibt, wie Einstellungen in TagPlay funktionieren und welche es gibt (Diataxis: Erklaerung + Referenz).
+
+> Stand: Das Einstellungs-System laeuft bereits im Hintergrund (Task P1-01). Die grafische Einstellungs-Oberflaeche mit Schaltern und Reglern folgt in Task P1-08. Bis dahin gelten die Standardwerte unten.
+
+## So funktionieren Einstellungen
+TagPlay kombiniert drei Ebenen. Die hoehere Ebene gewinnt:
+
+1. **Standardwerte** der App (fest eingebaut).
+2. **Umgebungswerte** (Entwicklung oder Alltag) - in der Alltagsversion gelten strenge Standardwerte.
+3. **Deine Aenderungen** - werden lokal im Browser gespeichert und wirken sofort, ohne Neustart.
+
+Alles bleibt auf deinem Geraet. Es gibt kein Konto und keine Cloud.
+
+### Ungueltige Werte
+Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel eine NFC-Entprellzeit von 100 ms statt mindestens 500 ms), ignoriert TagPlay nur diesen einen Wert und verwendet wieder den Standard. Alle anderen Einstellungen bleiben erhalten. Die App weist auf den verworfenen Wert hin.
+
+### Zuruecksetzen, Export und Import (kommt mit der Oberflaeche in P1-08)
+- Einzelne Einstellung, ganze Kategorie oder alles auf Standard zuruecksetzen.
+- Geaenderte Einstellungen werden spaeter in der Oberflaeche markiert.
+- Einstellungsprofil als Datei exportieren und auf einem anderen Geraet importieren (*Zusammenfuehren* oder *Ersetzen*). Das Profil enthaelt nur deine Abweichungen, keine Tag-Zuordnungen und keine Passwoerter.
+
+## Referenz der Standardwerte und Grenzen
+
+### Design und Bedienung
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Modus (`ui.mode`) | advanced | simple, advanced |
+| Farbschema (`ui.theme`) | system | system, light, dark, kids_vibrant, high_contrast |
+| Animationen | an | an/aus |
+| Tastengroesse (`buttonSizeScale`) | 1.2 | 1.0 bis 1.5 |
+| Mindest-Tippflaeche (`minTouchTargetDp`) | 72 | mind. 64 |
+| Tastenabstand (`buttonGapDp`) | 16 | mind. 12 |
+| Spalten (`gridColumns`) | 2 | 2 oder 3 |
+| Titel anzeigen / Cover anzeigen | aus / an | an/aus |
+
+### Kindersicherung
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Elternsperre (`parentalGateType`) | math_challenge | none, hold_3s, math_challenge, pin |
+| Maximale Lautstaerke | 75 % | 10 bis 100 % |
+| Externe Links blockieren | an | an/aus |
+| Schnellkacheln ohne Tag | an | an/aus |
+| Krabblermodus (Tasten sperren) | aus | an/aus |
+
+### NFC
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Entprellzeit (`debounceMs`) | 2000 ms | 500 bis 5000 ms |
+| Gleicher Tag erneut (`sameTagPolicy`) | toggle_pause | ignore, toggle_pause, restart |
+| Vibration beim Scan | an | an/aus |
+| Klangprofil | gentle | gentle, playful, off |
+| Zufalls-UID `08` ablehnen | an | an/aus |
+
+### Medien
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Position merken | an | an/aus |
+| Speicherintervall | 10 s | mind. 1 s |
+| Vor-/Zurueckspringen | 15 s | mind. 1 s |
+| Standard-Schlummerzeit | 30 min | mind. 1 min |
+| YouTube oeffnen | native_app | native_app, embedded_iframe |
+
+### Speicher und Verlauf
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Verlaufseintraege (`historyMaxEntries`) | 500 | 50 bis 2000 |
+| Unbekannte Tags im Verlauf | an | an/aus |
+| Backup-Erinnerung | 30 Tage | mind. 0 |
+| Cache-Limit (OPFS) | 250 MB | mind. 0 |
+
+### Diagnose und Experimentelles
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Log-Stufe | warn | error, warn, info, debug |
+| Tag-Inspektor | an | an/aus |
+| Tag-Simulator | nur Entwicklung | an/aus |
+| QR-Fallback, Mod-Karten, Admin-Tag | an | an/aus |
+| Webhooks, eingebetteter YouTube-Player | aus | an/aus |
+
+Hinweis: Die Entprell-Grenzen (500 bis 5000 ms) stammen aus den NFC-Profilen der App und koennen dort angepasst werden.

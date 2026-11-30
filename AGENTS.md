@@ -1,14 +1,24 @@
 # AGENTS.md - TagPlay Web (PWA-Prototyp)
 
 ## Auftrag
-Dieses Repository implementiert App 1 (Phase 1: Tasks P1-01 bis P1-09) gemaess docs/project-management/02-aufgabenplan-wbs.md und docs/PFLICHTENHEFT.md (falls dort abgelegt).
+Dieses Repository implementiert App 1 (Phase 1: Tasks P1-01 bis P1-09) gemaess docs/project-management/02-aufgabenplan-wbs.md und docs/PFLICHTENHEFT.md (verbindliche Spezifikation).
 
 ## Befehle (ab P1-01 aktiv)
 - Typpruefung: npm run typecheck
 - Lint & Format: npm run lint und npm run format:check
 - Unit- & Integrationstests: npm run test:unit
 - E2E-Tests: npm run test:e2e
-- Gesamtpruefung (Abnahme-Gate): npm run verify
+- Gesamtpruefung (Abnahme-Gate): npm run verify (typecheck, lint, format:check, test:unit, build)
+- Config-Sync einzeln: npm run sync:config (validiert config/*.json und erzeugt src/generated/project-config.json; laeuft automatisch vor dev, build, typecheck und test:unit sowie als Vite-Plugin)
+- Dev-Server: npm run dev (http://localhost:5173, fuer echte Web-NFC-Tests: adb reverse tcp:5173 tcp:5173)
+
+## Projektstruktur (Stand P1-01)
+- src/domain/ - plattformfreier Kern: Result/TagPlayError (errors.ts, result.ts), config/ (Merge, Validierung, ConfigStore). Kein Zugriff auf DOM, IndexedDB oder fetch.
+- src/storage/ - Dexie-DB (db.ts), IndexedDB-Override-Repository (settings-repository.ts), Lader fuer das generierte Config-Bundle.
+- src/ui/shared/ - Theme-Engine (theme.ts) und Status-Shell; src/ui/simple und src/ui/advanced folgen in P1-07/P1-08.
+- scripts/ - Build-Sync (sync-config.ts, CLI, Vite-Plugin) und Icon-Generator.
+- tests/unit/ - Vitest (Konvention: eine Testdatei pro Modul, Fixtures aus test-fixtures/ und config/).
+- Details zur Config-Engine: docs/ai-agents/04-config-engine.md
 
 ## Unveraenderliche Regeln
 1. TypeScript strict: true und noUncheckedIndexedAccess: true; kein any.
@@ -18,6 +28,7 @@ Dieses Repository implementiert App 1 (Phase 1: Tasks P1-01 bis P1-09) gemaess d
 5. Web NFC readingerror (Non-NDEF) freundlich abfangen; 4-Byte-Random-UIDs (08) blockieren; keine versteckten YouTube-Embeds (< 200x200 px).
 6. Nach jedem Task alle 4 Dokumentationen (AGENTS.md/docs/ai-agents, docs/user, docs/project-management, docs/architecture) synchronisieren.
 7. Git: Niemals pushen (kein git push, auch nicht mit --force oder ueber Tools/API) - ausschliesslich lokal committen (nach jedem abgeschlossenen Task bzw. sinnvollen Teilschritt). Pushen macht immer der Mensch. Details: docs/ai-agents/03-git-workflow.md.
+8. Neue oder geaenderte Einstellung = immer alle vier Schritte: (a) Wert in config/app.defaults.json bzw. features.flags.json, (b) Typ in src/domain/config/types.ts (EffectiveConfig), (c) Wertebereich im Schema oder in EXTRA_CONSTRAINTS (src/domain/config/constraints.ts), (d) Test + Eintrag in docs/user/06-einstellungen-referenz.md. Die geteilten Vertragsdateien (schemas/, config/, test-fixtures/) nie nur in einem der beiden Repos aendern.
 
 ## Git-Server-Repository
 - GitHub (remote origin): https://github.com/trunifom/tagplay-web.git

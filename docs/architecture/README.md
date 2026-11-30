@@ -2,4 +2,7 @@
 
 - 01-arc42-overview.md - Qualitaetsziele, Kontext, Bausteine & Laufzeitsicht
 - adr/ADR-001-two-stage-shared-contract.md - Zweistufige App-Strategie & JSON v1
+- 04-konfigurations-architektur.md - Config-Engine: Datenfluss, Bausteine, Kernregeln, Profil-Format
 - adr/ADR-002-dual-configuration.md - Code-Settingdateien + GUI-Overrides
+- adr/ADR-003-config-validation-and-fallback.md - Schema + Code-Constraints, Grenzwert-Fallback
+- adr/ADR-004-build-sync-as-child-process.md - Build-Sync als Vite-Plugin mit Kindprozess

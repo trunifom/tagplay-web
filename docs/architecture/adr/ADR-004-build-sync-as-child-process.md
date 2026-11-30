@@ -1,0 +1,7 @@
+# ADR-004: Build-Sync der Konfiguration als Vite-Plugin mit Kindprozess
+
+- Status: Akzeptiert (P1-01)
+- Kontext: Pflichtenheft 6.1 verlangt, dass ein Vite-Plugin alle config/*.json gegen das Schema validiert und den Build bei Fehlern abbricht. Die Validierungslogik ist TypeScript (geteilt mit der Laufzeit-Domaene). Importiert die vite.config.ts diese TS-Module direkt, nutzt Vite den Bundle-Loader und warnt, dass der kuenftige native Loader (Vite 9) das nicht mehr unterstuetzt.
+- Entscheidung: `scripts/sync-config.ts` enthaelt die Logik (lesen, Ajv + Constraints, Bundle nach src/generated/project-config.json schreiben, nur bei Aenderung). Das Vite-Plugin (`scripts/vite-plugin-config-sync.ts`) ruft sie als Kindprozess (`node --import tsx scripts/sync-config-cli.ts`) in `buildStart` und bei Aenderungen im Dev-Server auf; dieselbe CLI laeuft als `npm run sync:config` vor dev, build, typecheck und test:unit. Die vite.config.ts liest nur ui.themes.json per fs fuer die Manifest-Farben.
+- Konsequenzen: Gleiche Logik im Build, in Tests (tests/unit/sync-config.test.ts) und in der CLI; Vite-Config bleibt zukunftssicher. Kosten: ca. 1-3 s Start-Overhead pro Vite-Start; `tsx` ist Dev-Abhaengigkeit. Das generierte Bundle ist nicht eingecheckt (.gitignore) und wird bei jedem Lauf neu erzeugt.
+- Verworfene Alternativen: Plugin importiert TS-Module direkt (Loader-Warnung); Logik als .mjs duplizieren (zwei Implementierungen); Bundle einchecken (Drift-Risiko).
