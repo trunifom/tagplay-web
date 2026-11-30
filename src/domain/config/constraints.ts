@@ -125,6 +125,7 @@ const BOOLEAN_SETTINGS: readonly string[] = [
   'pwa.covers.autoFromFolder',
   'pwa.covers.youtubeThumbnails',
   'pwa.share.enabled',
+  'pwa.kidsSafety.quietHoursEnabled',
   'pwa.webhooks.confirmBeforeSend',
   'pwa.webhooks.allowInKidsMode',
 ];
@@ -174,6 +175,9 @@ export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   'pwa.youtube.embedWidthPx': { type: 'integer', minimum: 200, maximum: 1920 },
   'pwa.youtube.embedHeightPx': { type: 'integer', minimum: 200, maximum: 1080 },
   'pwa.youtube.oembedTimeoutMs': { type: 'integer', minimum: 1000, maximum: 30000 },
+  'pwa.kidsSafety.dailyLimitMinutes': { type: 'integer', minimum: 0, maximum: 720 },
+  'pwa.kidsSafety.quietStartHour': { type: 'integer', minimum: 0, maximum: 23 },
+  'pwa.kidsSafety.quietEndHour': { type: 'integer', minimum: 0, maximum: 23 },
   'pwa.webhooks.allowedHosts': { type: 'array', items: { type: 'string', pattern: HOST_PATTERN } },
   'pwa.webhooks.maxTimeoutMs': { type: 'integer', minimum: 1000, maximum: 60000 },
   'pwa.library.defaultSort': { enum: ['name', 'name_desc', 'newest', 'oldest', 'type'] },

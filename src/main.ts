@@ -97,6 +97,7 @@ async function main(): Promise<void> {
   const media = createMediaStack(ctx);
   const input = createInputStack(ctx);
   const actions = createActionStack(ctx, media, input);
+  await actions.playTime.init();
   const layout = createLayout(ctx);
 
   renderYouTubeCard(layout.youtubeRoot, actions.youtubeController);

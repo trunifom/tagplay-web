@@ -51,3 +51,17 @@ sequenceDiagram
 
 ## Grenzen
 Web NFC braucht einen ersten Tipp (R-15). Echtes Bildschirm-Pinning/Kiosk gibt es nur in der Android-App (`startLockTask()`). Cover-Bilder der Kacheln folgen (`visual.coverImageRef`).
+
+## Sicherheitsgrenzen: Spielzeit und Ruhezeit
+```mermaid
+flowchart LR
+  Scan[Scan / Kachel / Bibliothek] --> Reg[ActionExecutorRegistry.execute]
+  Reg --> Guard{Guard: Kindermodus und<br/>Ruhegrund?}
+  Guard -- ja --> Err[ERR_KIDS_QUIET_HOURS /<br/>ERR_KIDS_TIME_LIMIT]
+  Guard -- nein --> Exec[Executor]
+  Exec --> Player[MediaPlayer]
+  Player -- playing --> Tracker[PlayTimeTracker]
+  Tracker -- Limit erreicht --> Stop[stop + Ruhe-Feedback]
+  Tracker --- KV[(kv: kids.playTime)]
+```
+Entscheidungen: Ein **Guard in der Registry** (statt Pruefungen in jedem Controller) deckt alle Ausloeser ab. Die Grenzen gelten nur im Kindermodus, damit Eltern beim Einrichten nichts verbrauchen. Gezaehlt wird lokale Wiedergabe; YouTube laeuft in einer anderen App und kann nicht gemessen werden (Start wird aber geprueft). Die Ruhezeit nutzt volle Stunden in Ortszeit; der Zaehler ist eine Erziehungshilfe und kein Schutz gegen Manipulation (Uhr umstellen, Browserdaten loeschen).

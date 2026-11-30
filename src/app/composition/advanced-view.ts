@@ -122,6 +122,7 @@ export function mountAdvancedView(
   const kidsPanel = renderKidsSettingsPanel(layout.settings.kidsRoot, {
     controller: actions.parental,
     getKids: () => config().kids,
+    playTime: { status: () => actions.playTime.status(), reset: () => actions.playTime.reset() },
     setKids: (key, value) => configStore.setOverride(`kids.${key}`, value),
   });
   renderBackupPanel(layout.settings.backupRoot, {

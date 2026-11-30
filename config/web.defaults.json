@@ -58,6 +58,12 @@
     "share": {
       "enabled": true
     },
+    "kidsSafety": {
+      "dailyLimitMinutes": 0,
+      "quietHoursEnabled": false,
+      "quietStartHour": 20,
+      "quietEndHour": 7
+    },
     "webhooks": {
       "allowedHosts": [],
       "confirmBeforeSend": true,

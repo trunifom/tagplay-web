@@ -1,3 +1,4 @@
+import type { PlayTimeStatus } from '../../app/play-time-tracker';
 import type { ParentalGateType } from '../../domain/config/types';
 import type { TagPlayError } from '../../domain/errors';
 import type { Result } from '../../domain/result';
@@ -22,6 +23,11 @@ export interface KidsSettingsPanelDeps {
     allowQuickTilesWithoutTag: boolean;
     lockButtonsMode: boolean;
     maxVolumePercent: number;
+  };
+  /** Today's play time (kids safety limits); omitted when the feature is not wired. */
+  playTime?: {
+    status(): PlayTimeStatus;
+    reset(): Promise<Result<void>>;
   };
   /** Persists one kids setting (ConfigStore.setOverride('kids.<key>', value)). */
   setKids(key: KidsFlag | 'maxVolumePercent', value: boolean | number): Promise<Result<unknown>>;
@@ -185,16 +191,31 @@ export function renderKidsSettingsPanel(
   });
   options.append(volumeLabel);
 
+  // --- play time ---------------------------------------------------------------------------------------
+  const playBox = el('div', 'flex flex-col gap-2');
+  const playState = el('p', SUBTLE);
+  playState.setAttribute('role', 'status');
+  const playReset = el('button', BUTTON_SECONDARY, T.playTimeReset);
+  playReset.type = 'button';
+  playReset.addEventListener('click', () => {
+    const playTime = deps.playTime;
+    if (playTime === undefined) return;
+    void apply(playTime.reset(), T.playTimeResetDone);
+  });
+  playBox.append(el('h3', 'font-semibold', T.playTimeTitle), playState, playReset);
+
   section.append(
     title,
     el('p', SUBTLE, T.intro),
     start,
     gateLabel,
     pinBox,
+    ...(deps.playTime === undefined ? [] : [playBox]),
     options,
     status,
     alert,
     el('p', SUBTLE, T.hint),
+    ...(deps.playTime === undefined ? [] : [el('p', SUBTLE, T.playTimeHint)]),
   );
   root.append(section);
 
@@ -206,6 +227,15 @@ export function renderKidsSettingsPanel(
     for (const [key, box] of checkboxes) box.checked = kids[key];
     volume.value = String(kids.maxVolumePercent);
     volumeValue.textContent = `${T.volume}: ${kids.maxVolumePercent} %`;
+    if (deps.playTime !== undefined) {
+      const play = deps.playTime.status();
+      const parts = [T.playTimeUsed(Math.floor(play.usedSeconds / 60))];
+      if (play.remainingSeconds === null) parts.push(T.playTimeNoLimit);
+      else parts.push(T.playTimeLeft(Math.ceil(play.remainingSeconds / 60)));
+      if (play.rest === 'quiet_hours') parts.push(T.playTimeQuiet);
+      if (play.rest === 'daily_limit') parts.push(T.playTimeUsedUp);
+      playState.textContent = parts.join(' ');
+    }
   }
   refresh();
   return { refresh };

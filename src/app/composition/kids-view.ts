@@ -88,6 +88,10 @@ export function mountKidsView(
     },
   });
 
+  actions.onRest(() => {
+    view.showRest();
+  });
+
   return {
     /** Shows or hides the view and moves the video element to where the visible mode needs it. */
     show(simple: boolean): void {

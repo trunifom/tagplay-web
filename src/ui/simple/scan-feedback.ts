@@ -2,7 +2,7 @@ import type { FeedbackSoundProfile } from '../../domain/config/types';
 import type { ScanOutcomeEvent } from '../../domain/scan/pipeline';
 
 /** How an outcome feels to a child: a colour/ring, an icon and (optionally) a haptic pulse and a sound. */
-export type FeedbackTone = 'success' | 'pause' | 'unknown' | 'problem' | 'blocked';
+export type FeedbackTone = 'success' | 'pause' | 'unknown' | 'problem' | 'blocked' | 'rest';
 
 export interface FeedbackSpec {
   tone: FeedbackTone;
@@ -18,11 +18,19 @@ const SPECS: Record<FeedbackTone, Omit<FeedbackSpec, 'tone'>> = {
   unknown: { icon: '❓', vibrate: true },
   problem: { icon: '📡', vibrate: false }, // antenna: "try again", never a technical message
   blocked: { icon: '🔒', vibrate: false },
+  rest: { icon: '😴', vibrate: false }, // quiet hours / daily play time used up: a calm "later", not a failure
 };
 
 /** The visual spec of a tone (also used for feedback that does not come from a scan, e.g. a tile tap). */
 export const toneSpec = (tone: FeedbackTone): FeedbackSpec => ({ tone, ...SPECS[tone] });
 const spec = toneSpec;
+
+/** The tone for a failed action: a lock for the link block, rest for the safety limits, else "try again". */
+export function toneForError(code: string): FeedbackTone {
+  if (code === 'ERR_YT_BLOCKED_IN_KIDS_MODE') return 'blocked';
+  if (code === 'ERR_KIDS_QUIET_HOURS' || code === 'ERR_KIDS_TIME_LIMIT') return 'rest';
+  return 'problem';
+}
 
 /**
  * Maps a pipeline outcome to child-friendly feedback. Returns `null` for outcomes that must stay silent
@@ -41,10 +49,8 @@ export function feedbackFor(outcome: ScanOutcomeEvent): FeedbackSpec | null {
     case 'unsupported_action':
       return spec('problem');
     case 'error':
-      // An action refused by the kids-mode link block is a friendly lock, not a malfunction.
-      return outcome.error.code === 'ERR_YT_BLOCKED_IN_KIDS_MODE'
-        ? spec('blocked')
-        : spec('problem');
+      // Refusals by the kids-mode rules (link block, rest time) are friendly, not malfunctions.
+      return spec(toneForError(outcome.error.code));
     default:
       return null;
   }

@@ -167,3 +167,13 @@ Webhooks sind nur nutzbar, wenn der Schalter "Webhooks" unter "Funktionen & Diag
 | Vor dem Senden fragen (`pwa.webhooks.confirmBeforeSend`) | an | an/aus |
 | Laengste Wartezeit (`pwa.webhooks.maxTimeoutMs`) | 10000 ms | 1000 bis 60000 |
 | Webhooks im Kindermodus (`pwa.webhooks.allowInKidsMode`) | aus | an/aus |
+
+### Kindersicherung: Spielzeit und Ruhezeit (nur Web-App)
+Gilt nur im Kindermodus.
+
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Spielzeit pro Tag (`pwa.kidsSafety.dailyLimitMinutes`) | 0 (unbegrenzt) | 0 bis 720 Minuten |
+| Ruhezeit (`pwa.kidsSafety.quietHoursEnabled`) | aus | an/aus |
+| Ruhezeit beginnt um (`pwa.kidsSafety.quietStartHour`) | 20 | 0 bis 23 |
+| Ruhezeit endet um (`pwa.kidsSafety.quietEndHour`) | 7 | 0 bis 23 (darf kleiner sein: ueber Mitternacht; gleich = keine Ruhezeit) |

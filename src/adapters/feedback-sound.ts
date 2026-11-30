@@ -24,13 +24,21 @@ export interface AudioContextLike {
 
 /** Notes (Hz) per tone and profile: "gentle" = soft sine, "playful" = brighter two-step chirp. */
 const NOTES: Record<Exclude<FeedbackSoundProfile, 'off'>, Record<string, readonly number[]>> = {
-  gentle: { success: [523], pause: [392], unknown: [330], problem: [220], blocked: [220] },
+  gentle: {
+    success: [523],
+    pause: [392],
+    unknown: [330],
+    problem: [220],
+    blocked: [220],
+    rest: [392, 330],
+  },
   playful: {
     success: [523, 784],
     pause: [784, 523],
     unknown: [440, 554],
     problem: [294, 220],
     blocked: [294, 220],
+    rest: [330, 262],
   },
 };
 

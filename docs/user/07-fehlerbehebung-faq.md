@@ -75,6 +75,10 @@ Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie 
 | "Die Datei ist kein gueltiges Einstellungsprofil" | Nur Profile verwenden, die TagPlay exportiert hat (Dateiendung .json). |
 | Der Tag-Inspektor fehlt | In "Funktionen & Diagnose" ist "Tag-Inspektor" ausgeschaltet. |
 
+## Spielzeit und Ruhezeit
+- **Das Kind sieht ein Schlafgesicht und nichts spielt:** Die Ruhezeit laeuft oder die Spielzeit fuer heute ist aufgebraucht. In der Karte "Kindersicherung" steht der Stand; **Spielzeit zuruecksetzen** gibt den Tag wieder frei, die Zeiten stehen unter "Web-App" in den Einstellungen.
+- **Die Spielzeit steht auf 0, obwohl gespielt wurde:** Gezaehlt wird nur lokale Wiedergabe im Kindermodus (nicht YouTube, nicht im Erweiterten Modus). Um Mitternacht beginnt ein neuer Tag.
+
 ## Webhooks
 - **"Diese Aktion ist in den Einstellungen ausgeschaltet..."** beim Auflegen: "Webhooks" ist aus, die Kinderansicht ist aktiv (und "Webhooks im Kindermodus" aus) oder der Server steht nicht in "erlaubte Server".
 - **"Der Webhook konnte nicht gesendet werden"**: keine Internetverbindung, falsche Adresse oder der Server antwortet nicht innerhalb der Wartezeit.

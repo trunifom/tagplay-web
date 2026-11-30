@@ -26,6 +26,7 @@ export const SIMPLE_TEXT = {
     unknown: 'Den kenne ich noch nicht.',
     problem: 'Das hat nicht geklappt. Versuche es noch einmal.',
     blocked: 'Das ist gesperrt.',
+    rest: 'Jetzt ist Pause. Bis später!',
   },
 } as const;
 
@@ -49,6 +50,16 @@ export const GATE_TEXT = {
 
 export const PARENT_TEXT = {
   title: 'Kindersicherung',
+  playTimeTitle: 'Spielzeit heute',
+  playTimeUsed: (minutes: number): string => `Heute ${minutes} min gespielt.`,
+  playTimeLeft: (minutes: number): string => `Noch ${minutes} min übrig.`,
+  playTimeNoLimit: 'Kein Tageslimit eingestellt.',
+  playTimeQuiet: 'Gerade ist Ruhezeit: Im Kindermodus startet nichts.',
+  playTimeUsedUp: 'Das Tageslimit ist erreicht.',
+  playTimeReset: 'Spielzeit zurücksetzen',
+  playTimeResetDone: 'Die Spielzeit für heute wurde zurückgesetzt.',
+  playTimeHint:
+    'Limit und Ruhezeit stellst du in den Einstellungen unter „Web-App“ ein. Gezählt wird nur lokale Wiedergabe im Kindermodus; YouTube läuft außerhalb der App.',
   intro:
     'Der Kindermodus zeigt große Kacheln und blendet Einstellungen aus. Hier legst du fest, wie Eltern ihn verlassen.',
   startKids: 'Kindermodus starten',

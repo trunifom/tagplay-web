@@ -2,6 +2,7 @@ import type { DiagnosticLogger } from '../diagnostics/logger';
 import { mapDomError } from '../error-mapper';
 import type { ErrorContext } from '../error-mapper';
 import { createError } from '../errors';
+import type { TagPlayError } from '../errors';
 import { err, ok } from '../result';
 import type { Result } from '../result';
 import type { TriggerSource } from '../backup/types';
@@ -16,6 +17,12 @@ export type ActionExecutor<T extends ActionType> = (
   action: Extract<TagAction, { type: T }>,
   context: ExecutionContext,
 ) => Promise<Result<void>>;
+
+/**
+ * A check that runs before every execution. Returning an error refuses the action (nothing is executed);
+ * returning null lets it pass. Used for rules that apply to every action, e.g. the kids safety limits.
+ */
+export type ActionGuard = (action: TagAction, context: ExecutionContext) => TagPlayError | null;
 
 type AnyExecutor = (action: TagAction, context: ExecutionContext) => Promise<Result<void>>;
 
@@ -34,6 +41,7 @@ function errorContextFor(type: ActionType): ErrorContext {
  */
 export class ActionExecutorRegistry {
   private readonly executors = new Map<ActionType, AnyExecutor>();
+  private readonly guards: ActionGuard[] = [];
   private readonly logger: DiagnosticLogger | undefined;
 
   constructor(logger?: DiagnosticLogger) {
@@ -48,6 +56,11 @@ export class ActionExecutorRegistry {
     return ok(undefined);
   }
 
+  /** Adds a guard; guards run in the order they were added and the first refusal wins. */
+  addGuard(guard: ActionGuard): void {
+    this.guards.push(guard);
+  }
+
   has(type: ActionType): boolean {
     return this.executors.has(type);
   }
@@ -59,6 +72,10 @@ export class ActionExecutorRegistry {
       return err(createError('ERR_ACTION_UNAVAILABLE', `no executor for ${action.type}`));
     }
     try {
+      for (const guard of this.guards) {
+        const refusal = guard(action, context);
+        if (refusal !== null) return err(refusal);
+      }
       return await executor(action, context);
     } catch (error) {
       const mapped = mapDomError(error, errorContextFor(action.type));

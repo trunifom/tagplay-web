@@ -52,6 +52,10 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
     'Diese Aktion ist in den Einstellungen ausgeschaltet oder noch nicht verfügbar.',
   ERR_INTERNAL: 'Ein unerwarteter Fehler ist aufgetreten. Details stehen im Diagnoselog.',
   ERR_BACKUP_TOO_LARGE: 'Die Datei ist zu groß für den Import.',
+  ERR_KIDS_QUIET_HOURS:
+    'Der Kindermodus ist gerade in der Ruhezeit. Die Zeiten stehen in den Einstellungen (Web-App).',
+  ERR_KIDS_TIME_LIMIT:
+    'Die Spielzeit für heute ist aufgebraucht. Eltern können sie in der Kindersicherung zurücksetzen.',
   ERR_WEBHOOK_FAILED:
     'Der Webhook konnte nicht gesendet werden. Bitte Internetverbindung und Adresse prüfen.',
 };

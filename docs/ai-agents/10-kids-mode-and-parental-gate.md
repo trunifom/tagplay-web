@@ -33,3 +33,11 @@ Leitfaden fuer KI-Agenten. Tests: parental-gate, parental-controller, simple-mod
 - Vitest laeuft zuverlaessig nur aus PowerShell (siehe 09-youtube-and-modifiers.md).
 - jsdom: `<progress>`, `inputMode`, `PointerEvent` sind begrenzt vorhanden; Tests senden `new Event('pointerdown')`.
 - Sichtbarkeit: `hidden` ueberschreibt `textContent` nicht - in Tests das Attribut pruefen, nicht den Text.
+
+## Sicherheitsgrenzen: Spielzeit und Ruhezeit
+- Regeln rein in `src/domain/kids/safety.ts` (`isQuietHour`, `restReason`, `remainingSeconds`, `localDateKey`); gleiche Start- und Endstunde heisst "keine Ruhezeit".
+- `src/app/play-time-tracker.ts` zaehlt Sekunden waehrend `playing` (nur wenn `isKidsMode()`), 1-s-Takt, ein Tick zaehlt hoechstens 5 s (schlafender Tab), speichert alle 10 s und beim Stoppen in KV `kids.playTime`, rollt um Mitternacht (Ortszeit). Bei Ruhegrund: `stopPlayback()` + `onRest`.
+- Durchsetzung auf allen Wegen: `registry.addGuard(...)` in composition/action-stack.ts weist local_*/youtube_* im Kindermodus mit `ERR_KIDS_QUIET_HOURS` / `ERR_KIDS_TIME_LIMIT` ab (Scan, Kachel, Bibliothek laufen alle durch `registry.execute`); der Tracker stoppt zusaetzlich Wiedergabe, die trotzdem startet (Play-Taste).
+- Modifikationskarten (Stopp, Pause), Admin-Tag und Webhooks sind nicht eingeschraenkt; Eltern (Modus `advanced`) nie.
+- Kinder-Feedback: Ton `rest` (😴, kein Vibrieren) ueber `toneForError`; `SimpleViewHandle.showRest()` fuer den Fall, dass der Tracker stoppt.
+- Neue Fehlercodes haben Katalog-, Schema- und Textpflege (errors.ts, schemas/errors.v1.schema.json, strings.ts) - Android muss spiegeln.

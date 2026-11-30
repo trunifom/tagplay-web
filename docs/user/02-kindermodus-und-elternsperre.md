@@ -40,6 +40,14 @@ Tippe auf das Schloss. Je nach Einstellung:
 - **Kacheln auch ohne Tag antippen.**
 - **Krabblermodus:** alle Tasten sind gesperrt, nur das Schloss bleibt. Tags funktionieren weiter. Gut fuer Babys, die auf dem Display herumtippen.
 
+## Spielzeit und Ruhezeit
+Damit nicht rund um die Uhr gespielt wird, gibt es zwei Grenzen, die **nur im Kindermodus** gelten (Eltern im Erweiterten Modus sind nie begrenzt):
+- **Spielzeit pro Tag:** z. B. 45 Minuten. Zaehlt, solange im Kindermodus Musik oder Video von diesem Geraet laeuft. Ist die Zeit um, stoppt die Wiedergabe, und das Kind sieht ein Schlafgesicht mit "Jetzt ist Pause. Bis spaeter!". Um Mitternacht beginnt ein neuer Tag.
+- **Ruhezeit:** z. B. 20 bis 7 Uhr. In dieser Zeit startet im Kindermodus nichts.
+Einstellen: Einstellungen, Bereich "Web-App", Eintraege "Kindermodus: Spielzeit pro Tag", "Kindermodus: Ruhezeit" und die beiden Uhrzeiten. In der Karte "Kindersicherung" siehst du "Spielzeit heute" und kannst sie mit **Spielzeit zuruecksetzen** wieder freigeben (z. B. als Belohnung).
+
+Gut zu wissen: YouTube laeuft ausserhalb der App und wird nicht mitgezaehlt; ein Start wird aber in der Ruhezeit oder bei aufgebrauchter Zeit verweigert. Die Grenzen sind eine Erziehungshilfe, kein Schutz gegen technisch versierte Kinder (Eltern-Sperre waehlen, siehe oben).
+
 ## Erklaerung: Warum so?
 Kinder bekommen kurze, eindeutige Rueckmeldungen statt technischer Meldungen, und die Eltern-Sperre sitzt bewusst oben in der Ecke. Eine 4-stellige PIN ist nur ein Sichtschutz; den eigentlichen Schutz vor Raten bietet die Fehlversuch-Sperre.
 

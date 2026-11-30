@@ -5,7 +5,7 @@ import type { TagMapping } from '../../domain/backup/types';
 import type { TagInputSource } from '../../domain/nfc/tag-input';
 import type { ScanOutcomeEvent } from '../../domain/scan/pipeline';
 import type { Result } from '../../domain/result';
-import { toneSpec } from './scan-feedback';
+import { toneForError, toneSpec } from './scan-feedback';
 import type { FeedbackSpec } from './scan-feedback';
 import { SIMPLE_TEXT as T } from './texts';
 
@@ -54,6 +54,8 @@ export interface SimpleViewDeps {
 export interface SimpleViewHandle {
   /** Re-reads settings and quick tiles (call after a config or mapping change). */
   refresh(): Promise<void>;
+  /** Shows the calm "rest" feedback (playback was stopped by the kids safety limits). */
+  showRest(): void;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -181,6 +183,7 @@ export function renderSimpleView(root: HTMLElement, deps: SimpleViewDeps): Simpl
     unknown: 'var(--tp-warning, #d97706)',
     problem: 'var(--tp-error, #dc2626)',
     blocked: 'var(--tp-warning, #d97706)',
+    rest: 'var(--tp-primary)',
   };
   let hideTimer: NonNullable<unknown> | null = null;
 
@@ -355,9 +358,7 @@ export function renderSimpleView(root: HTMLElement, deps: SimpleViewDeps): Simpl
         void deps.runTile(mapping).then((result) => {
           if (result.ok) showFeedback(toneSpec('success'));
           else {
-            showFeedback(
-              toneSpec(result.error.code === 'ERR_YT_BLOCKED_IN_KIDS_MODE' ? 'blocked' : 'problem'),
-            );
+            showFeedback(toneSpec(toneForError(result.error.code)));
           }
         });
       });
@@ -379,5 +380,11 @@ export function renderSimpleView(root: HTMLElement, deps: SimpleViewDeps): Simpl
     applyLock();
   }
   void refresh();
-  return { refresh };
+  return {
+    refresh,
+    /** Shows the calm "rest" feedback (playback was stopped by the safety limits). */
+    showRest: (): void => {
+      showFeedback(toneSpec('rest'));
+    },
+  };
 }

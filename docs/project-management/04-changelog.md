@@ -2,12 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Kindersicherung (nur Kindermodus): Tageslimit fuer lokale Wiedergabe (`pwa.kidsSafety.dailyLimitMinutes`, 0 = aus) und Ruhezeit (`quietHoursEnabled`, `quietStartHour`, `quietEndHour`, auch ueber Mitternacht). Ist das Limit erreicht oder beginnt die Ruhezeit, stoppt die Wiedergabe, und Starts werden mit einer ruhigen Meldung ("Jetzt ist Pause. Bis spaeter!", Schlafgesicht) abgewiesen. Eltern (Erweiterter Modus) werden nie begrenzt oder gezaehlt.
+- Spielzeit-Zaehler (`PlayTimeTracker`, KV-Schluessel `kids.playTime`): zaehlt pro Kalendertag, ueberlebt Neuladen, setzt sich um Mitternacht zurueck; Karte "Kindersicherung" zeigt "Spielzeit heute" und hat "Spielzeit zuruecksetzen".
+- `ActionExecutorRegistry.addGuard`: generische Pruefung vor jeder Ausfuehrung (Scan, Kachel, Bibliothek); die Sicherheitsgrenzen sind damit auf allen Wegen wirksam.
+- Neue Fehlercodes `ERR_KIDS_QUIET_HOURS` und `ERR_KIDS_TIME_LIMIT` (Schema errors.v1 angepasst, Android muss spiegeln); neuer Feedback-Ton "rest" (Kinderansicht und Klang).
 - Webhooks (`webhook_http`): Ein Tag kann eine https-Adresse aufrufen (z. B. Smart-Home/Home Assistant). Standardmaessig aus (`features.enableWebhooks`); nur GET oder POST ohne Header, Body, Cookies und Referrer; Rueckfrage mit Server und Methode vor dem Senden; Abbruch nach Wartezeit; im Kindermodus gesperrt, solange `pwa.webhooks.allowInKidsMode` aus ist; optionale Liste erlaubter Server. Neuer Zuordnen-Typ "Webhook" (nur sichtbar, wenn Webhooks an sind).
 - Neue Web-Einstellungen `pwa.webhooks.allowedHosts`, `confirmBeforeSend`, `maxTimeoutMs`, `allowInKidsMode`; neuer Katalog-Steuertyp `hostList` (Server-Namen, kommagetrennt) in der Einstellungs-GUI.
 - Neuer Fehlercode `ERR_WEBHOOK_FAILED` (Netzwerkfehler/Zeitueberschreitung) mit deutscher Meldung; Schema schemas/errors.v1.schema.json angepasst (Android muss spiegeln).
-### Changed
-- Content Security Policy: `connect-src` erlaubt jetzt `https:` (jeder https-Server), weil ein Webhook ein frei gewaehlter Server sein kann. Bewusster Kompromiss, siehe Risiko R-18 und docs/architecture/05.
-- Webhook-Aktion: `method` ist jetzt auf GET und POST beschraenkt (Backup-Validierung).
 - Bibliothek: Sortierung (Name A–Z/Z–A, zuletzt hinzugefuegt, aelteste, nach Art), Auswahlmodus mit Sammelaktionen (aktivieren, deaktivieren, loeschen mit Rueckfrage, "Alle N auswaehlen" ueber alle Treffer) und seitenweises Zeichnen ("Mehr anzeigen", laedt beim Scrollen nach) fuer grosse Bibliotheken.
 - Neue Einstellungen `pwa.library.defaultSort` und `pwa.library.pageSize`.
 - Cover-Bilder: eigenes Bild pro Tag (im Bearbeiten-Dialog gewaehlt, im Browser auf max. 256 px / JPEG verkleinert und lokal gespeichert), automatisch uebernommen werden das YouTube-Vorschaubild und `cover.jpg`/`folder.png` aus dem Medienordner. Angezeigt in Bibliothek, "Zuletzt verwendet" und den Kacheln der Kinderansicht (`ui.simple.showCoverArt`).
@@ -31,6 +32,8 @@
 - P1-09: JSON-v1-Export aus dem echten App-Ablauf (tests/e2e/backup-export.spec.ts) mit Schema-Validierung; Archiv docs/project-management/archiv (Sample fuer Phase 2).
 - P1-09: Realgeraete-Checkliste (docs/project-management/06-geraetetest-checkliste.md), `npm run verify:full`, Playbook 12.
 ### Changed
+- Content Security Policy: `connect-src` erlaubt jetzt `https:` (jeder https-Server), weil ein Webhook ein frei gewaehlter Server sein kann. Bewusster Kompromiss, siehe Risiko R-18 und docs/architecture/05.
+- Webhook-Aktion: `method` ist jetzt auf GET und POST beschraenkt (Backup-Validierung).
 - Barrierefreiheit: Buttontexte auf der Primaerfarbe nutzen `--tp-on-primary` statt fest weiss (im dunklen Theme nur 2,1:1); aktiver Tab wird ueber Gewicht und Balken statt farbigem Text gezeigt (4,27:1); Fortschrittsbalken der Kinderansicht hat einen Namen; Titel der Kinder-Kacheln liegen auf dunklem Hintergrund.
 - Theme-Farben (config/ui.themes.json) fuer ausreichenden Kontrast angepasst: light.warning #9A5300, kids_vibrant success #166534, warning #9A4A05, error #C81E1E. **Dieselbe Datei nutzt tagplay-android** (Vorschlag: Werte dort uebernehmen; das Pflichtenheft nennt noch die alten Werte).
 - Medienordner-Verwaltung liegt jetzt im Tab "Einstellungen & Daten" (wie im Pflichtenheft), der Mini-Player bleibt im Start-Tab (MediaPanel in zwei Haelften: `part`).

@@ -8,6 +8,10 @@ import { ParentalController } from '../parental-controller';
 import { ShareController } from '../share-controller';
 import { YouTubeController } from '../youtube-controller';
 import { WebhookController } from '../webhook-controller';
+import { PlayTimeTracker } from '../play-time-tracker';
+import { createError } from '../../domain/errors';
+import type { ActionType } from '../../domain/actions/tag-action';
+import type { RestReason } from '../../domain/kids/safety';
 import { askWebhookConfirm } from '../../ui/shared/webhook-confirm';
 import type { AppContext } from './context';
 import type { InputStack } from './input-stack';
@@ -96,6 +100,43 @@ export function createActionStack(ctx: AppContext, media: MediaStack, input: Inp
     if (!registered.ok) reportIssue(registered.error);
   }
 
+  // Kids safety limits: daily play time and quiet hours. The guard refuses media starts in kids mode while the
+  // kids mode must rest; the tracker counts local playback and stops it when the budget is used up.
+  const isKidsMode = (): boolean => config().ui.mode === 'simple';
+  const restListeners = new Set<(reason: RestReason) => void>();
+  const playTime = new PlayTimeTracker({
+    getSettings: () => config().pwa.kidsSafety,
+    isKidsMode,
+    kv: services.kv,
+    subscribe: (listener) => mediaPlayer.subscribe(listener),
+    stopPlayback: () => {
+      mediaPlayer.stop();
+    },
+    onRest: (reason) => {
+      for (const listener of restListeners) listener(reason);
+    },
+    now: () => new Date(),
+    nowMs: () => performance.now(),
+    onIssue: reportIssue,
+  });
+  const RESTRICTED: ReadonlySet<ActionType> = new Set([
+    'local_audio',
+    'local_video',
+    'local_folder_playlist',
+    'youtube_video',
+    'youtube_music_track',
+    'youtube_playlist',
+  ]);
+  registry.addGuard((action) => {
+    if (!isKidsMode() || !RESTRICTED.has(action.type)) return null;
+    const reason = playTime.restReason();
+    if (reason === null) return null;
+    return createError(
+      reason === 'quiet_hours' ? 'ERR_KIDS_QUIET_HOURS' : 'ERR_KIDS_TIME_LIMIT',
+      reason,
+    );
+  });
+
   const pipeline = new ScanPipeline({
     getProfiles: () => config().nfcProfiles,
     getSettings: () => config().nfc,
@@ -115,6 +156,11 @@ export function createActionStack(ctx: AppContext, media: MediaStack, input: Inp
     parental,
     modifierController,
     webhookController,
+    playTime,
+    /** Calls `listener` when playback was stopped by the safety limits (the kids view shows a hint). */
+    onRest: (listener: (reason: RestReason) => void): void => {
+      restListeners.add(listener);
+    },
     shareController,
     registry,
     pipeline,

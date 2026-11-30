@@ -178,6 +178,14 @@ export interface EffectiveConfig {
       /** Accept links shared to the installed PWA (Web Share Target). */
       enabled: boolean;
     };
+    kidsSafety: {
+      /** Minutes of local playback per day in kids mode; 0 = no limit. */
+      dailyLimitMinutes: number;
+      /** Block playback in kids mode between the two hours below. */
+      quietHoursEnabled: boolean;
+      quietStartHour: number;
+      quietEndHour: number;
+    };
     webhooks: {
       /** Host names a webhook may call (a name also allows its sub domains). Empty = any host. */
       allowedHosts: string[];

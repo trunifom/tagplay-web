@@ -39,7 +39,9 @@
         "ERR_ACTION_UNAVAILABLE",
         "ERR_INTERNAL",
         "ERR_BACKUP_TOO_LARGE",
-        "ERR_WEBHOOK_FAILED"
+        "ERR_WEBHOOK_FAILED",
+        "ERR_KIDS_QUIET_HOURS",
+        "ERR_KIDS_TIME_LIMIT"
       ]
     },
     "category": {
