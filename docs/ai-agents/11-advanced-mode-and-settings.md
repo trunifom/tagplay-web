@@ -56,3 +56,11 @@ Neue Panels und Controller werden in src/app/composition angeschlossen (nicht in
 - Geraetelokale Geheimnisse stehen in `DEVICE_LOCAL_SETTINGS` (src/domain/config/types.ts) und duerfen nie in Exporte.
 - Start/Stop-Adapter: parallele `start()`-Aufrufe teilen sich einen Start; ein `stop()` waehrend des Starts gewinnt.
 - Listen-Aktualisierungen buendeln (ein Nachlauf) statt pro Ereignis neu zu laden.
+
+## Darstellung (Farbwelt, Schriftgroesse)
+- `applyTheme` (ui/shared/theme.ts) liest `pwa.appearance`: `accentSeed` (palettes.ts) liefert die Grundfarbe, `ensureContrast(seed, background, 3)` (color.ts) dunkelt/hellt sie fuer das aktive Schema, `--tp-on-primary` wird aus der Endfarbe berechnet, `--tp-surface` wird um 6 % getoent. `high_contrast` wird nie veraendert.
+- Schriftgroesse = `font-size` in Prozent auf `<html>` (alles ist rem-basiert); lesbare Schrift = Inline-`font-family`/`letter-spacing`/`line-height` auf `<html>`, beim Ausschalten wieder entfernt.
+- Geteilte Themes (config/ui.themes.json) NICHT erweitern: neue Farbwelten sind reine Web-Voreinstellungen in palettes.ts.
+- Neue `pwa`-Wurzel = in genau einen Bereich von `CATEGORIES[...].resetPaths` eintragen (Web-Bereich listet die Wurzeln einzeln auf, weil `pwa.appearance` zu "Design" gehoert).
+- Neuer Steuertyp `color` (`#RRGGBB`, Farbwaehler); jeder neue Typ braucht Zweige in catalog.test.ts und settings-panel.ts.
+- Tests: tests/unit/appearance.test.ts prueft Kontrast (Akzent >= 3:1, Knopftext >= 4,5:1, Text auf Flaeche >= 7 bzw. 4,5:1) fuer alle Voreinstellungen x alle Schemata x Extremfarben; tests/e2e/appearance.spec.ts prueft zusaetzlich axe, Neuladen und Zuruecksetzen.

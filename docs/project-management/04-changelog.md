@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 ### Added
+- Darstellung (Web-Einstellungen `pwa.appearance.*`, Bereich "Design & Bedienung"): "Farbwelt" mit fuenf Voreinstellungen (Meer, Wald, Sonnenuntergang, Beere, Schiefer) oder eigener Farbe, "Schriftgroesse" (0,85 bis 1,5) und "Gut lesbare Schrift" (breite Schrift, mehr Buchstaben- und Zeilenabstand). Wirkt sofort, ohne Neustart.
+- Kontrastgarantie: Die Akzentfarbe wird je Farbschema so abgedunkelt oder aufgehellt, dass sie mindestens 3:1 zum Hintergrund hat; Knopftexte erreichen 4,5:1 (abgeleitet), Flaechen werden nur um 6 % getoent. "Hoher Kontrast" bleibt unveraendert. Die geteilte Datei config/ui.themes.json wurde nicht angefasst (Android unberuehrt).
+- Neuer Katalog-Steuertyp `color` (Farbwaehler) in der Einstellungs-GUI; neue Hilfsmodule `src/ui/shared/color.ts` (Kontrast, Mischen) und `palettes.ts`.
 - Kindersicherung (nur Kindermodus): Tageslimit fuer lokale Wiedergabe (`pwa.kidsSafety.dailyLimitMinutes`, 0 = aus) und Ruhezeit (`quietHoursEnabled`, `quietStartHour`, `quietEndHour`, auch ueber Mitternacht). Ist das Limit erreicht oder beginnt die Ruhezeit, stoppt die Wiedergabe, und Starts werden mit einer ruhigen Meldung ("Jetzt ist Pause. Bis spaeter!", Schlafgesicht) abgewiesen. Eltern (Erweiterter Modus) werden nie begrenzt oder gezaehlt.
 - Spielzeit-Zaehler (`PlayTimeTracker`, KV-Schluessel `kids.playTime`): zaehlt pro Kalendertag, ueberlebt Neuladen, setzt sich um Mitternacht zurueck; Karte "Kindersicherung" zeigt "Spielzeit heute" und hat "Spielzeit zuruecksetzen".
 - `ActionExecutorRegistry.addGuard`: generische Pruefung vor jeder Ausfuehrung (Scan, Kachel, Bibliothek); die Sicherheitsgrenzen sind damit auf allen Wegen wirksam.
@@ -32,6 +35,7 @@
 - P1-09: JSON-v1-Export aus dem echten App-Ablauf (tests/e2e/backup-export.spec.ts) mit Schema-Validierung; Archiv docs/project-management/archiv (Sample fuer Phase 2).
 - P1-09: Realgeraete-Checkliste (docs/project-management/06-geraetetest-checkliste.md), `npm run verify:full`, Playbook 12.
 ### Changed
+- Bereichs-Zuruecksetzen: "Web-App" setzt jetzt die einzelnen `pwa.*`-Wurzeln zurueck (ohne `pwa.appearance`, das zu "Design & Bedienung" gehoert); neue `pwa`-Wurzeln muessen in genau einem Bereich stehen (catalog.test.ts prueft das).
 - Content Security Policy: `connect-src` erlaubt jetzt `https:` (jeder https-Server), weil ein Webhook ein frei gewaehlter Server sein kann. Bewusster Kompromiss, siehe Risiko R-18 und docs/architecture/05.
 - Webhook-Aktion: `method` ist jetzt auf GET und POST beschraenkt (Backup-Validierung).
 - Barrierefreiheit: Buttontexte auf der Primaerfarbe nutzen `--tp-on-primary` statt fest weiss (im dunklen Theme nur 2,1:1); aktiver Tab wird ueber Gewicht und Balken statt farbigem Text gezeigt (4,27:1); Fortschrittsbalken der Kinderansicht hat einen Namen; Titel der Kinder-Kacheln liegen auf dunklem Hintergrund.

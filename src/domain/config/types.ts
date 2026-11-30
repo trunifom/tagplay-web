@@ -12,6 +12,8 @@ export type YoutubeOpenMode = 'native_app' | 'embedded_iframe';
 export type AutoRelinkStrategy = 'strict_then_size' | 'ask_always';
 export type LogLevel = 'error' | 'warn' | 'info' | 'debug';
 
+export type AccentSetting = 'theme' | 'ocean' | 'forest' | 'sunset' | 'berry' | 'slate' | 'custom';
+
 export interface ThemeTokens {
   primary: string;
   background: string;
@@ -177,6 +179,16 @@ export interface EffectiveConfig {
     share: {
       /** Accept links shared to the installed PWA (Web Share Target). */
       enabled: boolean;
+    };
+    appearance: {
+      /** Accent colour: the theme's own, a preset or the custom colour below. */
+      accent: AccentSetting;
+      /** `#RRGGBB`; used when `accent` is `custom`. */
+      customAccent: string;
+      /** Text size factor for the whole app (1 = normal). */
+      fontScale: number;
+      /** Wide, open font with more letter and line spacing. */
+      readableFont: boolean;
     };
     kidsSafety: {
       /** Minutes of local playback per day in kids mode; 0 = no limit. */

@@ -24,7 +24,9 @@ export type Control =
   /** A list of whole numbers, edited as comma separated text (e.g. sleep timer presets in minutes). */
   | { kind: 'intList'; min: number; max: number; unit?: string }
   /** A list of lower-case host names, edited as comma separated text; an empty list is allowed. */
-  | { kind: 'hostList'; example: string };
+  | { kind: 'hostList'; example: string }
+  /** A colour as `#RRGGBB`, edited with the browser's colour picker. */
+  | { kind: 'color' };
 
 export interface SettingEntry {
   /** Dot path in the effective configuration, e.g. `nfc.debounceMs`. */
@@ -50,7 +52,7 @@ export const CATEGORIES: readonly CategoryInfo[] = [
     id: 'design',
     title: 'Design & Bedienung',
     description: 'Farben, Größe der Tasten und Aussehen der Kinderansicht.',
-    resetPaths: ['ui.theme', 'ui.animationsEnabled', 'ui.simple'],
+    resetPaths: ['ui.theme', 'ui.animationsEnabled', 'ui.simple', 'pwa.appearance'],
   },
   {
     id: 'nfc',
@@ -81,7 +83,8 @@ export const CATEGORIES: readonly CategoryInfo[] = [
     id: 'web',
     title: 'Web-App (nur dieser Prototyp)',
     description: 'Einstellungen der Web-App. Sie gehören nicht zum Backup für die Android-App.',
-    resetPaths: ['pwa'],
+    // Every web-only root except 'pwa.appearance', which is reset with the design category.
+    resetPaths: ['pwa.storage', 'pwa.backup', 'pwa.history', 'pwa.diagnostics', 'pwa.input', 'pwa.media', 'pwa.youtube', 'pwa.library', 'pwa.covers', 'pwa.modifiers', 'pwa.share', 'pwa.kidsSafety', 'pwa.webhooks', 'pwa.parental', 'pwa.simple'],
     expert: true,
   },
 ];
@@ -121,6 +124,42 @@ export const SETTINGS_CATALOG: readonly SettingEntry[] = [
       ['kids_vibrant', 'Kinder bunt'],
       ['high_contrast', 'Hoher Kontrast'],
     ),
+  },
+  {
+    path: 'pwa.appearance.accent',
+    category: 'design',
+    label: 'Farbwelt',
+    help: 'Färbt Knöpfe und Akzente. Die Farbe wird automatisch so angepasst, dass Texte gut lesbar bleiben; „Hoher Kontrast“ bleibt unverändert.',
+    control: choice(
+      ['theme', 'Wie das Farbschema'],
+      ['ocean', 'Meer'],
+      ['forest', 'Wald'],
+      ['sunset', 'Sonnenuntergang'],
+      ['berry', 'Beere'],
+      ['slate', 'Schiefer'],
+      ['custom', 'Eigene Farbe'],
+    ),
+  },
+  {
+    path: 'pwa.appearance.customAccent',
+    category: 'design',
+    label: 'Eigene Farbe',
+    help: 'Wird verwendet, wenn „Farbwelt“ auf „Eigene Farbe“ steht.',
+    control: { kind: 'color' },
+  },
+  {
+    path: 'pwa.appearance.fontScale',
+    category: 'design',
+    label: 'Schriftgröße',
+    help: 'Vergrößert oder verkleinert alle Texte der App (1 = normal, 1,25 = 25 % größer).',
+    control: num(0.85, 1.5, 0.05),
+  },
+  {
+    path: 'pwa.appearance.readableFont',
+    category: 'design',
+    label: 'Gut lesbare Schrift',
+    help: 'Breite, offene Buchstaben mit mehr Abstand; hilft z. B. bei Leseschwäche.',
+    control: bool(),
   },
   {
     path: 'ui.animationsEnabled',

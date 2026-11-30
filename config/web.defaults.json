@@ -58,6 +58,12 @@
     "share": {
       "enabled": true
     },
+    "appearance": {
+      "accent": "theme",
+      "customAccent": "#1A73E8",
+      "fontScale": 1,
+      "readableFont": false
+    },
     "kidsSafety": {
       "dailyLimitMinutes": 0,
       "quietHoursEnabled": false,

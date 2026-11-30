@@ -50,3 +50,6 @@ Entscheidung: **drei Quellen, eine Speicherform.** Ein eigenes Bild, das YouTube
 
 ## Webhook-Zuordnung
 Der Zuordnen-Dialog bietet den Typ "Webhook" nur an, wenn `features.enableWebhooks` an ist (`deps.webhooks`, gesetzt in composition/library-views.ts). Die Ausfuehrung (Pruefkette, Rueckfrage, Fetch) liegt im `WebhookController`; Details und Sicherheitsrahmen in 05-error-handling-und-sicherheit.md.
+
+## Darstellung: Farbwelt und Lesbarkeit
+Die Theme-Engine setzt die Farben aus config/ui.themes.json als CSS-Variablen. Die Web-App ergaenzt eine **Farbwelt** (Voreinstellung oder eigene Farbe) ohne die geteilten Themes zu aendern: Die Grundfarbe wird je Schema auf mindestens 3:1 Kontrast zum Hintergrund gebracht (WCAG 1.4.11), der Knopftext aus der Endfarbe abgeleitet (4,5:1) und die Flaeche nur um 6 % getoent, so dass die Textkontraste der Schemata erhalten bleiben. Der Kontrastschutz liegt im Code (nicht in der Hoffnung auf passende Nutzerfarben) und ist fuer alle Kombinationen getestet. Schriftgroesse und eine gut lesbare Schrift wirken ueber `<html>` auf alle rem-basierten Masse. Details: docs/ai-agents/11-advanced-mode-and-settings.md.

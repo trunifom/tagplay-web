@@ -177,3 +177,11 @@ Gilt nur im Kindermodus.
 | Ruhezeit (`pwa.kidsSafety.quietHoursEnabled`) | aus | an/aus |
 | Ruhezeit beginnt um (`pwa.kidsSafety.quietStartHour`) | 20 | 0 bis 23 |
 | Ruhezeit endet um (`pwa.kidsSafety.quietEndHour`) | 7 | 0 bis 23 (darf kleiner sein: ueber Mitternacht; gleich = keine Ruhezeit) |
+
+### Darstellung (nur Web-App)
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Farbwelt (`pwa.appearance.accent`) | theme (wie das Farbschema) | theme, ocean, forest, sunset, berry, slate, custom |
+| Eigene Farbe (`pwa.appearance.customAccent`) | #1A73E8 | #RRGGBB (gilt bei Farbwelt "custom") |
+| Schriftgroesse (`pwa.appearance.fontScale`) | 1 | 0,85 bis 1,5 |
+| Gut lesbare Schrift (`pwa.appearance.readableFont`) | aus | an/aus |

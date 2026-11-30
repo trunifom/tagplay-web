@@ -1,28 +1,16 @@
 import type { EffectiveConfig, ThemeName, ThemeSetting } from '../../domain/config/types';
+import { ensureContrast, mix, readableTextOn } from './color';
+import { accentSeed } from './palettes';
+
+export { readableTextOn };
 
 const CSS_PREFIX = '--tp-';
 
-/** WCAG relative luminance of a #RRGGBB colour (0 = black, 1 = white); unparsable input counts as mid grey. */
-function luminance(hex: string): number {
-  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (match === null) return 0.18;
-  const value = parseInt(match[1] as string, 16);
-  const channel = (shift: number): number => {
-    const c = ((value >> shift) & 0xff) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0);
-}
+/** Share of the accent that tints surfaces (cards): visible, but far from changing text contrast. */
+const ACCENT_TINT = 0.06;
 
-/**
- * Text colour that stays readable on `background` (WCAG AA, ratio >= 4.5): white where it is that readable,
- * otherwise black. Themes only define the background colours (primary, warning); this keeps button texts
- * accessible in every theme, including future ones, without extra tokens in the shared theme file.
- */
-export function readableTextOn(background: string): '#ffffff' | '#000000' {
-  const whiteRatio = 1.05 / (luminance(background) + 0.05);
-  return whiteRatio >= 4.5 ? '#ffffff' : '#000000';
-}
+/** Wide, open letter shapes that ship with common systems (no font download, works offline). */
+const READABLE_FONT = 'Verdana, Tahoma, "Segoe UI", "Trebuchet MS", sans-serif';
 
 /** "textPrimary" -> "text-primary" */
 function toKebab(name: string): string {
@@ -56,7 +44,19 @@ export function applyTheme(root: HTMLElement, config: EffectiveConfig, prefersDa
   tiles.forEach((color, i) => set(`tile-${i}`, color));
   root.dataset['tileCount'] = String(tiles.length);
 
-  set('on-primary', readableTextOn(colors.primary));
+  // Accent ("Farbwelt"): only the primary colour and a faint tint of the surfaces change. The seed is adapted
+  // to the theme so that it keeps a contrast of at least 3:1 to the background (icons, outlines, large text);
+  // the text on top of it is derived from the final colour (>= 4.5:1). The high-contrast theme is never tinted.
+  const { appearance } = config.pwa;
+  const seed =
+    themeName === 'high_contrast' ? null : accentSeed(appearance.accent, appearance.customAccent);
+  const primary = seed === null ? colors.primary : ensureContrast(seed, colors.background, 3);
+  if (seed !== null) {
+    set('primary', primary);
+    set('surface', mix(colors.surface, primary, ACCENT_TINT));
+  }
+
+  set('on-primary', readableTextOn(primary));
   set('on-warning', readableTextOn(colors.warning));
 
   const { layout, ui } = config;
@@ -66,4 +66,17 @@ export function applyTheme(root: HTMLElement, config: EffectiveConfig, prefersDa
   set('touch-target-advanced', `${layout.advancedModeMinTouchTargetDp}px`);
   set('radius-simple', `${layout.borderRadiusSimpleDp}px`);
   set('radius-advanced', `${layout.borderRadiusAdvancedDp}px`);
+
+  // Reading comfort: text size for the whole app (rem based) and an easier to read font.
+  root.style.fontSize =
+    appearance.fontScale === 1 ? '' : `${Math.round(appearance.fontScale * 100)}%`;
+  if (appearance.readableFont) {
+    root.style.fontFamily = READABLE_FONT;
+    root.style.letterSpacing = '0.02em';
+    root.style.lineHeight = '1.6';
+  } else {
+    root.style.removeProperty('font-family');
+    root.style.removeProperty('letter-spacing');
+    root.style.removeProperty('line-height');
+  }
 }

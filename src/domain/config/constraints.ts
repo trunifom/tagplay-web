@@ -126,6 +126,7 @@ const BOOLEAN_SETTINGS: readonly string[] = [
   'pwa.covers.youtubeThumbnails',
   'pwa.share.enabled',
   'pwa.kidsSafety.quietHoursEnabled',
+  'pwa.appearance.readableFont',
   'pwa.webhooks.confirmBeforeSend',
   'pwa.webhooks.allowInKidsMode',
 ];
@@ -175,6 +176,9 @@ export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   'pwa.youtube.embedWidthPx': { type: 'integer', minimum: 200, maximum: 1920 },
   'pwa.youtube.embedHeightPx': { type: 'integer', minimum: 200, maximum: 1080 },
   'pwa.youtube.oembedTimeoutMs': { type: 'integer', minimum: 1000, maximum: 30000 },
+  'pwa.appearance.accent': { enum: ['theme', 'ocean', 'forest', 'sunset', 'berry', 'slate', 'custom'] },
+  'pwa.appearance.customAccent': { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+  'pwa.appearance.fontScale': { type: 'number', minimum: 0.85, maximum: 1.5 },
   'pwa.kidsSafety.dailyLimitMinutes': { type: 'integer', minimum: 0, maximum: 720 },
   'pwa.kidsSafety.quietStartHour': { type: 'integer', minimum: 0, maximum: 23 },
   'pwa.kidsSafety.quietEndHour': { type: 'integer', minimum: 0, maximum: 23 },

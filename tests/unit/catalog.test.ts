@@ -49,6 +49,9 @@ describe('settings catalogue', () => {
             entry.path,
           ).toContain(value);
           break;
+        case 'color':
+          expect(value, entry.path).toMatch(/^#[0-9a-fA-F]{6}$/);
+          break;
         case 'intList':
         case 'hostList':
           expect(Array.isArray(value), entry.path).toBe(true);
@@ -64,6 +67,7 @@ describe('settings catalogue', () => {
       if (control.kind === 'boolean') candidates.push(true, false);
       if (control.kind === 'choice') candidates.push(...control.options.map((o) => o.value));
       if (control.kind === 'number') candidates.push(control.min, control.max);
+      if (control.kind === 'color') candidates.push('#000000', '#FFFFFF', '#1a73e8');
       if (control.kind === 'hostList')
         candidates.push([], ['example.org'], ['a.example.org', 'b-1.local']);
       if (control.kind === 'intList')

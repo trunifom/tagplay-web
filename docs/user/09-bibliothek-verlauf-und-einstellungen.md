@@ -49,6 +49,13 @@ Gut zu wissen:
 - **Diagnoselog**: Anzahl Eintraege, Export als Datei und Leeren. Das Log enthaelt keine Namen oder Dateiinhalte.
 - **Hilfe**: Antennenposition, passende Tags, Tonie-Figuren, Bankkarten, 125-kHz-Chips, "Es passiert nichts?".
 
+## Aussehen anpassen (Farbwelt, Schriftgroesse)
+Unter **Einstellungen, "Design & Bedienung"**:
+- **Farbwelt:** Meer, Wald, Sonnenuntergang, Beere, Schiefer oder **Eigene Farbe** (Farbwaehler bei "Eigene Farbe"). Die Farbe wird automatisch so angepasst, dass Knoepfe und Texte gut lesbar bleiben, auch im dunklen Farbschema. "Hoher Kontrast" bleibt immer unveraendert.
+- **Schriftgroesse:** 1 ist normal, 1,25 macht alles 25 % groesser. Gilt fuer die ganze App.
+- **Gut lesbare Schrift:** breite, offene Buchstaben mit mehr Abstand; hilft zum Beispiel bei Leseschwaeche.
+Alles wirkt sofort. "Bereich zuruecksetzen" bringt die Standardwerte zurueck. Die Einstellungen gelten nur fuer die Web-App und stehen nicht im Backup.
+
 ## Einstellungen und Daten
 - Alle Einstellungen sind in Bereichen gruppiert (Design, NFC, Medien, Speicher, Funktionen & Diagnose, Web-App). Experten-Bereiche sind eingeklappt.
 - Aenderungen gelten **sofort** und werden gespeichert. Abweichungen vom Standard tragen die Markierung **geaendert** und zeigen den Standardwert.

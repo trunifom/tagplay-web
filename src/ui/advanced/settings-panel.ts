@@ -186,6 +186,11 @@ export function renderSettingsPanel(
         void apply(path, number);
       });
       hintLine.textContent = '';
+    } else if (control.kind === 'color') {
+      input.type = 'color';
+      input.addEventListener('change', () => {
+        void apply(path, input.value.toUpperCase());
+      });
     } else if (control.kind === 'hostList') {
       input.type = 'text';
       input.placeholder = control.example;
