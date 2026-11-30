@@ -28,6 +28,15 @@ export function writeLanguageMirror(setting: LanguageSetting): boolean {
   }
 }
 
+/** Forgets the mirror (after all local data was erased). */
+export function clearLanguageMirror(): void {
+  try {
+    localStorage.removeItem(LANGUAGE_MIRROR_KEY);
+  } catch {
+    // Blocked storage has no mirror to forget.
+  }
+}
+
 /**
  * Sets the language as early as possible (this module is the first import of main.ts), so that no module
  * reads a text in the wrong language while it is being set up. Without a mirror German stays active.

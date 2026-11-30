@@ -2,7 +2,9 @@ import { SIMULATOR_PROFILES } from '../../adapters/tag-simulator-adapter';
 import { renderDiagnosticsPanel } from '../../ui/advanced/diagnostics-panel';
 import { renderKidsSettingsPanel } from '../../ui/advanced/kids-settings-panel';
 import { renderSettingsPanel } from '../../ui/advanced/settings-panel';
+import { renderPrivacyPanel } from '../../ui/advanced/privacy-panel';
 import { renderBackupPanel } from '../../ui/shared/backup-panel';
+import { clearLanguageMirror } from '../../ui/shared/language-boot';
 import { renderMediaPanel } from '../../ui/shared/media-panel';
 import { renderScanPanel } from '../../ui/shared/scan-panel';
 import { renderSharePanel } from '../../ui/shared/share-panel';
@@ -140,6 +142,28 @@ export function mountAdvancedView(
     },
   });
 
+  const privacyPanel = renderPrivacyPanel(layout.settings.privacyRoot, {
+    getSettings: () => {
+      const { features, media: mediaSettings, pwa } = config();
+      return {
+        embeddedYouTubePlayer: features.enableEmbeddedYouTubePlayer,
+        youtubePrivacyMode: pwa.youtube.embedPrivacyMode,
+        fetchTitles: mediaSettings.fetchOEmbedMetadata,
+        youtubeThumbnails: pwa.covers.youtubeThumbnails && mediaSettings.fetchOEmbedMetadata,
+        webhooks: features.enableWebhooks,
+      };
+    },
+    dialogRoot: layout.dialogRoot,
+    eraseAll: async () => {
+      const cleared = await media.opfsCache.clear();
+      if (!cleared.ok) ctx.reportIssue(cleared.error); // the database is erased anyway
+      clearLanguageMirror();
+      const erased = await services.erase();
+      if (erased.ok) location.reload();
+      return erased;
+    },
+  });
+
   return {
     /** Re-reads everything that follows the configuration (called on every config change). */
     refresh(): void {
@@ -149,6 +173,7 @@ export function mountAdvancedView(
       void simulatorDrawer.refresh(); // simulator follows features.enableTagSimulator
       sleepPanel.refresh(); // preset buttons follow pwa.modifiers.sleepTimerPresetsMin
       kidsPanel.refresh();
+      privacyPanel.refresh();
       diagnosticsPanel.refresh();
       settingsPanel.refresh();
     },

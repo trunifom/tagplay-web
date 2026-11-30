@@ -1,10 +1,12 @@
 import type { ConfigStore } from '../domain/config/config-store';
 import type { DiagnosticLogger } from '../domain/diagnostics/logger';
+import type { Result } from '../domain/result';
 import { BackupService } from './backup-service';
 import { createConfigBackupPort } from './config-backup-port';
 import type { TagPlayDb } from './db';
 import { CoverRepository } from './cover-repository';
 import { HistoryRepository } from './history-repository';
+import { guard } from './guard';
 import { KvRepository } from './kv-repository';
 import { MappingRepository } from './mapping-repository';
 import { MediaHandleRepository } from './media-handle-repository';
@@ -32,6 +34,8 @@ export interface StorageServices {
   covers: CoverRepository;
   backup: BackupService;
   health: StorageHealth;
+  /** Deletes the whole local database (all tables); the app must reload afterwards. */
+  erase(): Promise<Result<void>>;
 }
 
 /**
@@ -72,5 +76,7 @@ export function createStorageServices(deps: StorageServicesDeps): StorageService
   });
   const health = new StorageHealth(deps.storageManager, () => config().pwa.storage);
 
-  return { mappings, history, mediaHandles, kv, covers, backup, health };
+  const erase = (): Promise<Result<void>> => guard(() => deps.db.delete());
+
+  return { mappings, history, mediaHandles, kv, covers, backup, health, erase };
 }

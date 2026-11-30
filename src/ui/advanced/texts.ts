@@ -589,3 +589,88 @@ export const NOTICE_TEXT = localized(
     accessDone: 'Done, the folders are authorized.',
   },
 );
+
+/** Texts of the privacy card. */
+export const PRIVACY_TEXT = localized(
+  {
+    title: 'Datenschutz',
+    intro:
+      'TagPlay arbeitet auf diesem Gerät. Es gibt kein Konto, keine Werbung und keine Auswertung deiner Nutzung.',
+    storedTitle: 'Was auf diesem Gerät gespeichert wird',
+    storedItems: [
+      'Deine Tag-Zuordnungen (Name, Aktion, Bild) und der Verlauf der Scans',
+      'Deine Einstellungen und der Prüfwert der Eltern-PIN (nicht die PIN selbst)',
+      'Cover-Bilder, die du ausgewählt hast',
+      'Die Erlaubnis, deine Medienordner zu lesen (die Dateien selbst bleiben, wo sie sind)',
+      'Die heutige Spielzeit im Kindermodus und die letzte Sicherungskopie vor einem Import',
+    ],
+    networkTitle: 'Wann TagPlay ins Internet geht',
+    youtubePlayer: 'YouTube-Player in der App',
+    youtubePlayerDetail:
+      'Nur wenn du ihn benutzt, lädt die Seite den Player von YouTube. Dann sieht YouTube diese Anfrage.',
+    youtubePrivacy: 'Datenschutz-Modus für den Player',
+    youtubePrivacyDetail: 'Der Player kommt dann von youtube-nocookie.com (weniger Cookies).',
+    titles: 'YouTube-Titel nachladen',
+    titlesDetail:
+      'Fragt bei youtube.com nur nach dem Titel des eingefügten Videos (ohne Cookies, ohne Absender).',
+    thumbnails: 'YouTube-Vorschaubilder',
+    thumbnailsDetail: 'Lädt das Vorschaubild von i.ytimg.com, wenn ein Tag ein YouTube-Video ist.',
+    webhooks: 'Webhooks',
+    webhooksDetail:
+      'Nur wenn du Webhook-Tags angelegt hast: sendet eine Anfrage an die Adresse, die du eingegeben hast.',
+    on: 'An',
+    off: 'Aus',
+    nothingElse:
+      'Darüber hinaus verbindet sich TagPlay mit nichts. Musik und Videos von deinem Gerät verlassen es nie.',
+    yourDataTitle: 'Deine Daten',
+    eraseHint:
+      'Hier löschst du alles, was TagPlay auf diesem Gerät gespeichert hat. Erstelle vorher ein Backup, wenn du etwas behalten willst.',
+    eraseButton: 'Alle lokalen Daten löschen',
+    eraseQuestion: 'Wirklich alle Daten von TagPlay auf diesem Gerät löschen?',
+    eraseDetail:
+      'Zuordnungen, Verlauf, Einstellungen, Cover und Ordner-Berechtigungen werden entfernt. Das lässt sich nicht rückgängig machen. Deine Musik- und Videodateien bleiben unberührt.',
+    eraseYes: 'Ja, alles löschen',
+    cancel: 'Abbrechen',
+    erased: 'Alle Daten wurden gelöscht. Die App lädt neu.',
+  } as const,
+  {
+    title: 'Privacy',
+    intro:
+      'TagPlay works on this device. There is no account, no advertising and no tracking of how you use it.',
+    storedTitle: 'What is stored on this device',
+    storedItems: [
+      'Your tag assignments (name, action, picture) and the scan history',
+      'Your settings and the check value of the parent PIN (not the PIN itself)',
+      'Cover pictures you chose',
+      'The permission to read your media folders (the files themselves stay where they are)',
+      "Today's play time in kids mode and the last safety copy before an import",
+    ],
+    networkTitle: 'When TagPlay goes online',
+    youtubePlayer: 'YouTube player in the app',
+    youtubePlayerDetail:
+      'Only when you use it, the page loads the player from YouTube. YouTube then sees that request.',
+    youtubePrivacy: 'Privacy mode for the player',
+    youtubePrivacyDetail: 'The player then comes from youtube-nocookie.com (fewer cookies).',
+    titles: 'Fetch YouTube titles',
+    titlesDetail:
+      'Asks youtube.com only for the title of the video you pasted (no cookies, no referrer).',
+    thumbnails: 'YouTube thumbnails',
+    thumbnailsDetail: 'Loads the thumbnail from i.ytimg.com when a tag is a YouTube video.',
+    webhooks: 'Webhooks',
+    webhooksDetail: 'Only if you created webhook tags: sends a request to the address you entered.',
+    on: 'On',
+    off: 'Off',
+    nothingElse:
+      'Apart from that, TagPlay connects to nothing. Music and videos from your device never leave it.',
+    yourDataTitle: 'Your data',
+    eraseHint:
+      'Here you delete everything TagPlay stored on this device. Create a backup first if you want to keep something.',
+    eraseButton: 'Delete all local data',
+    eraseQuestion: 'Really delete all TagPlay data on this device?',
+    eraseDetail:
+      'Assignments, history, settings, covers and folder permissions are removed. This cannot be undone. Your music and video files are not touched.',
+    eraseYes: 'Yes, delete everything',
+    cancel: 'Cancel',
+    erased: 'All data was deleted. The app is reloading.',
+  },
+);

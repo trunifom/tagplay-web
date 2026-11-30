@@ -35,6 +35,9 @@ Webhook-Tags (`webhook_http`) sind die einzige Stelle, an der die App einen vom 
 - **CSP-Kompromiss:** `connect-src` muss `https:` erlauben, weil die Ziele erst zur Laufzeit bekannt sind. Skripte bleiben auf `'self'` beschraenkt (kein Inline-/eval-Code), sodass eingeschleuster Text keinen Code ausfuehren und Daten nicht ueber Skripte abfliessen koennen. Die Haltung ist als Risiko R-18 dokumentiert.
 - **Keine Secrets im Export:** Das Feld `credentialRef` bleibt ungenutzt; die Adresse selbst steht im Backup (Nutzerhinweis in der Doku).
 
+## Datenschutz in der App
+Die App ist local-first: Daten liegen in IndexedDB/OPFS auf dem Geraet, es gibt kein Konto und keine Telemetrie. Netzwerkzugriffe entstehen nur durch fuenf schaltbare Funktionen (YouTube-Player und dessen Datenschutz-Modus, oEmbed-Titel, YouTube-Vorschaubilder, Webhooks); jede ist in der Datenschutz-Karte mit Live-Zustand und Zielserver aufgefuehrt, und die CSP (siehe oben) erlaubt nichts ausserhalb davon ausser dem https-Ziel der Webhooks. Betroffene koennen alle lokalen Daten mit einer Rueckfrage selbst loeschen (`StorageServices.erase`). Es werden keine Cookies gesetzt; localStorage haelt nur die Sprachspiegelung.
+
 ## Randbedingungen
 - Die Domaene nutzt keine Zeit-/Zufalls-Globals direkt (Uhr per Parameter/Injektion) und ist deterministisch testbar.
 - Debounce-Zustand liegt im Speicher; er ueberlebt keinen App-Neustart (gewollt).

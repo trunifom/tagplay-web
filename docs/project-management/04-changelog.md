@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 ### Added
+- Datenschutz-Karte im Bereich Einstellungen (`ui/advanced/privacy-panel.ts`): sagt in einfachen Worten, was auf dem Geraet gespeichert wird und wann die App ins Internet geht (YouTube-Player, Datenschutz-Modus, Titel nachladen, Vorschaubilder, Webhooks) mit dem Live-Zustand jeder Funktion (An/Aus, folgt den Einstellungen) und dem Hinweis, dass sonst nichts uebertragen wird.
+- "Alle lokalen Daten loeschen" (mit Rueckfrage): loescht die gesamte Datenbank (`StorageServices.erase`), den OPFS-Cache und die Sprachspiegelung und laedt die App neu. Musik-/Videodateien bleiben unberuehrt.
 - Import rueckgaengig machen: Vor jedem erfolgreichen Import wird der alte Stand (Zuordnungen, Verlauf, Cover und alle Einstellungen) als Sicherungskopie im Key-Value-Speicher aufgehoben (`backup.undo`, kleine Zusammenfassung `backup.undoInfo`). Im Bereich "Daten & Backup" erscheint "Letzten Import rueckgaengig machen" (mit Rueckfrage); danach ist der Stand vor dem Import wiederhergestellt. Nur der letzte Import ist umkehrbar; Aenderungen seit dem Import gehen dabei verloren.
 - Neue Einstellung `pwa.backup.undoMaxMb` (Standard 25, 0 = aus): groessere Staende werden nicht aufgehoben; der Import meldet das (`ImportReport.undoAvailable`).
 - Rollback bei fehlgeschlagenem Import stellt jetzt auch die Cover-Bilder wieder her (vorher nur Zuordnungen und Verlauf). Der Einstellungs-Store schreibt Importe in einem Commit (alles oder nichts); damit ist der Import ueber Datenbank und Einstellungen hinweg abgesichert (R-10 geschlossen).

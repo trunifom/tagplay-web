@@ -33,6 +33,7 @@ export interface Layout {
     settingsRoot: HTMLElement;
     kidsRoot: HTMLElement;
     backupRoot: HTMLElement;
+    privacyRoot: HTMLElement;
   };
   /** One-line feedback under the share banner (assignment results and errors). */
   showFeedback(text: string): void;
@@ -92,6 +93,7 @@ export function createLayout(ctx: AppContext): Layout {
     settingsRoot: div(),
     kidsRoot: div(),
     backupRoot: div(),
+    privacyRoot: div(),
   };
   const feedback = document.createElement('p');
   feedback.setAttribute('role', 'status');
@@ -114,6 +116,7 @@ export function createLayout(ctx: AppContext): Layout {
     settings.settingsRoot,
     settings.kidsRoot,
     settings.backupRoot,
+    settings.privacyRoot,
   );
 
   return {

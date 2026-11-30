@@ -49,6 +49,11 @@ Gut zu wissen:
 - **Diagnoselog**: Anzahl Eintraege, Export als Datei und Leeren. Das Log enthaelt keine Namen oder Dateiinhalte.
 - **Hilfe**: Antennenposition, passende Tags, Tonie-Figuren, Bankkarten, 125-kHz-Chips, "Es passiert nichts?".
 
+## Datenschutz
+Ganz unten im Bereich **Einstellungen** erklärt die Karte **Datenschutz**, was TagPlay auf dem Gerät speichert und **wann es ins Internet geht**. Neben jeder Funktion (YouTube-Player, Titel nachladen, Vorschaubilder, Webhooks) steht, ob sie gerade **An** oder **Aus** ist; das folgt deinen Einstellungen. Sonst überträgt TagPlay nichts: Musik und Videos von deinem Gerät verlassen es nie, es gibt kein Konto und keine Auswertung.
+
+**Alle lokalen Daten löschen** entfernt Zuordnungen, Verlauf, Einstellungen, Cover und Ordner-Berechtigungen von diesem Gerät (nach einer Rückfrage; die App lädt danach neu). Deine Musik- und Videodateien bleiben unberührt. Erstelle vorher ein Backup, wenn du etwas behalten willst.
+
 ## Sprache wechseln
 Unter **Einstellungen, "Design & Bedienung", "Sprache / Language"**: **Deutsch**, **English** oder **Automatisch** (folgt der Sprache des Browsers). Nach dem Wechsel laedt sich die App einmal neu. Betroffen sind alle Texte der App; Namen, die du selbst vergeben hast, und automatisch erzeugte Namen aus der Zeit vor dem Wechsel (z. B. "YouTube-Video") bleiben, wie sie sind.
 

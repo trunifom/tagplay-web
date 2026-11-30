@@ -66,7 +66,7 @@ const MODULES = [sharedStrings, advancedTexts, simpleTexts] as Record<string, un
 
 /** Texts that are legitimately the same in both languages (names, symbols, units, numbers). */
 const SAME_IN_BOTH =
-  /^(TagPlay|NFC|QR|YouTube|YouTube Music|YT Music|Web NFC|[\d\s%:./·•–—+\-−×→←↑↓…▶⏸⏹⏭⏮⚙]*|\p{Extended_Pictographic}+|OK|Status|Backup|Cover|Admin|Chrome|Android|Webhook|Standard|Info|Debug|Download|Player|Pause|Position|Start & Scan|Filter|Audio|Video|Playlist|Timer|Name|Name \(optional\)|Name [AZ]–[AZ]|Tag|Link|PIN|Simulator|Pink)$/u;
+  /^(TagPlay|NFC|QR|YouTube|YouTube Music|YT Music|Web NFC|[\d\s%:./·•–—+\-−×→←↑↓…▶⏸⏹⏭⏮⚙]*|\p{Extended_Pictographic}+|OK|Status|Backup|Cover|Admin|Chrome|Android|Webhook|Standard|Info|Debug|Download|Player|Pause|Position|Start & Scan|Filter|Audio|Video|Playlist|Timer|Name|Name \(optional\)|Name [AZ]–[AZ]|Tag|Link|PIN|Simulator|Pink|Webhooks)$/u;
 
 describe('all texts exist in German and English', () => {
   const de = textsIn(MODULES, 'de');

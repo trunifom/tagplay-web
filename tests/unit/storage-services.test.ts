@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createConfigStore } from '../../src/domain/config/config-store';
 import type { ConfigStore } from '../../src/domain/config/config-store';
 import { DiagnosticLogger } from '../../src/domain/diagnostics/logger';
@@ -174,5 +174,46 @@ describe('createStorageServices: defaults and diagnostics', () => {
       errorCode(await withLogger.backup.importBackup(JSON.stringify(makeEnvelope()), 'merge')),
     ).toBe('ERR_STORAGE_UNAVAILABLE');
     expect(logger.getEntries().map((e) => e.code)).toEqual(['ERR_STORAGE_UNAVAILABLE']);
+  });
+});
+
+describe('createStorageServices: erase', () => {
+  it('deletes the whole database, and the services see an empty one afterwards', async () => {
+    const other = createTestDb();
+    try {
+      const erasable = createStorageServices({
+        db: other.db,
+        store,
+        appVersion: '1',
+        now: clock.now,
+        newId: makeIds('e'),
+      });
+      await other.db.mappings.put(makeMapping({ id: 'gone' }));
+      await other.db.kv.put({ key: 'k', value: 1 });
+      expect((await erasable.erase()).ok).toBe(true);
+      expect(other.db.isOpen()).toBe(false);
+      await other.db.open();
+      expect(await other.db.mappings.count()).toBe(0);
+      expect(await other.db.kv.count()).toBe(0);
+    } finally {
+      await other.dispose();
+    }
+  });
+
+  it('reports a failing deletion as a storage error', async () => {
+    const other = createTestDb();
+    try {
+      const erasable = createStorageServices({
+        db: other.db,
+        store,
+        appVersion: '1',
+        now: clock.now,
+        newId: makeIds('f'),
+      });
+      vi.spyOn(other.db, 'delete').mockRejectedValue(new Error('blocked'));
+      expect(errorCode(await erasable.erase())).toBe('ERR_STORAGE_UNAVAILABLE');
+    } finally {
+      await other.dispose();
+    }
   });
 });

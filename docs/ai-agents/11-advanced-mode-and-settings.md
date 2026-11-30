@@ -73,3 +73,8 @@ Neue Panels und Controller werden in src/app/composition angeschlossen (nicht in
 - Start: `language-boot.ts` (erster Import von main.ts) liest die gespiegelte Sprache aus localStorage; `language-sync.ts` setzt nach dem Laden die konfigurierte Sprache, setzt `<html lang>` und laedt bei einem spaeteren Wechsel neu (kein Reload, wenn localStorage gesperrt ist: kein Schleifenrisiko).
 - Domaene und Adapter bleiben deutsch bzw. neutral (Domaenen-Texte wie Standardnamen von Zuordnungen werden beim Anlegen gespeichert). Datums- und Sortierfunktionen nutzen feste Locales.
 - Tests: tests/unit/i18n.test.ts (Mechanik), tests/unit/i18n-completeness.test.ts (alle Textobjekte in beiden Sprachen, keine Umlaute im Englischen), E2E: tests/e2e/language.spec.ts.
+
+## Datenschutz-Karte
+- `ui/advanced/privacy-panel.ts` zeigt Text (PRIVACY_TEXT, localized) plus Live-An/Aus je Netzwerkfunktion; `PrivacySettings` kommt aus der Config (composition/advanced-view.ts: Player, Datenschutz-Modus, oEmbed, Thumbnails = Thumbnails-Schalter UND oEmbed, Webhooks).
+- **Neue Netzwerkfunktion = neuer Eintrag in der Karte** (Label, Detail mit Host, Zustand) und Eintrag in der CSP-Doku; die Karte darf nie weniger nennen, als der Code tut.
+- Loeschen: `services.erase()` (Dexie `db.delete()`, Result), davor OPFS-Cache leeren (Fehler nur melden) und `clearLanguageMirror()`, danach `location.reload()`. Rueckfrage ist ein alertdialog mit Fokus auf "Abbrechen".

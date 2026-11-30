@@ -132,3 +132,19 @@ describe('startLanguageSync', () => {
     expect(reload).not.toHaveBeenCalled();
   });
 });
+
+describe('language mirror', () => {
+  it('can be cleared and survives blocked storage', async () => {
+    const { clearLanguageMirror } = await import('../../src/ui/shared/language-boot');
+    writeLanguageMirror('en');
+    expect(localStorage.getItem(LANGUAGE_MIRROR_KEY)).toBe('en');
+    clearLanguageMirror();
+    expect(localStorage.getItem(LANGUAGE_MIRROR_KEY)).toBeNull();
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(() => {
+      clearLanguageMirror();
+    }).not.toThrow();
+  });
+});
