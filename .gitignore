@@ -11,3 +11,6 @@ test-results/
 Thumbs.db
 src/generated/
 dev-dist/
+
+# Reference documents (kept in docs/ on purpose, but not versioned)
+docs/*.pdf

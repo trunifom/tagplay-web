@@ -1,0 +1,37 @@
+name: CI
+
+# Runs the complete acceptance gate of the web app on every push and pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # tsc, ESLint, Prettier, unit tests with coverage gates, production build
+      - run: npm run verify
+      - name: Install the browser for the Playwright suites
+        run: npx playwright install --with-deps chromium
+      # Dev-server suites (kids mode, advanced mode, backup export, accessibility)
+      - run: npm run test:e2e
+      # Production-build suite (service worker, offline start, CSP)
+      - run: npm run test:e2e:offline
+      - name: Keep the Playwright report when something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7
