@@ -1,6 +1,6 @@
 # Medien und YouTube
 
-> Stand: Die Erkennung und Pruefung von YouTube-Links ist umgesetzt (Task P1-02). Das Zuordnen per Oberflaeche und die Wiedergabe folgen in P1-05 bis P1-08.
+> Stand: Link-Erkennung (P1-02), lokale Medien (P1-05) sowie die YouTube-Karte, Schlummer-Timer und Teilen-Funktion (P1-06) sind umgesetzt. Das Zuordnen ueber die komplette Oberflaeche folgt in P1-08.
 
 ## Welche YouTube-Links funktionieren?
 TagPlay erkennt diese Link-Arten und raeumt sie automatisch auf:
@@ -16,6 +16,23 @@ TagPlay erkennt diese Link-Arten und raeumt sie automatisch auf:
 
 - Tracking-Anhaenge wie `?si=...` werden entfernt. Die Startzeit (`t=90`, `t=1m30s`) und die Playlist bleiben erhalten.
 - Aus Sicherheitsgruenden werden nur YouTube-Adressen mit `https` akzeptiert. Links anderer Seiten oder andere Link-Arten (zum Beispiel `javascript:` oder `file:`) werden abgelehnt.
+
+## YouTube per Tag starten
+Wenn du einen Tag mit einem YouTube- oder YouTube-Music-Link scannst, erscheint eine **Karte** mit einem grossen Knopf ("In YouTube oeffnen"):
+- Auf Android oeffnet ein Tipp die YouTube-App. Ist sie nicht installiert, oeffnet sich stattdessen der Browser.
+- Dazu gibt es immer einen zweiten Knopf "Im Browser oeffnen".
+- Bereits laufende lokale Musik wird pausiert.
+- Warum ein Tipp noetig ist: Android erlaubt Webseiten nicht, andere Apps ohne Beruehrung zu starten. Der Tag-Scan allein reicht dafuer nicht.
+- Optional zeigt TagPlay den Film direkt in der Karte (eingebetteter Player). Er ist immer sichtbar und mindestens 200 x 200 Pixel gross (Einstellungen unten).
+- Im **Kindermodus** werden YouTube-Links gesperrt, wenn "Externe Links blockieren" aktiv ist (Standard).
+
+## Links aus YouTube teilen
+Tippe in der YouTube-App auf **Teilen** und waehle **TagPlay** (die App muss installiert sein). TagPlay zeigt oben "Geteilter Link bereit". Scanne danach einen neuen Tag und tippe auf **Jetzt zuordnen** - der Link ist nun mit dem Tag verbunden. "Verwerfen" loescht den wartenden Link wieder. Es wird nichts gespeichert, bevor du zuordnest.
+
+## Schlummer-Timer und Steuerkarten
+- **Schlummer-Timer:** Karte "Schlummer-Timer" mit Schnellwahl (Standard 15 / 30 / 45 / 60 Minuten), der Option "Aktuellen Titel zu Ende spielen" und einer Restzeit-Anzeige. Zum Beenden: "Abbrechen".
+- **Steuerkarten (Tags):** ein Tag kann Pause/Weiter, Stopp, Naechster, Vorheriger, Lautstaerkegrenze an/aus oder einen Schlummer-Timer ausloesen.
+- **Admin-Karte:** schaltet zwischen Einfachem und Erweitertem Modus um (nur wenn aktiviert). Ein PIN-Schutz folgt mit dem Kindermodus (P1-07).
 
 ## Gut zu wissen: Hintergrundwiedergabe
 Mit kostenlosem YouTube bzw. YouTube Music stoppt die Wiedergabe, sobald der Bildschirm ausgeht. Fuer Hoerspiele bei ausgeschaltetem Display eignen sich lokale Dateien oder ein YouTube-Music-Premium-Abo. TagPlay umgeht diese Regeln nicht.

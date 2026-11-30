@@ -3,6 +3,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import fs from 'node:fs';
 import { configSyncPlugin } from './scripts/vite-plugin-config-sync.ts';
+import { createManifest } from './src/pwa/manifest.ts';
 
 interface ThemeFile {
   themes: { light: { primary: string; background: string } };
@@ -22,28 +23,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png'],
-      manifest: {
-        name: 'TagPlay',
-        short_name: 'TagPlay',
-        description: 'Local-First NFC Media & Action Player',
-        lang: 'de',
-        start_url: '/',
-        scope: '/',
-        display: 'standalone',
-        orientation: 'any',
-        theme_color: lightTheme.primary,
-        background_color: lightTheme.background,
-        icons: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          {
-            src: 'icons/icon-maskable-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable',
-          },
-        ],
-      },
+      // share_target included: see src/pwa/manifest.ts
+      manifest: createManifest({ primary: lightTheme.primary, background: lightTheme.background }),
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest}'],
       },

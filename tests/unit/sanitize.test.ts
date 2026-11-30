@@ -288,3 +288,56 @@ describe('sanitizeOverrides: pwa.media settings', () => {
     ]);
   });
 });
+
+describe('sanitizeOverrides: pwa.youtube / modifiers / share', () => {
+  it('accepts valid values', () => {
+    const input = {
+      pwa: {
+        youtube: {
+          useIntentLinks: false,
+          embedWidthPx: 640,
+          embedHeightPx: 360,
+          embedAutoplay: false,
+        },
+        modifiers: { sleepTimerPresetsMin: [5, 90] },
+        share: { enabled: false },
+      },
+    };
+    expect(sanitizeOverrides(input, ctx)).toEqual({ clean: input, issues: [] });
+  });
+
+  it('enforces the YouTube minimum embed size of 200x200 px (no hidden players)', () => {
+    expect(codes({ pwa: { youtube: { embedWidthPx: 199 } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { youtube: { embedHeightPx: 1 } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { youtube: { embedWidthPx: 200, embedHeightPx: 200 } } })).toEqual([]);
+    expect(codes({ pwa: { youtube: { embedWidthPx: 5000 } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+  });
+
+  it('validates the sleep timer presets element by element', () => {
+    expect(codes({ pwa: { modifiers: { sleepTimerPresetsMin: [] } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { modifiers: { sleepTimerPresetsMin: [0] } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { modifiers: { sleepTimerPresetsMin: [1.5] } } })).toEqual([
+      'ERR_CONFIG_SCHEMA_INVALID',
+    ]);
+    expect(codes({ pwa: { modifiers: { sleepTimerPresetsMin: ['a'] } } })).toEqual([
+      'ERR_CONFIG_SCHEMA_INVALID',
+    ]);
+  });
+
+  it('rejects non-boolean flags', () => {
+    expect(codes({ pwa: { share: { enabled: 'yes' } } })).toEqual(['ERR_CONFIG_SCHEMA_INVALID']);
+    expect(codes({ pwa: { youtube: { embedPrivacyMode: 1 } } })).toEqual([
+      'ERR_CONFIG_SCHEMA_INVALID',
+    ]);
+  });
+});

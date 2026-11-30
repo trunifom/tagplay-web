@@ -574,3 +574,50 @@ describe('MediaPlayer.isActive', () => {
     expect(player.isActive()).toBe(false); // idle
   });
 });
+
+describe('MediaPlayer: sleep timer support and volume cap switch', () => {
+  it('ends the queue after the current track instead of advancing (stopAfterCurrentTrack)', async () => {
+    await player.playQueue([track('A'), track('B')]);
+    element.startPlaying(100);
+    player.stopAfterCurrentTrack(true);
+    expect(player.isStoppingAfterTrack()).toBe(true);
+    element.end();
+    await flush();
+    expect(player.snapshot()).toMatchObject({ status: 'ended', title: 'A' });
+    expect(positions.at(-1)).toMatchObject({ finished: true });
+    expect(player.isStoppingAfterTrack()).toBe(false); // wish fulfilled, next queue plays on
+    expect(urls.created).toHaveLength(1); // B was never loaded
+  });
+
+  it('continues normally when the flag was switched off again', async () => {
+    await player.playQueue([track('A'), track('B')]);
+    element.startPlaying(100);
+    player.stopAfterCurrentTrack(true);
+    player.stopAfterCurrentTrack(false);
+    element.end();
+    await flush();
+    expect(player.snapshot().title).toBe('B');
+  });
+
+  it('a new queue or stop() cancels a pending stop', async () => {
+    await player.playQueue([track('A')]);
+    player.stopAfterCurrentTrack(true);
+    await player.playQueue([track('B'), track('C')]);
+    expect(player.isStoppingAfterTrack()).toBe(false);
+    player.stopAfterCurrentTrack(true);
+    player.stop();
+    expect(player.isStoppingAfterTrack()).toBe(false);
+  });
+
+  it('switches the volume cap on and off (applied at once, kept for later tracks)', async () => {
+    await player.playQueue([track('A')]);
+    expect(player.isVolumeCapEnabled()).toBe(true);
+    expect(element.volume).toBe(0.75);
+    player.setVolumeCapEnabled(false);
+    expect(element.volume).toBe(1);
+    await player.playQueue([track('B')]);
+    expect(element.volume).toBe(1);
+    player.setVolumeCapEnabled(true);
+    expect(element.volume).toBe(0.75);
+  });
+});

@@ -103,6 +103,10 @@ export class MediaPlayer {
   private pendingSeekMs = 0;
   /** Incremented for every load so a slow, outdated load can never overwrite a newer one. */
   private loadToken = 0;
+  /** Sleep timer with "finish current track": the queue ends after the running track instead of advancing. */
+  private stopAfterTrack = false;
+  /** kids.maxVolumePercent is only applied while the cap is enabled (modifier card "volume cap toggle"). */
+  private volumeCapEnabled = true;
   private timer: NonNullable<unknown> | null = null;
   private readonly handlers: Array<[string, () => void]>;
 
@@ -158,6 +162,7 @@ export class MediaPlayer {
       return err(createError('ERR_MEDIA_FILE_NOT_FOUND', 'nothing to play'));
     }
     this.reportPosition(false);
+    this.stopAfterTrack = false;
     this.queue = tracks;
     return this.loadTrack(startIndex, startPositionMs);
   }
@@ -227,6 +232,7 @@ export class MediaPlayer {
   /** Stops playback, reports the position for resume and releases the file. */
   stop(): void {
     if (this.index >= 0) this.reportPosition(false);
+    this.stopAfterTrack = false;
     this.loadToken += 1; // invalidate loads that are still running
     this.stopTimer();
     this.deps.element.pause();
@@ -244,9 +250,30 @@ export class MediaPlayer {
     this.listeners.clear();
   }
 
+  /** True while the queue will stop after the current track (sleep timer). */
+  isStoppingAfterTrack(): boolean {
+    return this.stopAfterTrack;
+  }
+
+  /** Let the current track finish, then end the queue instead of continuing (used by the sleep timer). */
+  stopAfterCurrentTrack(enabled: boolean): void {
+    this.stopAfterTrack = enabled;
+  }
+
+  /** Switches the volume cap on or off and applies it at once. */
+  setVolumeCapEnabled(enabled: boolean): void {
+    this.volumeCapEnabled = enabled;
+    this.applyVolume();
+  }
+
+  isVolumeCapEnabled(): boolean {
+    return this.volumeCapEnabled;
+  }
+
   /** Applies a changed volume cap (kids.maxVolumePercent) to the running element. */
   applyVolume(): void {
-    this.deps.element.volume = Math.min(1, this.deps.getSettings().maxVolumePercent / PERCENT);
+    const cap = this.volumeCapEnabled ? this.deps.getSettings().maxVolumePercent / PERCENT : 1;
+    this.deps.element.volume = Math.min(1, cap);
   }
 
   // --- internals ---------------------------------------------------------------------------------
@@ -320,6 +347,11 @@ export class MediaPlayer {
   private async onEnded(): Promise<void> {
     this.stopTimer();
     this.reportPosition(true);
+    if (this.stopAfterTrack) {
+      this.stopAfterTrack = false; // the sleep timer's wish is fulfilled
+      this.setStatus('ended');
+      return;
+    }
     if (this.index + 1 < this.queue.length) {
       await this.loadTrack(this.index + 1, 0);
     } else {

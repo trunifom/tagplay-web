@@ -34,6 +34,10 @@ Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie 
 | Meldung | Bedeutung |
 | --- | --- |
 | "Link nicht erkannt" (`ERR_YT_INVALID_URL`) | Der Link ist kein gueltiger YouTube-/YouTube-Music-Link. Details: [04-medien-und-youtube.md](04-medien-und-youtube.md). |
+| "YouTube ist im Kindermodus gesperrt" (`ERR_YT_BLOCKED_IN_KIDS_MODE`) | Im Einfachen Modus sind externe Links blockiert. Eltern koennen das in den Einstellungen unter Kindersicherung aendern. |
+| YouTube-App oeffnet sich nicht | Tippe auf den grossen Knopf der Karte (ein Scan allein darf keine App starten). Fehlt die App, nutze "Im Browser oeffnen". |
+| Geteilter Link erscheint nicht | TagPlay muss als App installiert sein (Chrome: "Zum Startbildschirm hinzufuegen"). Das Teilen muss in den Einstellungen aktiv sein. |
+| Admin- oder Steuerkarte tut nichts / Meldung zur Konfiguration | Die Funktion ist deaktiviert (Funktionsschalter "Modifikationskarten" bzw. "Admin-Tag"). |
 
 ## Einstellungen
 Wird ein gespeicherter Wert ungueltig (zum Beispiel ausserhalb des erlaubten Bereichs), nutzt TagPlay fuer diesen einen Wert wieder den Standard und zeigt einen Hinweis. Alles andere bleibt unveraendert.

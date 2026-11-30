@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 ### Added
+- P1-06: YouTube/YT-Music: Intent-URI-Builder (Paket je Dienst, Browser-Fallback, Playlist), Embed-Policy (>= 200x200 px, nocookie), YouTubeController mit 1-Tap-Karte, pausiert lokale Wiedergabe, Sperre im Kindermodus (ERR_YT_BLOCKED_IN_KIDS_MODE).
+- P1-06: Modifikationskarten: SleepTimer (idle/running/finishing, Resume-sicher), ModifierController (Sleep-Timer, Wiedergabesteuerung, Admin-Modus-Umschaltung, Feature-Flags), Player: stopAfterCurrentTrack und Lautstaerkegrenze schaltbar.
+- P1-06: Share Target: Manifest-share_target (GET /share-target), ShareController (Link wartet, "Jetzt zuordnen" legt Mapping an), Manifest als eigenes Modul (src/pwa/manifest.ts) mit Test.
+- P1-06: UI: YouTube-Karte, Schlummer-Timer-Panel, Share-Banner; Verdrahtung in main.ts.
+- P1-06: Settings: pwa.youtube.*, pwa.modifiers.sleepTimerPresetsMin, pwa.share.enabled (Typen, Constraints, Tests).
+- P1-06: Doku: docs/ai-agents/09-youtube-and-modifiers.md, docs/architecture/08-youtube-und-modifikationskarten.md, ADR-010, Nutzerdoku (Medien/YouTube, Einstellungen, FAQ, Kindermodus).
 - P1-05: Lokale Medien: File System Access strikt read-only (Picker, Berechtigungs-Zustandsmaschine, rekursiver Scan mit selbst gebautem relativePath ohne resolve(), Pfad-Validierung), OPFS-Cache (Limits, Verdraengung, close()), MediaPlayer (Queue, Resume, Lautstaerkegrenze, URL-Freigabe), Media Session API (Metadaten, Tasten, Positionsanzeige), MediaController mit Executoren fuer local_audio/local_video/local_folder_playlist, Resume-Speicherung ohne updatedAt-Aenderung.
 - P1-05: UI: Medien-Panel (Ordnerverwaltung mit "Zugriff erneuern", Mini-Player mit Zeitleiste und Video-Bereich).
 - P1-05: Settings: pwa.media.* (Endungen, Scan-Grenzen, Cache, Positionsanzeige, Sortierung); Constraint-Modell mit items/minItems.

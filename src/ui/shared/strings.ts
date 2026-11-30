@@ -171,3 +171,42 @@ export const MEDIA_TEXT = {
   pause: 'Pause',
   position: 'Position',
 } as const;
+
+/** Static UI texts of the YouTube card. */
+export const YOUTUBE_TEXT = {
+  serviceYoutube: 'YouTube',
+  serviceMusic: 'YouTube Music',
+  open: (service: string): string => `In ${service} öffnen`,
+  openInBrowser: 'Im Browser öffnen',
+  close: 'Schließen',
+  embedTitle: (title: string): string => `Eingebetteter Player: ${title}`,
+  backgroundHint:
+    'Ohne YouTube-Premium stoppt YouTube bei ausgeschaltetem Bildschirm. Für Hörspiele eignen sich lokale Dateien.',
+} as const;
+
+/** Static UI texts of the sleep timer card. */
+export const SLEEP_TEXT = {
+  title: 'Schlummermodus',
+  hint: 'Pausiert die Wiedergabe nach der gewählten Zeit.',
+  minutes: (n: number): string => `${n} Min`,
+  finishTrack: 'Aktuellen Titel noch zu Ende spielen',
+  cancel: 'Schlummermodus beenden',
+  idle: 'Nicht aktiv',
+  running: (remaining: string, finishTrack: boolean): string =>
+    finishTrack ? `Noch ${remaining}, danach läuft der Titel zu Ende` : `Noch ${remaining}`,
+  finishing: 'Zeit abgelaufen: der aktuelle Titel läuft noch zu Ende',
+  startFailed: 'Der Schlummermodus konnte nicht gestartet werden.',
+} as const;
+
+/** Static UI texts of the share banner. */
+export const SHARE_TEXT = {
+  title: 'Geteilter Link bereit',
+  untitled: 'Ohne Titel',
+  serviceYoutube: 'YouTube',
+  serviceMusic: 'YouTube Music',
+  instruction:
+    'Scanne jetzt einen neuen Tag und tippe auf „Jetzt zuordnen“, um den Link damit zu verbinden.',
+  discard: 'Verwerfen',
+  noPending: 'Es wartet kein geteilter Link auf eine Zuordnung.',
+  assigned: (label: string) => `„${label}“ wurde dem Tag zugeordnet.`,
+} as const;

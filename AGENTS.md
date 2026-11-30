@@ -16,8 +16,8 @@ Dieses Repository implementiert App 1 (Phase 1: Tasks P1-01 bis P1-09) gemaess d
 - src/domain/ - plattformfreier Kern (inkl. scan/pipeline.ts, nfc/tag-input.ts, backup/): Result/TagPlayError (errors.ts, result.ts), error-mapper.ts, config/ (Merge, Validierung, ConfigStore), nfc/ (Normalizer, Debounce), youtube/ (URL-Parser), actions/ (TagAction, Registry), diagnostics/ (DiagnosticLogger). Kein Zugriff auf DOM, IndexedDB oder fetch. Details: docs/ai-agents/05-domain-core.md
 - src/storage/ - Dexie-DB (db.ts, Schema v2), Repositories (Mappings, History, Media-Handles, Overrides), BackupService, StorageHealth, services.ts (Verdrahtung mit der Live-Config). Details: docs/ai-agents/06-persistence-and-backup.md
 - src/adapters/ - Browser-Anbindung: file-saver.ts, Tag-Eingaenge (web-nfc-adapter.ts, qr-barcode-adapter.ts, tag-simulator-adapter.ts, camera.ts, browser-capabilities.ts). Details: docs/ai-agents/07-tag-input-and-scan-pipeline.md
-- src/app/ - Orchestrierung ueber Domaene und Adapter (media-controller.ts: lokale Medien, Executoren). Details: docs/ai-agents/08-local-media.md
-- src/ui/shared/ - Theme-Engine (theme.ts), Status-Shell, Backup-Panel (backup-panel.ts), Texte (strings.ts); src/ui/simple und src/ui/advanced folgen in P1-07/P1-08.
+- src/app/ - Orchestrierung ueber Domaene und Adapter (media-controller.ts: lokale Medien; youtube-controller.ts, modifier-controller.ts, share-controller.ts: YouTube-Karte, Modifikationskarten, geteilte Links). Details: docs/ai-agents/08-local-media.md, docs/ai-agents/09-youtube-and-modifiers.md
+- src/ui/shared/ - Theme-Engine (theme.ts), Status-Shell, Backup-Panel (backup-panel.ts), YouTube-Karte, Sleep-Timer-Panel, Share-Panel, Texte (strings.ts); src/pwa/manifest.ts (Manifest inkl. Share Target); src/ui/simple und src/ui/advanced folgen in P1-07/P1-08.
 - scripts/ - Build-Sync (sync-config.ts, CLI, Vite-Plugin) und Icon-Generator.
 - tests/unit/ - Vitest (Konvention: eine Testdatei pro Modul, Fixtures aus test-fixtures/ und config/).
 - Details zur Config-Engine: docs/ai-agents/04-config-engine.md

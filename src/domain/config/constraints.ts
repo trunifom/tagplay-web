@@ -118,6 +118,11 @@ const BOOLEAN_SETTINGS: readonly string[] = [
   'pwa.storage.requestPersistentStorage',
   'pwa.backup.confirmDestructiveImport',
   'pwa.media.opfsCacheEnabled',
+  'pwa.youtube.useIntentLinks',
+  'pwa.youtube.openInBrowserFallback',
+  'pwa.youtube.embedAutoplay',
+  'pwa.youtube.embedPrivacyMode',
+  'pwa.share.enabled',
 ];
 
 /**
@@ -158,6 +163,14 @@ export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   'pwa.media.opfsCacheMaxFileMb': { type: 'number', minimum: 1, maximum: 500 },
   'pwa.media.positionStateMinDurationSec': { type: 'integer', minimum: 0, maximum: 600 },
   'pwa.media.defaultSortMode': { enum: ['name', 'name_desc'] },
+  // YouTube policy: an embedded player must be visible and at least 200x200 px.
+  'pwa.youtube.embedWidthPx': { type: 'integer', minimum: 200, maximum: 1920 },
+  'pwa.youtube.embedHeightPx': { type: 'integer', minimum: 200, maximum: 1080 },
+  'pwa.modifiers.sleepTimerPresetsMin': {
+    type: 'array',
+    minItems: 1,
+    items: { type: 'integer', minimum: 1, maximum: 1440 },
+  },
 };
 
 /** Grenzen, die zur Laufzeit aus der Konfiguration selbst stammen (nfc.profiles.json). */

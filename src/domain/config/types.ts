@@ -140,6 +140,26 @@ export interface EffectiveConfig {
       positionStateMinDurationSec: number;
       defaultSortMode: 'name' | 'name_desc';
     };
+    youtube: {
+      /** Android: open YouTube via an intent:// link (with browser fallback) instead of a plain https link. */
+      useIntentLinks: boolean;
+      /** Embed the Intent link's https URL as fallback so the browser opens it when the app is missing. */
+      openInBrowserFallback: boolean;
+      /** Size of the visible embedded player; YouTube requires at least 200x200 px. */
+      embedWidthPx: number;
+      embedHeightPx: number;
+      embedAutoplay: boolean;
+      /** Use youtube-nocookie.com for embeds. */
+      embedPrivacyMode: boolean;
+    };
+    modifiers: {
+      /** Quick-start durations (minutes) of the sleep timer panel. */
+      sleepTimerPresetsMin: number[];
+    };
+    share: {
+      /** Accept links shared to the installed PWA (Web Share Target). */
+      enabled: boolean;
+    };
   };
 }
 

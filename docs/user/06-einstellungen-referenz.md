@@ -111,3 +111,17 @@ Dazu gelten die allgemeinen Medien-Einstellungen (Vor-/Zurueckspringen, Speicher
 Diese Werte gehoeren nur zur Web-App; sie werden nicht in das Backup fuer die Android-App uebernommen, sind aber im Einstellungsprofil enthalten.
 
 Hinweis: Die Entprell-Grenzen (500 bis 5000 ms) stammen aus den NFC-Profilen der App und koennen dort angepasst werden.
+
+### YouTube, Steuerkarten und Teilen (nur Web-App)
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Intent-Links auf Android (`pwa.youtube.useIntentLinks`) | an | an/aus |
+| Browser als Ausweichziel (`openInBrowserFallback`) | an | an/aus |
+| Player-Breite (`embedWidthPx`) | 320 px | 200 bis 1920 |
+| Player-Hoehe (`embedHeightPx`) | 240 px | 200 bis 1080 |
+| Automatisch starten (`embedAutoplay`) | an | an/aus |
+| Datenschutz-Modus youtube-nocookie (`embedPrivacyMode`) | an | an/aus |
+| Schlummer-Schnellwahl in Minuten (`pwa.modifiers.sleepTimerPresetsMin`) | 15, 30, 45, 60 | Liste, jeder Wert 1 bis 1440 |
+| Teilen aus anderen Apps annehmen (`pwa.share.enabled`) | an | an/aus |
+
+Der eingebettete Player ist nur sichtbar und nie kleiner als 200 x 200 Pixel. Er erscheint ausserdem nur, wenn "Eingebetteter YouTube-Player" (Funktionsschalter) aktiv ist. Auch diese Werte sind nur in der Web-App gueltig und nicht im Android-Backup enthalten.

@@ -1,5 +1,36 @@
 # Abnahmeprotokoll (TagPlay Web - Phase 1)
 
+## P1-06 - YouTube/YT-Music-Karte, Mod-Karten & Share Target
+
+- Datum: 2026-11-30
+- Status: Umgesetzt, Abnahme durch Projektleitung ausstehend
+
+### Abnahmekriterium (WBS)
+"Intent-URI-, Sleep-Timer- & Share-Parsing-Tests gruen" - erfuellt.
+
+### Pruefergebnisse (`npm run verify`)
+| Pruefung | Ergebnis |
+| --- | --- |
+| tsc, ESLint, Prettier | 0 Fehler |
+| Vitest | 875 Tests, alle bestanden |
+| Coverage | Lines 99,8 %, Branches 98,9 %; Gates unveraendert |
+| Build | erfolgreich; dist/manifest.webmanifest enthaelt share_target, sw.js den Navigation-Fallback |
+
+### Nachweise
+- Intent-URI: Paket je Dienst, Fallback-URL kodiert, Playlist/playnext, Startzeit (youtube-links.test.ts)
+- Embed-Policy: Mindestgroesse 200x200, nocookie, videoseries (youtube-links.test.ts, youtube-controller.test.ts)
+- Sleep-Timer: Zustaende, Neustart, Abbruch, Ablauf mit/ohne "Titel zu Ende" (sleep-timer.test.ts, modifier-controller.test.ts, media-player.test.ts)
+- Share-Parsing und Zuordnung: url/text, nur https, Fehlerfaelle, Mapping-Erzeugung (youtube-links.test.ts, share-controller.test.ts)
+- Kindermodus-Sperre und Feature-Flags (youtube-controller.test.ts, modifier-controller.test.ts)
+- UI: Karte, Timer-Panel (Countdown, Aufraeumen), Share-Banner, Manifest (p106-ui.test.ts)
+- End-to-End mit echter IndexedDB: Simulator -> YouTube-Karte, Timer, Admin-Modus, geteilter Link -> Tag (p106-integration.test.ts)
+
+### Nicht Teil dieses Tasks
+Echter Geraetetest (Intent, Share aus der YouTube-App) auf Chrome Android (P1-09), PIN/Parental Gate fuer die Admin-Karte (P1-07), Zuordnungs-GUI (P1-08).
+
+### Offene Entscheidungen
+R-13 (Intent und Share nur auf Android-Chrome pruefbar). Hinweis: Das Test-Tool lief in der Bash-Shell nicht ("failed to find the runner"), PowerShell funktioniert.
+
 ## P1-05 - Lokale Medien (FSA + OPFS) & Media Session API
 
 - Datum: 2026-11-30

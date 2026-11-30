@@ -14,6 +14,9 @@ import { QrBarcodeAdapter } from './adapters/qr-barcode-adapter';
 import { SIMULATOR_PROFILES, TagSimulatorAdapter } from './adapters/tag-simulator-adapter';
 import { WebNfcAdapter } from './adapters/web-nfc-adapter';
 import { MediaController } from './app/media-controller';
+import { ModifierController } from './app/modifier-controller';
+import { ShareController } from './app/share-controller';
+import { YouTubeController } from './app/youtube-controller';
 import { ActionExecutorRegistry } from './domain/actions/registry';
 import { createConfigStore } from './domain/config/config-store';
 import type { ConfigStore } from './domain/config/config-store';
@@ -26,9 +29,13 @@ import { createStorageServices } from './storage/services';
 import { renderBackupPanel } from './ui/shared/backup-panel';
 import { renderMediaPanel } from './ui/shared/media-panel';
 import { renderScanPanel } from './ui/shared/scan-panel';
+import { renderSharePanel } from './ui/shared/share-panel';
 import { renderSimulatorDrawer } from './ui/shared/simulator-drawer';
+import { renderSleepTimerPanel } from './ui/shared/sleep-timer-panel';
 import { renderStatus } from './ui/shared/status-view';
+import { messageForError, SHARE_TEXT } from './ui/shared/strings';
 import { applyTheme } from './ui/shared/theme';
+import { renderYouTubeCard } from './ui/shared/youtube-card';
 
 /** MIME type of the JSON v1 backup file. */
 const BACKUP_MIME_TYPE = 'application/json';
@@ -185,10 +192,45 @@ async function main(): Promise<void> {
     onIssue: reportIssue,
   });
 
-  // Executors for local media are registered here; YouTube and modifier cards follow in P1-06.
+  // YouTube cards, modification cards (sleep timer, playback control, admin mode) and shared links.
+  const youtubeController = new YouTubeController({
+    mappings: services.mappings,
+    playback: mediaController,
+    getSettings: () => {
+      const { ui, kids, media, features, pwa } = config();
+      return { ui, kids, media, features, pwa: { youtube: pwa.youtube } };
+    },
+    isAndroid: () => /android/i.test(navigator.userAgent),
+  });
+  const modifierController = new ModifierController({
+    player: mediaPlayer,
+    getSettings: () => {
+      const { features, media, ui } = config();
+      return { features, media, ui };
+    },
+    setUiMode: (mode) => configStore.setOverride('ui.mode', mode),
+    nowMs: () => performance.now(),
+    schedule: (task, delayMs) => {
+      const handle = setTimeout(task, delayMs);
+      return () => {
+        clearTimeout(handle);
+      };
+    },
+  });
+  const shareController = new ShareController({
+    mappings: services.mappings,
+    isEnabled: () => config().pwa.share.enabled,
+  });
+
+  // One registry for every action type: local media, YouTube and the modification cards.
   const registry = new ActionExecutorRegistry(logger);
-  const registered = mediaController.registerExecutors(registry);
-  if (!registered.ok) reportIssue(registered.error);
+  for (const registered of [
+    mediaController.registerExecutors(registry),
+    youtubeController.registerExecutors(registry),
+    modifierController.registerExecutors(registry),
+  ]) {
+    if (!registered.ok) reportIssue(registered.error);
+  }
   const pipeline = new ScanPipeline({
     getProfiles: () => config().nfcProfiles,
     getSettings: () => config().nfc,
@@ -210,11 +252,40 @@ async function main(): Promise<void> {
   panelsRoot.className = 'mx-auto flex max-w-md flex-col gap-6 px-6 pb-10';
   root.append(statusRoot, panelsRoot);
 
+  const shareRoot = document.createElement('div');
   const scanRoot = document.createElement('div');
+  const youtubeRoot = document.createElement('div');
   const mediaRoot = document.createElement('div');
+  const sleepRoot = document.createElement('div');
   const simulatorRoot = document.createElement('div');
   const backupRoot = document.createElement('div');
-  panelsRoot.append(scanRoot, mediaRoot, simulatorRoot, backupRoot);
+  panelsRoot.append(
+    shareRoot,
+    scanRoot,
+    youtubeRoot,
+    mediaRoot,
+    sleepRoot,
+    simulatorRoot,
+    backupRoot,
+  );
+
+  // Shared links: banner + feedback line (assignment result or error).
+  renderSharePanel(shareRoot, shareController);
+  const shareFeedback = document.createElement('p');
+  shareFeedback.setAttribute('role', 'status');
+  shareFeedback.className = 'text-sm font-medium';
+  shareRoot.append(shareFeedback);
+  const showShareFeedback = (text: string): void => {
+    shareFeedback.textContent = text;
+  };
+  // A link shared to the installed app arrives as /share-target?title=&text=&url= (see manifest).
+  const received = shareController.consumeLocation(window.location, (url) => {
+    window.history.replaceState(null, '', url);
+  });
+  if (!received.ok) {
+    reportIssue(received.error);
+    showShareFeedback(messageForError(received.error));
+  }
 
   const scanPanel = renderScanPanel(scanRoot, {
     nfc,
@@ -222,6 +293,29 @@ async function main(): Promise<void> {
     pipeline,
     getFeatures: () => config().features,
     qrVideo,
+    // "Assign now" for an unknown tag: connects a pending shared link (the full assign UI follows in P1-08).
+    onAssign: (tagKey) => {
+      if (shareController.pending() === null) {
+        showShareFeedback(SHARE_TEXT.noPending);
+        return;
+      }
+      void shareController.assignTo(tagKey).then((assigned) => {
+        if (assigned.ok) showShareFeedback(SHARE_TEXT.assigned(assigned.value.label));
+        else {
+          reportIssue(assigned.error);
+          showShareFeedback(messageForError(assigned.error));
+        }
+      });
+    },
+  });
+  renderYouTubeCard(youtubeRoot, youtubeController);
+  const sleepPanel = renderSleepTimerPanel(sleepRoot, {
+    timer: modifierController.sleepTimer,
+    start: (minutes, finishTrack) => modifierController.startSleepTimer(minutes, finishTrack),
+    getSettings: () => ({
+      presetsMin: config().pwa.modifiers.sleepTimerPresetsMin,
+      finishTrackDefault: config().media.sleepTimerFinishTrack,
+    }),
   });
   renderMediaPanel(mediaRoot, {
     controller: mediaController,
@@ -258,6 +352,7 @@ async function main(): Promise<void> {
     scanPanel.refresh(); // feature flags may have changed (QR fallback)
     void simulatorDrawer.refresh(); // simulator follows features.enableTagSimulator
     mediaPlayer.applyVolume(); // kids.maxVolumePercent applies to the running playback at once
+    sleepPanel.refresh(); // preset buttons follow pwa.modifiers.sleepTimerPresetsMin
   };
   configStore.subscribe(refresh); // live update without a restart
   colorScheme.addEventListener('change', refresh);

@@ -32,6 +32,20 @@
       "opfsCacheMaxFileMb": 50,
       "positionStateMinDurationSec": 5,
       "defaultSortMode": "name"
+    },
+    "youtube": {
+      "useIntentLinks": true,
+      "openInBrowserFallback": true,
+      "embedWidthPx": 320,
+      "embedHeightPx": 240,
+      "embedAutoplay": true,
+      "embedPrivacyMode": true
+    },
+    "modifiers": {
+      "sleepTimerPresetsMin": [15, 30, 45, 60]
+    },
+    "share": {
+      "enabled": true
     }
   }
 }
