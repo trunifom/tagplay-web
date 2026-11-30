@@ -1,5 +1,34 @@
 # Abnahmeprotokoll (TagPlay Web - Phase 1)
 
+## P1-02 - Domaenenkern, Error-Handling & DiagnosticLogger
+
+- Datum: 2026-11-30
+- Status: Umgesetzt, Abnahme durch Projektleitung ausstehend (P1-01 abgenommen)
+
+### Abnahmekriterium (WBS)
+"Alle test-fixtures bestanden, >= 90 % Coverage" - erfuellt.
+
+### Pruefergebnisse (`npm run verify`)
+| Pruefung | Ergebnis |
+| --- | --- |
+| `tsc --noEmit`, ESLint, Prettier | 0 Fehler |
+| Vitest | 258 Tests, alle bestanden |
+| Coverage `src/**` | Lines 100 %, Statements 99,8 %, Branches 99,6 %, Functions 100 % (Gate Domaene >= 95 %) |
+| Fixtures | nfc-uids (5/5 inkl. EMV-Block und 7-Byte-`08`), youtube-urls (4/4), backup-v1.sample (Aktion gueltig) |
+| Vertragstests | Fehlercodes = errors.v1.schema.json (P1-01); Aktionstypen = backup.v1.schema.json |
+
+### Nachweise zu den Pflichtfaellen (Pflichtenheft 10.2)
+1. UID-Normalisierung (NTAG, NfcV LSB->MSB, MIFARE 4 Byte, leere/invalide Eingaben): tests/unit/normalizer.test.ts
+2. EMV-Schutz: 4-Byte `08` -> ERR_NFC_RANDOM_UID, 7-Byte `08` gueltig: normalizer.test.ts
+3. Debounce und Same-Tag-Policy (ignore/toggle_pause/restart, anderer Tag sofort): debounce.test.ts
+4. URL-Parsing inkl. `si`-Entfernung und Ablehnung unsicherer Schemata: youtube-url-parser.test.ts
+Nicht Teil dieses Tasks: Konfigurations-Merge (P1-01), ConfigStore-Anbindung der Executoren (P1-05/P1-06), Web-NFC-Adapter (P1-04).
+
+### Offene Entscheidungen
+Siehe Risikoregister R-09 (Notbehelf-Fehlercodes, `sortMode`).
+
+---
+
 ## P1-01 - PWA-Projektgeruest & Config-Engine
 
 - Datum: 2026-11-30

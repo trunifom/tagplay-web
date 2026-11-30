@@ -3,7 +3,7 @@
 | Task-ID | Aufgabe | Status | Abnahmekriterium |
 | --- | --- | --- | --- |
 | P1-01 | PWA-Projektgeruest (Vite/TS/Tailwind/PWA) & Config-Engine | Umgesetzt - Abnahme ausstehend | Vitest >= 95 % Config-Merge, tsc & ESLint gruen (erreicht: 100 % Lines/Branches, 143 Tests, siehe 05-abnahmeprotokoll.md) |
-| P1-02 | Domaenenkern, Error-Handling & DiagnosticLogger | Offen | Alle test-fixtures bestanden, >= 90 % Coverage |
+| P1-02 | Domaenenkern, Error-Handling & DiagnosticLogger | Umgesetzt - Abnahme ausstehend | Alle test-fixtures bestanden, >= 90 % Coverage (erreicht: 100 % Lines, 99,6 % Branches, 258 Tests, siehe 05-abnahmeprotokoll.md) |
 | P1-03 | Dexie-Persistenz, Verlauf & JSON-v1-Backup | Offen | fake-indexeddb CRUD-, Konflikt- & Rollback-Tests gruen |
 | P1-04 | Tag-Eingangs-Adapter (Web NFC, Simulator, QR) | Offen | Mock-Tests fuer alle NDEFReader-Fehlerpfade gruen |
 | P1-05 | Lokale Medien (FSA + OPFS) & Media Session API | Offen | Pfad-, Permission-, AbortError- & Cleanup-Tests gruen |

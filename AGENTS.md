@@ -13,7 +13,7 @@ Dieses Repository implementiert App 1 (Phase 1: Tasks P1-01 bis P1-09) gemaess d
 - Dev-Server: npm run dev (http://localhost:5173, fuer echte Web-NFC-Tests: adb reverse tcp:5173 tcp:5173)
 
 ## Projektstruktur (Stand P1-01)
-- src/domain/ - plattformfreier Kern: Result/TagPlayError (errors.ts, result.ts), config/ (Merge, Validierung, ConfigStore). Kein Zugriff auf DOM, IndexedDB oder fetch.
+- src/domain/ - plattformfreier Kern: Result/TagPlayError (errors.ts, result.ts), error-mapper.ts, config/ (Merge, Validierung, ConfigStore), nfc/ (Normalizer, Debounce), youtube/ (URL-Parser), actions/ (TagAction, Registry), diagnostics/ (DiagnosticLogger). Kein Zugriff auf DOM, IndexedDB oder fetch. Details: docs/ai-agents/05-domain-core.md
 - src/storage/ - Dexie-DB (db.ts), IndexedDB-Override-Repository (settings-repository.ts), Lader fuer das generierte Config-Bundle.
 - src/ui/shared/ - Theme-Engine (theme.ts) und Status-Shell; src/ui/simple und src/ui/advanced folgen in P1-07/P1-08.
 - scripts/ - Build-Sync (sync-config.ts, CLI, Vite-Plugin) und Icon-Generator.

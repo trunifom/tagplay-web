@@ -12,8 +12,8 @@
 - Storage: Dexie/IndexedDB (App 1) bzw. Room/DataStore (App 2).
 - UI: Simple/Kids Mode + Advanced Mode auf derselben Datenbasis.
 
-## 3. Bausteinsicht (Stand P1-01)
-- Domain: Result/TagPlayError, Config-Engine (ConfigMerger, Sanitizer, ConfigStore) - ohne DOM/IndexedDB-Abhaengigkeit.
+## 3. Bausteinsicht (Stand P1-02)
+- Domain: Result/TagPlayError, ErrorMapper, Config-Engine (ConfigMerger, Sanitizer, ConfigStore), NfcTagNormalizer, DebounceStateMachine, YouTubeUrlParser, TagAction/ActionExecutorRegistry, DiagnosticLogger - ohne DOM/IndexedDB-Abhaengigkeit. Siehe 05-error-handling-und-sicherheit.md.
 - Storage: Dexie-DB `tagplay` mit Tabelle `settings_overrides`; weitere Tabellen folgen in P1-03.
 - UI/shared: Theme-Engine (CSS-Variablen aus ui.themes.json) und Status-Shell; Simple/Advanced-UI folgen in P1-07/P1-08.
 - Build: Config-Sync (Ajv + Constraints) als Vite-Plugin/CLI, PWA ueber vite-plugin-pwa (generateSW).

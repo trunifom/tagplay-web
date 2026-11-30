@@ -1,0 +1,31 @@
+# Error-Handling und Sicherheit (TagPlay Web)
+
+## Fehlerkonzept
+- Jede fehlbare Operation liefert `Result<T, TagPlayError>`. Es gibt keine stummen `catch {}`-Bloecke (ESLint `no-empty` ohne Ausnahme); jeder `catch` gibt einen typisierten Fehler zurueck oder protokolliert.
+- `TagPlayError` (code, category, recoverable, userMessageKey, technicalDetail) ist deckungsgleich mit errors.v1.schema.json (Vertragstest).
+- **ErrorMapper** (`mapDomError`) uebersetzt DOMException-/Dexie-/Netzwerk-Fehler je Kontext (nfc, media, youtube, storage, config) auf Codes. Quota-Fehler werden kontextuebergreifend erkannt (auch in Dexie-`inner`).
+- Die UI waehlt je Modus die Darstellung anhand `userMessageKey`/`recoverable` (Kind: Symbol-Feedback ohne Fachjargon; Erwachsene: Ursache + Loesung, Pflichtenheft 9.2).
+
+```mermaid
+flowchart LR
+  A["Adapter / Executor<br/>(werfen oder Result)"] --> B["ActionExecutorRegistry<br/>try/catch"]
+  B -->|"Exception"| C["mapDomError(context)"]
+  C --> D["TagPlayError"]
+  B -->|"Result.err"| D
+  D --> E["DiagnosticLogger<br/>(Ringpuffer 500)"]
+  D --> F["UI-Feedback<br/>Simple vs. Advanced"]
+```
+
+## Sicherheitsregeln im Domaenenkern
+| Risiko | Gegenmassnahme | Nachweis |
+| --- | --- | --- |
+| EMV-Karte wird als Tag gelernt | `isRandomUid` (4 Byte + `08`, aus nfc.profiles.json) und `admitTag` -> `ERR_NFC_RANDOM_UID`; die Domaene liest ausschliesslich die UID, es gibt keinen APDU-Code | normalizer.test.ts |
+| Schreibzugriff auf Bestands-Tags | Kein Schreib-API im Domaenenkern; Adapter (P1-04) lesen nur | Architekturregel |
+| Offene Weiterleitung / Schema-Missbrauch bei Links | Allowlist fuer Schemata (`allowedUrlSchemes`) und Hosts, `canonicalUrl` wird neu aufgebaut, Zugangsdaten in URLs abgelehnt | youtube-url-parser.test.ts |
+| Secrets in Backups/Aktionen | Webhooks nur `https` ohne userinfo, `credentialRef` statt Secret | tag-action.test.ts |
+| Preisgabe sensibler Daten im Log | Schluessel-Schwaerzung (pin, password, token, card, content, ...), Kartennummer-Muster, Kuerzung; UIDs bleiben lesbar | diagnostic-logger.test.ts |
+| Prototype Pollution ueber JSON | verbotene Schluessel in Merge, Pfaden, Repository und Sanitizer | P1-01-Tests |
+
+## Randbedingungen
+- Die Domaene nutzt keine Zeit-/Zufalls-Globals direkt (Uhr per Parameter/Injektion) und ist deterministisch testbar.
+- Debounce-Zustand liegt im Speicher; er ueberlebt keinen App-Neustart (gewollt).

@@ -1,6 +1,8 @@
 import './styles.css';
 import { registerSW } from 'virtual:pwa-register';
 import { createConfigStore } from './domain/config/config-store';
+import type { ConfigStore } from './domain/config/config-store';
+import { DiagnosticLogger } from './domain/diagnostics/logger';
 import { TagPlayDb } from './storage/db';
 import { currentEnvironment, projectConfig } from './storage/project-config';
 import { DexieOverrideRepository } from './storage/settings-repository';
@@ -12,24 +14,29 @@ async function main(): Promise<void> {
   if (root === null) throw new Error('#app container missing in index.html');
 
   const environment = currentEnvironment(import.meta.env.PROD);
-  const store = await createConfigStore({
+  // Die Log-Stufe stammt aus der Config (debug.logLevel); bis der Store existiert gilt der Standard.
+  let store: ConfigStore | null = null;
+  const logger = new DiagnosticLogger({
+    getLevel: () => store?.getSnapshot().effective.debug.logLevel ?? 'warn',
+  });
+  store = await createConfigStore({
     project: projectConfig,
     environment,
     repository: new DexieOverrideRepository(new TagPlayDb()),
-    // Bis zum DiagnosticLogger (P1-02) gehen Konfigurationsprobleme in die Konsole.
     onIssue: (issue) => {
-      console.warn(`[config] ${issue.code}: ${String(issue.technicalDetail)}`);
+      logger.logError(issue);
     },
   });
+  const configStore = store;
 
   const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
   const refresh = (): void => {
-    const snapshot = store.getSnapshot();
+    const snapshot = configStore.getSnapshot();
     applyTheme(document.documentElement, snapshot.effective, colorScheme.matches);
     renderStatus(root, snapshot, environment);
   };
 
-  store.subscribe(refresh); // Live-Update ohne Neustart
+  configStore.subscribe(refresh); // Live-Update ohne Neustart
   colorScheme.addEventListener('change', refresh);
   refresh();
 

@@ -1,4 +1,4 @@
-import { createError } from '../domain/errors';
+import { mapDomError } from '../domain/error-mapper';
 import type { TagPlayError } from '../domain/errors';
 import type { OverrideRepository } from '../domain/config/config-store';
 import { flattenLeaves, setAtPath } from '../domain/config/paths';
@@ -7,24 +7,9 @@ import { err, ok } from '../domain/result';
 import type { Result } from '../domain/result';
 import type { SettingsOverrideRow, TagPlayDb } from './db';
 
-const QUOTA_ERROR_NAME = 'QuotaExceededError';
-
 /** Bildet IndexedDB-/Dexie-Fehler auf das kanonische Fehlermodell ab. */
 export function mapStorageError(error: unknown): TagPlayError {
-  const property = (target: unknown, key: 'name' | 'inner'): unknown =>
-    typeof target === 'object' && target !== null
-      ? (target as Record<string, unknown>)[key]
-      : undefined;
-  if (
-    property(error, 'name') === QUOTA_ERROR_NAME ||
-    property(property(error, 'inner'), 'name') === QUOTA_ERROR_NAME
-  ) {
-    return createError('ERR_STORAGE_QUOTA_EXCEEDED', QUOTA_ERROR_NAME);
-  }
-  return createError(
-    'ERR_DB_MIGRATION_FAILED',
-    error instanceof Error ? error.message : String(error),
-  );
+  return mapDomError(error, 'storage');
 }
 
 /** Persistiert GUI-Overrides in IndexedDB (Tabelle settings_overrides). */

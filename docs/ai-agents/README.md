@@ -7,4 +7,5 @@ Ergaenzung zu AGENTS.md fuer die Umsetzung von TagPlay Web - PWA-Prototyp (Phase
 - 02-definition-of-done.md - Verbindliche Abnahme-Checkliste pro Task
 - 03-git-workflow.md - Git-Server-Repository, Commit-Pflicht, striktes Push-Verbot, Trennung der beiden Projekte
 - 04-config-engine.md - ConfigStore-API, Merge-Hierarchie, Grenzwert-Fallback, Fehlercodes, Stolpersteine (ab P1-01)
+- 05-domain-core.md - Normalizer, Debounce, YouTube-Parser, TagAction/Registry, ErrorMapper, DiagnosticLogger (ab P1-02)
 - ../PFLICHTENHEFT.md - Verbindliche Gesamtspezifikation

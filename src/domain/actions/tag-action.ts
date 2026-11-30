@@ -1,0 +1,246 @@
+import { createError } from '../errors';
+import { err, ok } from '../result';
+import type { Result } from '../result';
+import { PLAYLIST_ID_PATTERN, VIDEO_ID_PATTERN } from '../youtube/url-parser';
+
+export interface PlatformHints {
+  pwaOrigin?: string | null;
+  androidContentUri?: string | null;
+}
+
+export type PlaybackCommand = 'toggle_pause' | 'stop' | 'next' | 'previous' | 'volume_cap_toggle';
+
+export interface LocalAudioAction {
+  type: 'local_audio';
+  relativePath: string;
+  fileName: string;
+  fileSizeBytes: number;
+  mimeType: string;
+  resumePlayback: boolean;
+  platformHints?: PlatformHints;
+}
+
+export interface LocalVideoAction {
+  type: 'local_video';
+  relativePath: string;
+  fileName: string;
+  fileSizeBytes: number;
+  mimeType: string;
+  resumePlayback: boolean;
+  preferredPiP: boolean;
+  platformHints?: PlatformHints;
+}
+
+export interface LocalFolderPlaylistAction {
+  type: 'local_folder_playlist';
+  relativeFolderPath: string;
+  sortMode: string;
+  shuffle: boolean;
+  resumeTrackIndex: number;
+  resumePositionMs: number;
+}
+
+export interface YouTubeVideoAction {
+  type: 'youtube_video';
+  videoId: string;
+  startSeconds?: number | null;
+  openMode: 'native_app' | 'embedded_iframe';
+}
+
+export interface YouTubeMusicTrackAction {
+  type: 'youtube_music_track';
+  videoId: string;
+  playlistId?: string | null;
+}
+
+export interface YouTubePlaylistAction {
+  type: 'youtube_playlist';
+  playlistId: string;
+  firstVideoId?: string | null;
+  targetService: 'youtube' | 'youtube_music';
+  shuffle: boolean;
+  autoplayHint: boolean;
+}
+
+export interface SleepTimerAction {
+  type: 'modifier_sleep_timer';
+  durationMinutes: number;
+  finishCurrentTrack: boolean;
+}
+
+export interface PlaybackControlAction {
+  type: 'modifier_playback_control';
+  command: PlaybackCommand;
+}
+
+export interface AdminModeAction {
+  type: 'modifier_admin_mode';
+}
+
+export interface WebhookAction {
+  type: 'webhook_http';
+  url: string;
+  method: string;
+  timeoutMs: number;
+  requiresConfirmation: boolean;
+  /** Verweis auf lokal gespeicherte Zugangsdaten - niemals Secrets im Tag oder Export. */
+  credentialRef?: string | null;
+}
+
+/** Diskriminierte Union ueber `type` (Pflichtenheft 5.2). */
+export type TagAction =
+  | LocalAudioAction
+  | LocalVideoAction
+  | LocalFolderPlaylistAction
+  | YouTubeVideoAction
+  | YouTubeMusicTrackAction
+  | YouTubePlaylistAction
+  | SleepTimerAction
+  | PlaybackControlAction
+  | AdminModeAction
+  | WebhookAction;
+
+export type ActionType = TagAction['type'];
+
+type FieldKind =
+  | 'text'
+  | 'bool'
+  | 'uint'
+  | 'posint'
+  | 'videoId'
+  | 'playlistId'
+  | 'httpsUrl'
+  | 'hints'
+  | readonly string[];
+
+interface FieldRule {
+  kind: FieldKind;
+  /** optional = Feld darf fehlen oder null sein. */
+  optional?: boolean;
+}
+
+const LOCAL_FILE_FIELDS: Record<string, FieldRule> = {
+  relativePath: { kind: 'text' },
+  fileName: { kind: 'text' },
+  fileSizeBytes: { kind: 'uint' },
+  mimeType: { kind: 'text' },
+  resumePlayback: { kind: 'bool' },
+  platformHints: { kind: 'hints', optional: true },
+};
+
+const FIELD_RULES: Record<ActionType, Record<string, FieldRule>> = {
+  local_audio: LOCAL_FILE_FIELDS,
+  local_video: { ...LOCAL_FILE_FIELDS, preferredPiP: { kind: 'bool' } },
+  local_folder_playlist: {
+    relativeFolderPath: { kind: 'text' },
+    sortMode: { kind: 'text' },
+    shuffle: { kind: 'bool' },
+    resumeTrackIndex: { kind: 'uint' },
+    resumePositionMs: { kind: 'uint' },
+  },
+  youtube_video: {
+    videoId: { kind: 'videoId' },
+    startSeconds: { kind: 'uint', optional: true },
+    openMode: { kind: ['native_app', 'embedded_iframe'] },
+  },
+  youtube_music_track: {
+    videoId: { kind: 'videoId' },
+    playlistId: { kind: 'playlistId', optional: true },
+  },
+  youtube_playlist: {
+    playlistId: { kind: 'playlistId' },
+    firstVideoId: { kind: 'videoId', optional: true },
+    targetService: { kind: ['youtube', 'youtube_music'] },
+    shuffle: { kind: 'bool' },
+    autoplayHint: { kind: 'bool' },
+  },
+  modifier_sleep_timer: {
+    durationMinutes: { kind: 'posint' },
+    finishCurrentTrack: { kind: 'bool' },
+  },
+  modifier_playback_control: {
+    command: { kind: ['toggle_pause', 'stop', 'next', 'previous', 'volume_cap_toggle'] },
+  },
+  modifier_admin_mode: {},
+  webhook_http: {
+    url: { kind: 'httpsUrl' },
+    method: { kind: 'text' },
+    timeoutMs: { kind: 'posint' },
+    requiresConfirmation: { kind: 'bool' },
+    credentialRef: { kind: 'text', optional: true },
+  },
+};
+
+export const ACTION_TYPES = Object.keys(FIELD_RULES) as readonly ActionType[];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isHttpsUrl(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && url.username === '' && url.password === '';
+  } catch {
+    return false;
+  }
+}
+
+const isNullableText = (value: unknown): boolean => value === null || typeof value === 'string';
+
+function isValid(kind: FieldKind, value: unknown): boolean {
+  if (typeof kind !== 'string') return typeof value === 'string' && kind.includes(value);
+  switch (kind) {
+    case 'text':
+      return typeof value === 'string' && value.length > 0;
+    case 'bool':
+      return typeof value === 'boolean';
+    case 'uint':
+      return Number.isInteger(value) && (value as number) >= 0;
+    case 'posint':
+      return Number.isInteger(value) && (value as number) >= 1;
+    case 'videoId':
+      return typeof value === 'string' && VIDEO_ID_PATTERN.test(value);
+    case 'playlistId':
+      return typeof value === 'string' && PLAYLIST_ID_PATTERN.test(value);
+    case 'httpsUrl':
+      return isHttpsUrl(value);
+    case 'hints':
+      return (
+        isRecord(value) &&
+        [value['pwaOrigin'], value['androidContentUri']].every(
+          (hint) => hint === undefined || isNullableText(hint),
+        )
+      );
+  }
+}
+
+/**
+ * Validiert eine Aktion aus Backup/Import/UI strukturell (Pflichtfelder, Typen, IDs, https-only Webhooks)
+ * und liefert eine bereinigte Kopie ohne unbekannte Felder. Fehler: ERR_BACKUP_INVALID_JSON.
+ */
+export function validateTagAction(raw: unknown): Result<TagAction> {
+  const fail = (detail: string): Result<never> =>
+    err(createError('ERR_BACKUP_INVALID_JSON', detail));
+  if (!isRecord(raw)) return fail('action must be an object');
+  const type = raw['type'];
+  if (typeof type !== 'string' || !(ACTION_TYPES as readonly string[]).includes(type)) {
+    return fail('unknown action type');
+  }
+
+  const rules = FIELD_RULES[type as ActionType];
+  const clean: Record<string, unknown> = { type };
+  for (const [field, rule] of Object.entries(rules)) {
+    const value = raw[field];
+    if (value === undefined || value === null) {
+      if (rule.optional !== true) return fail(`${type}.${field}: required`);
+      if (value === null) clean[field] = null;
+    } else if (isValid(rule.kind, value)) {
+      clean[field] = value;
+    } else {
+      return fail(`${type}.${field}: invalid value`);
+    }
+  }
+  return ok(clean as unknown as TagAction);
+}
