@@ -216,3 +216,19 @@ export const SETTINGS_TEXT = {
     'Kindersicherung, PIN und Kindermodus findest du in der Karte „Kindersicherung“ weiter unten.',
   expertNote: 'Experten-Bereich: Änderungen können Funktionen ausschalten.',
 } as const;
+
+export const NOTICE_TEXT = {
+  backupNever:
+    'Du hast noch kein Backup erstellt. Sichere deine Zuordnungen, falls der Browser Daten löscht.',
+  backupDays: (days: number): string =>
+    `Dein letztes Backup ist ${days} Tag${days === 1 ? '' : 'e'} alt. Jetzt sichern?`,
+  backupNow: 'Jetzt sichern',
+  backupLater: 'Morgen erinnern',
+  backupSaved: 'Backup gespeichert. Danke!',
+  backupCancelled: 'Speichern abgebrochen.',
+  accessOne: 'Ein Medienordner braucht neue Freigabe, damit deine Hörspiele abspielen.',
+  accessMany: (n: number): string =>
+    `${n} Medienordner brauchen neue Freigabe, damit deine Hörspiele abspielen.`,
+  accessRenew: 'Freigabe erneuern',
+  accessDone: 'Fertig, die Ordner sind freigegeben.',
+} as const;

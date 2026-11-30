@@ -40,3 +40,7 @@ Cover-Bilder und Mehrfachauswahl/Sammelaktionen sind nicht Teil von P1-08. Das M
 
 ## Verdrahtung (Composition Root)
 `main.ts` baut nur den AppContext (Config, Logger, Persistenz, Datei speichern) und ruft die Module in `src/app/composition` auf: `createMediaStack`, `createInputStack`, `createActionStack` (Controller, Registry, Scan-Pipeline), `createLayout` (Seitengeruest und Tabs), `createLibraryViews`, `mountAdvancedView`, `mountKidsView`. Jede Funktion bekommt nur, was sie braucht; neue Funktionen docken dort an, ohne main.ts zu vergroessern. Die Module sind reine Verdrahtung und werden durch die Playwright-Suiten abgedeckt (aus der Unit-Coverage ausgenommen).
+
+## Hinweise im Alltag
+- **Backup-Erinnerung:** Browser-Speicher kann geloescht werden (R-08). Der Hinweis nutzt eine reine Regel (`backupReminderStatus`: Tage seit letztem Backup bzw. erstem Start, Schlummerzeit, nur mit Daten). Das Datum wird erst nach erfolgreichem Speichern abgelegt (`kv`-Tabelle).
+- **Medienzugriff:** Chrome behaelt File-System-Berechtigungen nicht zuverlaessig; Erneuern geht nur per Tipp. Der Monitor zeigt EINEN Hinweis fuer alle betroffenen Ordner und erneuert sie in einem Klick nacheinander. Die Kinderansicht hat eine grosse Variante, damit ein fehlgeschlagener Scan nicht ohne Erklaerung bleibt.

@@ -268,6 +268,18 @@ describe('export', () => {
     expect(buttonByText(h.root, 'Backup exportieren').disabled).toBe(false);
   });
 
+  it('tells the app when a backup was really saved, but not after a cancelled dialog', async () => {
+    const onExported = vi.fn();
+    const h = mount({ onExported });
+    buttonByText(h.root, 'Backup exportieren').click();
+    await flush();
+    expect(onExported).toHaveBeenCalledTimes(1);
+    h.deps.save = vi.fn(async () => ok('cancelled' as const));
+    buttonByText(h.root, 'Backup exportieren').click();
+    await flush();
+    expect(onExported).toHaveBeenCalledTimes(1);
+  });
+
   it('shows a friendly alert when saving fails', async () => {
     const h = mount({ save: vi.fn(async () => err(createError('ERR_STORAGE_QUOTA_EXCEEDED'))) });
     buttonByText(h.root, 'Backup exportieren').click();

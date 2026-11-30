@@ -12,9 +12,13 @@ export interface Layout {
   /** Parental gate dialog and the modal dialogs of the advanced mode. */
   gateRoot: HTMLElement;
   dialogRoot: HTMLElement;
+  /** Big media access notice at the top of the kids view. */
+  kidsNoticeRoot: HTMLElement;
   start: {
     /** The share banner renders here; the feedback line sits right below it. */
     shareRoot: HTMLElement;
+    /** Backup reminder and media access banner at the top of the start tab. */
+    noticeRoot: HTMLElement;
     scanRoot: HTMLElement;
     simulatorRoot: HTMLElement;
     recentRoot: HTMLElement;
@@ -54,6 +58,9 @@ export function createLayout(ctx: AppContext): Layout {
   const youtubeRoot = div();
   youtubeRoot.className = 'mx-auto max-w-md px-4';
   const simpleRoot = div();
+  const kidsNoticeRoot = div();
+  kidsNoticeRoot.className = 'mx-auto max-w-md px-4 pt-4';
+  simpleRoot.append(kidsNoticeRoot);
   const advancedRoot = div();
   const gateRoot = div();
   const dialogRoot = div();
@@ -69,6 +76,7 @@ export function createLayout(ctx: AppContext): Layout {
 
   const shareBlock = div();
   const start = {
+    noticeRoot: div(),
     shareRoot: div(),
     scanRoot: div(),
     simulatorRoot: div(),
@@ -90,6 +98,7 @@ export function createLayout(ctx: AppContext): Layout {
   feedback.className = 'text-sm font-medium';
   shareBlock.append(start.shareRoot, feedback);
   tabs.panels.start.append(
+    start.noticeRoot,
     shareBlock,
     start.scanRoot,
     start.simulatorRoot,
@@ -114,6 +123,7 @@ export function createLayout(ctx: AppContext): Layout {
     advancedRoot,
     gateRoot,
     dialogRoot,
+    kidsNoticeRoot,
     start,
     libraryRoot,
     history,

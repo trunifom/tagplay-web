@@ -10,6 +10,7 @@ import { mountKidsView } from './app/composition/kids-view';
 import { createLayout } from './app/composition/layout';
 import { createLibraryViews } from './app/composition/library-views';
 import { createMediaStack } from './app/composition/media-stack';
+import { createNoticeStack } from './app/composition/notice-stack';
 import { createConfigStore } from './domain/config/config-store';
 import type { ConfigStore } from './domain/config/config-store';
 import { DEFAULT_LOG_CAPACITY, DiagnosticLogger } from './domain/diagnostics/logger';
@@ -99,7 +100,8 @@ async function main(): Promise<void> {
 
   renderYouTubeCard(layout.youtubeRoot, actions.youtubeController);
   const libraryViews = createLibraryViews(ctx, layout, media, actions);
-  const advanced = mountAdvancedView(ctx, layout, media, input, actions, libraryViews);
+  const notices = createNoticeStack(ctx, layout, media, actions);
+  const advanced = mountAdvancedView(ctx, layout, media, input, actions, libraryViews, notices);
   // The kids view must be mounted after the advanced one: it remembers where the video element lives there.
   const kids = mountKidsView(ctx, layout, media, input, actions);
 

@@ -34,6 +34,8 @@ export interface BackupPanelDeps {
   readFile(file: File): Promise<string>;
   /** Called after a successful import so other views can reload their data. */
   onChanged?: () => void;
+  /** Called after a backup file was really saved (not after a cancelled save dialog). */
+  onExported?: () => void;
 }
 
 export interface BackupPanelController {
@@ -304,6 +306,7 @@ export function renderBackupPanel(root: HTMLElement, deps: BackupPanelDeps): Bac
         const saved = await deps.save(file.value);
         if (!saved.ok) return showError(saved.error);
         showStatus(saved.value === 'saved' ? T.exportDone(file.value.fileName) : T.exportCancelled);
+        if (saved.value === 'saved') deps.onExported?.();
       } finally {
         exportButton.disabled = false;
       }

@@ -40,3 +40,8 @@ Doppeltes Mapping fuer denselben Tag und unbekannte Mapping-ID: `ERR_CONFIG_SCHE
 
 ## Tests
 `createTestDb()` (tests/unit/db-helper.ts) liefert je Test eine isolierte fake-indexeddb-DB; `factories.ts` baut gueltige Testdaten; Abdeckung der Storage-Schicht: 100 %.
+
+## Schema v3 (Erweiterungen nach P1-09)
+- Tabelle `kv` (key, value): App-Zustand, kein Teil des Backups (`app.firstRunAt`, `backup.lastAt`, `backup.reminderSnoozedUntil`, spaeter Spielzeit). Zugriff nur ueber `KvRepository` (Result, nie werfen).
+- Tabelle `covers` (id, dataUri, createdAt): Cover-Bilder als kleine, validierte Data-URIs (jpeg/png/webp, <= 200.000 Zeichen); Zugriff ueber `CoverRepository`.
+- Regel: Neue Tabellen immer als neue Dexie-Version, bestehende Versionen nie aendern; Upgrade-Test in db-schema.test.ts.

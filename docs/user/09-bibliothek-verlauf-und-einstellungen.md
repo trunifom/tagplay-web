@@ -36,3 +36,7 @@ Ein geteilter YouTube-Link (Teilen-Funktion) wird beim Tippen auf "Jetzt zuordne
 - **Einstellungsprofil**: exportieren oder importieren (*Zusammenfuehren* oder *Alle Werte ersetzen*). Es enthaelt nur Einstellungen, keine Tags und Dateien. Ungueltige Werte in einer Datei werden uebersprungen und gezaehlt.
 - Oben: **Medienordner** (Ordner hinzufuegen, Zugriff erneuern, entfernen).
 - Darunter: **Kindersicherung** (Kindermodus starten, Elternsperre, PIN) und **Daten & Backup**.
+
+## Hinweise im Start-Bereich
+- **Backup-Erinnerung:** Nach 30 Tagen ohne Backup (einstellbar unter "Speicher, Verlauf & Backup", 0 = nie) erscheint oben ein Hinweis mit **Jetzt sichern** und **Morgen erinnern**. Er verschwindet, sobald eine Backup-Datei gespeichert wurde. Ein abgebrochener Speichern-Dialog zaehlt nicht. Ohne Tags gibt es keine Erinnerung.
+- **Medienordner brauchen Freigabe:** Chrome vergisst Ordner-Berechtigungen oft nach einem Neustart. Dann zeigt TagPlay "N Medienordner brauchen neue Freigabe" mit einem Knopf **Freigabe erneuern**, der alle Ordner nacheinander freigibt (der Browser fragt jeweils nach). Im Kindermodus gibt es dafuer einen grossen Knopf **Freigeben**.

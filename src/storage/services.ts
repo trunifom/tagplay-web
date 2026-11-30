@@ -3,7 +3,9 @@ import type { DiagnosticLogger } from '../domain/diagnostics/logger';
 import { BackupService } from './backup-service';
 import { createConfigBackupPort } from './config-backup-port';
 import type { TagPlayDb } from './db';
+import { CoverRepository } from './cover-repository';
 import { HistoryRepository } from './history-repository';
+import { KvRepository } from './kv-repository';
 import { MappingRepository } from './mapping-repository';
 import { MediaHandleRepository } from './media-handle-repository';
 import { StorageHealth } from './storage-health';
@@ -24,6 +26,10 @@ export interface StorageServices {
   mappings: MappingRepository;
   history: HistoryRepository;
   mediaHandles: MediaHandleRepository;
+  /** App state (last backup, play time, snoozes). */
+  kv: KvRepository;
+  /** Cover images. */
+  covers: CoverRepository;
   backup: BackupService;
   health: StorageHealth;
 }
@@ -48,6 +54,8 @@ export function createStorageServices(deps: StorageServicesDeps): StorageService
     }),
   });
   const mediaHandles = new MediaHandleRepository(deps.db, { now, newId });
+  const kv = new KvRepository(deps.db);
+  const covers = new CoverRepository(deps.db, { now, newId });
   const backup = new BackupService({
     db: deps.db,
     now,
@@ -63,5 +71,5 @@ export function createStorageServices(deps: StorageServicesDeps): StorageService
   });
   const health = new StorageHealth(deps.storageManager, () => config().pwa.storage);
 
-  return { mappings, history, mediaHandles, backup, health };
+  return { mappings, history, mediaHandles, kv, covers, backup, health };
 }

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 ### Added
+- Backup-Erinnerung: nach `storage.backupReminderDays` Tagen ohne gespeichertes Backup erscheint im Start-Tab ein Hinweis ("Jetzt sichern" / "Morgen erinnern"); gespeichert wird das Datum erst, wenn die Datei wirklich gespeichert wurde.
+- Medienzugriff-Assistent: Ein Hinweis (Verwaltung) bzw. ein grosser Knopf "Freigeben" (Kinderansicht) erneuert alle Medienordner mit einem Tipp, wenn Chrome die Berechtigung nach einem Neustart vergessen hat; prueft beim Start, beim Zurueckkehren zur App und nach einem Scan-Fehler.
+- Datenbank Schema v3: Tabellen `kv` (App-Zustand) und `covers` (Cover-Bilder); Upgrade von v2 ohne Datenverlust getestet.
+### Fixed
+- Nach einem Backup-Import wurde die Bibliothek nicht aktualisiert (`onChanged` war nicht verdrahtet).
 - main.ts aufgeteilt: src/app/composition/ (AppContext, Media-/Eingabe-/Aktions-Stack, Layout, Bibliotheks-Ansichten, Verwaltung, Kinderansicht); main.ts hat jetzt ca. 130 statt 660 Zeilen, Verhalten unveraendert (alle Tests und Browser-Tests gruen).
 - Fehlerkatalog um sechs Codes erweitert (ERR_STORAGE_UNAVAILABLE, ERR_MEDIA_AUTOPLAY_BLOCKED, ERR_NFC_INVALID_UID, ERR_ACTION_UNAVAILABLE, ERR_INTERNAL, ERR_BACKUP_TOO_LARGE) mit deutschen Meldungen; die Notbehelfe sind ersetzt. Schema schemas/errors.v1.schema.json angepasst (Android muss spiegeln).
 - CI-Workflow (.github/workflows/ci.yml): verify und beide Playwright-Suiten bei jedem Push; PDFs in docs/ sind per .gitignore ausgenommen.

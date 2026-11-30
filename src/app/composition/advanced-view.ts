@@ -16,6 +16,7 @@ import type { InputStack } from './input-stack';
 import type { Layout } from './layout';
 import type { LibraryViews } from './library-views';
 import type { MediaStack } from './media-stack';
+import type { NoticeStack } from './notice-stack';
 
 /**
  * The advanced mode (administration): start tab (share banner, scan, simulator, player, sleep timer), the
@@ -29,6 +30,7 @@ export function mountAdvancedView(
   input: InputStack,
   actions: ActionStack,
   libraryViews: LibraryViews,
+  notices: NoticeStack,
 ) {
   const { config, configStore, services, logger, reportIssue, saveFile } = ctx;
 
@@ -128,6 +130,13 @@ export function mountAdvancedView(
     save: saveFile,
     getSettings: () => config().pwa.backup,
     readFile: (file) => file.text(),
+    // Imported data changes the library; a saved backup resets the reminder.
+    onChanged: () => {
+      libraryViews.library.notifyChanged();
+    },
+    onExported: () => {
+      void notices.reminder.markBackedUp();
+    },
   });
 
   return {

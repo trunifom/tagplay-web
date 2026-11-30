@@ -10,10 +10,12 @@ afterEach(async () => {
 });
 
 describe('TagPlayDb schema', () => {
-  it('declares all four tables of the specification', () => {
+  it('declares all tables of the specification plus kv and covers', () => {
     const db = new TagPlayDb(NAME);
     expect(db.tables.map((t) => t.name).sort()).toEqual([
+      'covers',
       'history',
+      'kv',
       'mappings',
       'media_handles',
       'settings_overrides',
@@ -30,7 +32,7 @@ describe('TagPlayDb schema', () => {
 
     const v2 = new TagPlayDb(NAME);
     await v2.open();
-    expect(v2.verno).toBe(2);
+    expect(v2.verno).toBe(3);
     expect(await v2.settings_overrides.toArray()).toEqual([
       { path: 'nfc.debounceMs', value: 1500 },
     ]);
@@ -51,6 +53,49 @@ describe('TagPlayDb schema', () => {
     await expect(
       db.mappings.add({ ...base, id: '2', tagKey: 'uid:04112233445566' }),
     ).rejects.toThrow();
+    db.close();
+  });
+});
+
+describe('TagPlayDb schema v3 (kv + covers)', () => {
+  it('upgrades a v2 database without losing mappings, history or settings', async () => {
+    const old = new Dexie(NAME);
+    old.version(1).stores({ settings_overrides: 'path' });
+    old.version(2).stores({
+      settings_overrides: 'path',
+      mappings: 'id, &tagKey, updatedAt, enabled',
+      history: 'id, tagKey, scannedAt',
+      media_handles: 'id, addedAt',
+    });
+    await old.table('settings_overrides').put({ path: 'nfc.debounceMs', value: 1500 });
+    await old.table('mappings').put({
+      id: 'm1',
+      tagKey: 'uid:04112233445566',
+      label: 'Alt',
+      action: { type: 'modifier_admin_mode' },
+      enabled: true,
+      createdAt: '2026-11-20T14:00:00Z',
+      updatedAt: '2026-11-20T14:00:00Z',
+    });
+    await old
+      .table('history')
+      .put({ id: 'h1', tagKey: 'uid:04112233445566', scannedAt: '2026-11-21T10:00:00Z' });
+    old.close();
+
+    const db = new TagPlayDb(NAME);
+    await db.open();
+    expect(db.verno).toBe(3);
+    expect(await db.settings_overrides.count()).toBe(1);
+    expect((await db.mappings.get('m1'))?.label).toBe('Alt');
+    expect(await db.history.count()).toBe(1);
+    await db.kv.put({ key: 'a', value: 1 });
+    await db.covers.put({
+      id: 'cover-0001',
+      dataUri: 'data:image/png;base64,AA==',
+      createdAt: '2026-11-30T09:00:00Z',
+    });
+    expect(await db.kv.count()).toBe(1);
+    expect(await db.covers.count()).toBe(1);
     db.close();
   });
 });

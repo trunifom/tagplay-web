@@ -75,3 +75,11 @@ export const PARENT_TEXT = {
   saved: 'Gespeichert.',
   hint: 'Tipp: Mit einem Admin-Tag (Steuerkarte) wechselst du ohne Rechenaufgabe zurück.',
 } as const;
+
+/** Kids-view variant of the media access notice: short, with a big button (a parent confirms the browser prompt). */
+export const KIDS_ACCESS_TEXT = {
+  message: 'Die Musik braucht einmal „Erlauben“.',
+  button: '🔓 Freigeben',
+  done: 'Alles bereit!',
+  failed: 'Das hat nicht geklappt. Bitte Eltern fragen.',
+} as const;

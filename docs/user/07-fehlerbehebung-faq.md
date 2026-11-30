@@ -49,6 +49,13 @@ Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie 
 | "Ein unerwarteter Fehler ist aufgetreten" | Details stehen im Diagnoselog (Verlauf & Diagnose). Bitte mit dem Log melden. |
 | "Die Datei ist zu gross fuer den Import" | Die Backup-Datei ist groesser als erlaubt (Einstellung "Groesste Importdatei"). |
 
+## Hinweise und Erinnerungen
+| Frage | Antwort |
+| --- | --- |
+| Warum erinnert mich TagPlay an ein Backup? | Der Browser kann lokale Daten bei Platzmangel loeschen. Ein Backup schuetzt deine Zuordnungen. Einstellbar unter "Speicher, Verlauf & Backup" (0 = nie). |
+| Ich habe gesichert, aber der Hinweis kommt wieder | Das Datum wird nur gespeichert, wenn die Datei wirklich gespeichert wurde (nicht bei Abbruch des Dialogs). |
+| "Medienordner brauchen neue Freigabe" | Chrome hat die Berechtigung vergessen. Auf **Freigabe erneuern** tippen und im Browser-Dialog "Erlauben" waehlen. |
+
 ## Bibliothek, Verlauf und Einstellungen
 | Frage / Meldung | Antwort |
 | --- | --- |
