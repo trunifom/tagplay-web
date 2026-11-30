@@ -12,12 +12,12 @@ export type ScanDecision =
   | { kind: 'ignore'; reason: 'debounced' | 'same_tag_policy' };
 
 /**
- * Entprellung und Same-Tag-Policy.
- * - Anderer Tag: startet sofort, auch innerhalb des Entprellfensters.
- * - Gleicher Tag innerhalb `debounceMs`: unterdrueckt. Jede Sichtung verlaengert das Fenster
- *   (liegt der Tag weiter auf dem Leser, loest er nicht erneut aus).
- * - Gleicher Tag nach Ablauf: `ignore` | `toggle_pause` | `restart` gemaess Config.
- * Die Einstellungen werden bei jedem Scan neu gelesen (Live-Update aus dem ConfigStore).
+ * Debouncing and same-tag policy.
+ * - Different tag: starts immediately, even within the debounce window.
+ * - Same tag within `debounceMs`: suppressed. Every sighting extends the window
+ *   (if the tag stays on the reader, it does not trigger again).
+ * - Same tag after expiry: `ignore` | `toggle_pause` | `restart` according to config.
+ * The settings are re-read on every scan (live update from the ConfigStore).
  */
 export class DebounceStateMachine {
   private readonly getSettings: () => DebounceSettings;

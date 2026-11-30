@@ -322,8 +322,11 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
     else countLine.textContent = T.count(shown.length, total);
   }
 
+  let loadSequence = 0;
   async function refresh(): Promise<void> {
+    const mine = ++loadSequence;
     const loaded = await deps.load();
+    if (mine !== loadSequence) return; // a newer refresh was started meanwhile: its result wins
     if (!loaded.ok) {
       showError(loaded.error);
       return;

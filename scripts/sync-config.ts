@@ -11,7 +11,7 @@ export const GENERATED_RELATIVE_PATH = 'src/generated/project-config.json';
 export interface SyncResult {
   ok: boolean;
   errors: string[];
-  /** true, wenn die generierte Datei neu geschrieben wurde. */
+  /** true if the generated file was rewritten. */
   written: boolean;
 }
 
@@ -40,7 +40,7 @@ function readJsonObject(file: string): { value: JsonObject | null; error: string
   return { value: parsed, error: null };
 }
 
-/** Liest config/*.json (vier Default-Dateien + env.dev/env.prod). */
+/** Reads config/*.json (four default files + env.dev/env.prod). */
 export function readProjectConfig(configDir: string): ReadResult {
   const errors: string[] = [];
   const read = (fileName: string): JsonObject | null => {
@@ -83,8 +83,8 @@ function validateAgainstSchema(
     errors.push(String(schemaRead.error));
     return;
   }
-  // strictRequired aus: settings.v1.schema.json verlangt "ui.simple", definiert es aber nicht unter
-  // "properties" (geteilter Vertrag mit tagplay-android, daher hier nicht aenderbar).
+  // strictRequired off: settings.v1.schema.json requires "ui.simple" but does not define it under
+  // "properties" (shared contract with tagplay-android, so it cannot be changed here).
   const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false });
   let validate;
   try {
@@ -103,8 +103,8 @@ function validateAgainstSchema(
 }
 
 /**
- * Build-Sync: validiert alle config/*.json (Schema + Wertebereiche + Merge je Umgebung) und
- * schreibt das Bundle nach src/generated/project-config.json. Bei Fehlern wird nichts geschrieben.
+ * Build sync: validates all config/*.json (schema + value ranges + merge per environment) and
+ * writes the bundle to src/generated/project-config.json. Nothing is written on errors.
  */
 export function syncConfig(options: { rootDir?: string } = {}): SyncResult {
   const rootDir = options.rootDir ?? process.cwd();

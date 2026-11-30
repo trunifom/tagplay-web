@@ -4,7 +4,7 @@ export interface JsonObject {
   [key: string]: JsonValue;
 }
 
-/** Schluessel, die niemals in Konfigurationsobjekte uebernommen werden (Prototype Pollution). */
+/** Keys that are never copied into configuration objects (prototype pollution). */
 export const UNSAFE_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 
 export function isJsonObject(value: unknown): value is JsonObject {

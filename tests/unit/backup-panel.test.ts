@@ -49,7 +49,11 @@ const report = (overrides: Partial<ImportReport> = {}): ImportReport => ({
 interface Harness {
   root: HTMLElement;
   deps: BackupPanelDeps;
-  settings: { defaultImportMode: BackupImportMode; confirmDestructiveImport: boolean };
+  settings: {
+    defaultImportMode: BackupImportMode;
+    confirmDestructiveImport: boolean;
+    maxImportFileMb: number;
+  };
   q: <T extends HTMLElement>(selector: string) => T;
   chooseFile: (name?: string) => Promise<void>;
 }
@@ -58,6 +62,7 @@ function mount(overrides: Partial<BackupPanelDeps> = {}): Harness {
   const settings = {
     defaultImportMode: 'merge' as BackupImportMode,
     confirmDestructiveImport: true,
+    maxImportFileMb: 10,
   };
   const deps: BackupPanelDeps = {
     backup: {
@@ -272,6 +277,14 @@ describe('export', () => {
 });
 
 describe('import flow', () => {
+  it('refuses a file above the size limit before reading it', async () => {
+    const h = mount();
+    h.settings.maxImportFileMb = 0; // every non-empty file is too large
+    await h.chooseFile();
+    expect(h.deps.readFile).not.toHaveBeenCalled();
+    expect(h.q('[role="alert"]').textContent).toContain('kein gültiges TagPlay-Backup');
+  });
+
   it('previews the changes after choosing a file, using the default mode from the settings', async () => {
     const h = mount();
     h.settings.defaultImportMode = 'overwrite';

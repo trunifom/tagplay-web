@@ -2,12 +2,15 @@ import type { SaveOutcome } from '../../adapters/file-saver';
 import type { BackupFile, ImportPreview } from '../../storage/backup-service';
 import type { ImportReport } from '../../domain/backup/types';
 import type { BackupImportMode } from '../../domain/config/types';
+import { createError } from '../../domain/errors';
 import type { TagPlayError } from '../../domain/errors';
 import type { Result } from '../../domain/result';
 import type { PersistenceStatus, StorageUsage } from '../../storage/storage-health';
 import { BACKUP_TEXT as T, messageForError } from './strings';
 
 /** What the panel needs from the rest of the app (all injectable, so the panel is unit-testable). */
+const BYTES_PER_MB = 1024 * 1024;
+
 export interface BackupPanelDeps {
   backup: {
     exportFile(): Promise<Result<BackupFile>>;
@@ -21,7 +24,12 @@ export interface BackupPanelDeps {
   };
   save(file: BackupFile): Promise<Result<SaveOutcome>>;
   /** Live settings (pwa.backup.*). */
-  getSettings(): { defaultImportMode: BackupImportMode; confirmDestructiveImport: boolean };
+  getSettings(): {
+    defaultImportMode: BackupImportMode;
+    confirmDestructiveImport: boolean;
+    /** pwa.backup.maxImportFileMb: larger files are refused before they are read into memory. */
+    maxImportFileMb: number;
+  };
   /** Reads the chosen file as text; may reject (reported as a friendly message). */
   readFile(file: File): Promise<string>;
   /** Called after a successful import so other views can reload their data. */
@@ -306,6 +314,14 @@ export function renderBackupPanel(root: HTMLElement, deps: BackupPanelDeps): Bac
     const file = fileInput.files?.[0];
     if (file === undefined) return;
     void (async () => {
+      // Check the size first: file.text() would load the whole file into memory before any limit applies.
+      if (file.size > deps.getSettings().maxImportFileMb * BYTES_PER_MB) {
+        closeDialog();
+        showError(
+          createError('ERR_BACKUP_INVALID_JSON', 'file exceeds pwa.backup.maxImportFileMb'),
+        );
+        return;
+      }
       try {
         pendingText = await deps.readFile(file);
       } catch {

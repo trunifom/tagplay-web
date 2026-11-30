@@ -1,12 +1,12 @@
 import { createError } from './errors';
 import type { ErrorCode, TagPlayError } from './errors';
 
-/** Fachlicher Kontext, in dem ein Browser-/Plattformfehler aufgetreten ist. */
+/** Functional context in which a browser/platform error occurred. */
 export type ErrorContext = 'nfc' | 'media' | 'youtube' | 'storage' | 'config';
 
 const QUOTA_ERROR_NAME = 'QuotaExceededError';
 
-/** DOMException-/Error-Namen -> kanonische Codes je Kontext (Pflichtenheft 8.1 und 9.2). */
+/** DOMException/Error names -> canonical codes per context (spec 8.1 and 9.2). */
 const NAME_MAPS: Record<ErrorContext, Readonly<Record<string, ErrorCode>>> = {
   nfc: {
     NotSupportedError: 'ERR_NFC_UNSUPPORTED',
@@ -52,11 +52,11 @@ function describeError(error: unknown): string {
 }
 
 /**
- * ErrorMapper: bildet beliebige geworfene Werte (DOMException, Dexie-Fehler, TypeError, ...) auf
- * das kanonische TagPlayError-Modell ab. Wirft nie.
+ * ErrorMapper: maps arbitrary thrown values (DOMException, Dexie errors, TypeError, ...) onto
+ * the canonical TagPlayError model. Never throws.
  */
 export function mapDomError(error: unknown, context: ErrorContext): TagPlayError {
-  // Dexie verpackt Original-Fehler in `inner`; beide Namen werden geprueft.
+  // Dexie wraps original errors in `inner`; both names are checked.
   const names = [property(error, 'name'), property(property(error, 'inner'), 'name')];
   const detail = describeError(error);
   if (names.includes(QUOTA_ERROR_NAME)) {

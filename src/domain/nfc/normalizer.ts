@@ -3,7 +3,7 @@ import { createError } from '../errors';
 import { err, ok } from '../result';
 import type { Result } from '../result';
 
-/** Regeln aus config/nfc.profiles.json (Random-UID, ISO-15693-Inversion, Tonie-Praefix). */
+/** Rules from config/nfc.profiles.json (random UID, ISO 15693 inversion, Tonie prefix). */
 export type NfcProfiles = EffectiveConfig['nfcProfiles'];
 
 export type TechHint =
@@ -18,16 +18,16 @@ export type TechHint =
   | 'UNKNOWN';
 
 export interface TagUidInput {
-  /** Hex-String (mit/ohne Trennzeichen, beliebige Gross-/Kleinschreibung) oder Rohbytes. */
+  /** Hex string (with/without separators, any letter case) or raw bytes. */
   uid: string | ArrayLike<number>;
-  /** Android `tag.techList`; bei Web NFC nicht vorhanden. */
+  /** Android `tag.techList`; not available with Web NFC. */
   techList?: readonly string[];
-  /** true, wenn die Bytes direkt aus Android `Tag.getId()` stammen (NfcV: LSB-first). */
+  /** true if the bytes come directly from Android `Tag.getId()` (NfcV: LSB-first). */
   isRawAndroidBytes?: boolean;
 }
 
 export interface NormalizedTag {
-  /** Kanonischer Schluessel `uid:<GROSSBUCHSTABEN-HEX>`. */
+  /** Canonical key `uid:<UPPERCASE-HEX>`. */
   tagKey: string;
   uidHex: string;
   byteLength: number;
@@ -43,7 +43,7 @@ const TECH_NDEF = 'android.nfc.tech.Ndef';
 const TECH_ISO_DEP = 'android.nfc.tech.IsoDep';
 const TECH_MIFARE_CLASSIC = 'android.nfc.tech.MifareClassic';
 
-/** backup.v1.schema.json: tagKey-Muster `uid:[0-9A-F]{8,20}` = 4 bis 10 Bytes. */
+/** backup.v1.schema.json: tagKey pattern `uid:[0-9A-F]{8,20}` = 4 to 10 bytes. */
 const MIN_UID_BYTES = 4;
 const MAX_UID_BYTES = 10;
 const NTAG_UID_BYTES = 7;
@@ -64,7 +64,7 @@ function toHex(uid: string | ArrayLike<number>): string | null {
 }
 
 function reverseBytes(hex: string): string {
-  return (hex.match(/../g) as string[]).reverse().join(''); // hex ist nicht leer und hat gerade Laenge
+  return (hex.match(/../g) as string[]).reverse().join(''); // hex is not empty and has an even length
 }
 
 function classify(
@@ -75,7 +75,7 @@ function classify(
   const byteLength = hex.length / 2;
   const isSlixL = hex.startsWith(profiles.tonieSlixLPrefixHex.toUpperCase());
   if (techList === undefined) {
-    // Web NFC liefert nur die Seriennummer: Ableitung aus Laenge und Praefix.
+    // Web NFC only delivers the serial number: derived from length and prefix.
     if (byteLength === NTAG_UID_BYTES) return 'NFC_A_NTAG';
     return isSlixL ? 'ISO_15693_SLIX_L' : 'UNKNOWN';
   }
@@ -91,9 +91,9 @@ function classify(
 }
 
 /**
- * Kanonische Tag-Normalisierung (Pflichtenheft 5.1): Byte-Order-Korrektur fuer NfcV, Bereinigung,
- * Praefix `uid:`, Random-UID-Erkennung und Chip-Klassifizierung. Liest ausschliesslich die UID.
- * Ungueltige Eingaben liefern ERR_NFC_UNSUPPORTED (der Katalog kennt keinen spezifischeren Code).
+ * Canonical tag normalization (spec 5.1): byte-order correction for NfcV, cleanup,
+ * `uid:` prefix, random UID detection and chip classification. Reads the UID only.
+ * Invalid inputs yield ERR_NFC_UNSUPPORTED (the catalog has no more specific code).
  */
 export function normalizeTag(input: TagUidInput, profiles: NfcProfiles): Result<NormalizedTag> {
   const parsed = toHex(input.uid);
@@ -119,7 +119,7 @@ export function normalizeTag(input: TagUidInput, profiles: NfcProfiles): Result<
   });
 }
 
-/** Zulassung: blockiert ISO-14443-3-Random-UIDs (z. B. EMV-Karten), wenn `nfc.rejectRandomUid08` aktiv ist. */
+/** Admission: blocks ISO 14443-3 random UIDs (e.g. EMV cards) when `nfc.rejectRandomUid08` is active. */
 export function admitTag(tag: NormalizedTag, rejectRandomUid08: boolean): Result<NormalizedTag> {
   if (rejectRandomUid08 && tag.isRandomUid) {
     return err(createError('ERR_NFC_RANDOM_UID', tag.tagKey));

@@ -125,7 +125,17 @@ export class OpfsCache {
       await writable.close(); // mandatory flush
       return ok(await handle.getFile());
     } catch (error) {
+      await this.discard(key);
       return err(mapDomError(error, 'storage'));
+    }
+  }
+
+  /** Removes a half-written entry. Best effort: the write error that led here is the one that is reported. */
+  private async discard(key: string): Promise<void> {
+    try {
+      await (await this.directory()).removeEntry(key);
+    } catch {
+      // Nothing left to clean up (or the cache itself is broken); the caller already reports the real error.
     }
   }
 

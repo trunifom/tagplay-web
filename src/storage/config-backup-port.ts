@@ -1,7 +1,8 @@
 import type { ConfigStore } from '../domain/config/config-store';
 import { deepMerge } from '../domain/config/merge';
-import { flattenLeaves, pickKeys } from '../domain/config/paths';
+import { deleteAtPath, flattenLeaves, pickKeys } from '../domain/config/paths';
 import {
+  DEVICE_LOCAL_SETTINGS,
   OVERRIDABLE_ROOTS,
   PROFILE_KIND,
   PROFILE_SCHEMA_VERSION,
@@ -19,7 +20,11 @@ const WEB_ONLY_ROOTS = OVERRIDABLE_ROOTS.filter((root) => !SHARED_SETTINGS_ROOTS
  */
 export function createConfigBackupPort(store: ConfigStore): BackupSettingsPort {
   return {
-    exportSharedOverrides: () => pickKeys(store.getSnapshot().overrides, SHARED_SETTINGS_ROOTS),
+    exportSharedOverrides: () => {
+      const shared = pickKeys(store.getSnapshot().overrides, SHARED_SETTINGS_ROOTS);
+      for (const path of DEVICE_LOCAL_SETTINGS) deleteAtPath(shared, path); // e.g. the PIN hash stays on the device
+      return shared;
+    },
 
     async importSharedOverrides(overrides, mode) {
       // In "replace" mode the store replaces ALL overrides; carry the web-only ones over explicitly.

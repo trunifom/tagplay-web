@@ -34,7 +34,7 @@ describe('composeBase / composeLayered (Stufe 1 und 2)', () => {
     expect(getAtPath(prod, 'features.enableTagSimulator')).toBe(false);
     expect(getAtPath(dev, 'debug.logLevel')).toBe('debug');
     expect(getAtPath(prod, 'debug.logLevel')).toBe('warn');
-    // unberuehrte Defaults bleiben erhalten
+    // untouched defaults are preserved
     expect(getAtPath(prod, 'debug.showTagInspector')).toBe(true);
     expect(getAtPath(prod, 'features.enableQrFallback')).toBe(true);
   });

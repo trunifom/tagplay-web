@@ -1,12 +1,12 @@
 import { UNSAFE_KEYS, isJsonObject } from '../json';
 import type { JsonObject, JsonValue } from '../json';
 
-/** Pfade sind Punkt-getrennt, z. B. "nfc.debounceMs". */
+/** Paths are dot-separated, e.g. "nfc.debounceMs". */
 function splitPath(path: string): string[] {
   return path.split('.');
 }
 
-/** Liefert nur eigene Eigenschaften (keine Prototype-Kette). */
+/** Returns own properties only (no prototype chain). */
 export function ownValue(obj: JsonObject, key: string): JsonValue | undefined {
   return Object.hasOwn(obj, key) ? obj[key] : undefined;
 }
@@ -20,11 +20,11 @@ export function getAtPath(root: JsonObject, path: string): JsonValue | undefined
   return current;
 }
 
-/** Setzt einen Wert, legt Zwischenobjekte an. Liefert false bei unsicheren/kollidierenden Pfaden. */
+/** Sets a value, creating intermediate objects. Returns false for unsafe/colliding paths. */
 export function setAtPath(root: JsonObject, path: string, value: JsonValue): boolean {
   const segments = splitPath(path);
   if (segments.some((segment) => UNSAFE_KEYS.has(segment))) return false;
-  const last = segments[segments.length - 1] as string; // split() liefert immer >= 1 Element
+  const last = segments[segments.length - 1] as string; // split() always returns >= 1 element
   let current = root;
   for (const segment of segments.slice(0, -1)) {
     const existing = ownValue(current, segment);
@@ -42,10 +42,10 @@ export function setAtPath(root: JsonObject, path: string, value: JsonValue): boo
   return true;
 }
 
-/** Entfernt einen Wert oder Teilbaum und raeumt dadurch leer gewordene Eltern auf. */
+/** Removes a value or subtree and thereby cleans up parents that became empty. */
 export function deleteAtPath(root: JsonObject, path: string): boolean {
   const segments = splitPath(path);
-  const last = segments[segments.length - 1] as string; // split() liefert immer >= 1 Element
+  const last = segments[segments.length - 1] as string; // split() always returns >= 1 element
   const trail: Array<{ parent: JsonObject; key: string; node: JsonObject }> = [];
   let current = root;
   for (const segment of segments.slice(0, -1)) {
@@ -63,7 +63,7 @@ export function deleteAtPath(root: JsonObject, path: string): boolean {
   return true;
 }
 
-/** Alle Blattpfade (Arrays zaehlen als Blaetter, leere Objekte erzeugen keine Eintraege). */
+/** All leaf paths (arrays count as leaves, empty objects produce no entries). */
 export function flattenLeaves(obj: JsonObject, prefix = ''): Array<[string, JsonValue]> {
   const leaves: Array<[string, JsonValue]> = [];
   for (const [key, value] of Object.entries(obj)) {
@@ -94,7 +94,7 @@ export function jsonEqual(a: JsonValue, b: JsonValue): boolean {
   return a === b;
 }
 
-/** Tiefe Kopie; gefaehrliche Schluessel werden verworfen. */
+/** Deep copy; dangerous keys are discarded. */
 export function cloneJson(value: JsonValue): JsonValue {
   if (Array.isArray(value)) return value.map(cloneJson);
   if (isJsonObject(value)) {

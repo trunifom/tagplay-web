@@ -145,6 +145,44 @@ describe('QrBarcodeAdapter', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
   };
 
+  it('concurrent start() calls share one camera start and one timer (double tap)', async () => {
+    adapter = build();
+    const [a, b] = await Promise.all([adapter.start(), adapter.start()]);
+    expect(a.ok && b.ok).toBe(true);
+    expect(camera.started).toBe(1);
+    adapter.stop();
+    expect(cleared).toEqual(['timer-1']);
+    expect(camera.stopped).toBeGreaterThan(0);
+  });
+
+  it('stop() while the camera is still starting wins: nothing keeps running', async () => {
+    adapter = build();
+    const pending = adapter.start();
+    adapter.stop();
+    expect((await pending).ok).toBe(true);
+    expect(adapter.isActive()).toBe(false);
+    expect(tick).toBeNull(); // no interval was created
+    expect(camera.stopped).toBeGreaterThan(0);
+  });
+
+  it('a code found after stop() is not reported', async () => {
+    let finish: (codes: Array<{ rawValue: string }>) => void = () => undefined;
+    detect.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    adapter = build();
+    adapter.onEvent((event) => events.push(event));
+    await adapter.start();
+    tick?.();
+    adapter.stop();
+    finish([{ rawValue: 'tagplay://uid/1A2B3C4D' }]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(events).toEqual([]);
+  });
+
   beforeEach(() => {
     settings = { qrScanIntervalMs: 250, qrFormats: ['qr_code'] };
     detect = vi.fn(async () => []);

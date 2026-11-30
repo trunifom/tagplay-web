@@ -11,7 +11,7 @@ export interface ParsedYouTubeUrl {
   videoId: string | null;
   playlistId: string | null;
   startSeconds: number | null;
-  /** Bereinigte URL: nur v, list und t bleiben erhalten (si und Tracking entfernt). */
+  /** Sanitized URL: only v, list and t are kept (si and tracking removed). */
   canonicalUrl: string;
 }
 
@@ -76,9 +76,9 @@ function build(
 }
 
 /**
- * Parst YouTube-/YouTube-Music-Links (watch?v=, youtu.be, shorts, embed, live, playlist?list=, v+list).
- * Nur Schemata aus `nfc.profiles.json` (allowedUrlSchemes) und bekannte YouTube-Hosts werden akzeptiert;
- * `si` und weitere Tracking-Parameter werden entfernt. Jede Ablehnung ist ERR_YT_INVALID_URL.
+ * Parses YouTube/YouTube Music links (watch?v=, youtu.be, shorts, embed, live, playlist?list=, v+list).
+ * Only schemes from `nfc.profiles.json` (allowedUrlSchemes) and known YouTube hosts are accepted;
+ * `si` and other tracking parameters are removed. Every rejection is ERR_YT_INVALID_URL.
  */
 export function parseYouTubeUrl(
   input: string,

@@ -2,6 +2,9 @@ import type { ActionType, TagAction } from '../actions/tag-action';
 import type { HistoryEntry, TagMapping } from '../backup/types';
 import type { ErrorCode } from '../errors';
 
+/** Longest allowed mapping name (library edit/assign and shared-link titles use the same limit). */
+export const MAX_LABEL_LENGTH = 80;
+
 /** Filter chips of the library (Pflichtenheft 7.3, tab 2). */
 export type LibraryFilter =
   'all' | 'audio' | 'video' | 'youtube_music' | 'youtube' | 'modifier' | 'broken';

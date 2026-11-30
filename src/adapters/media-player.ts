@@ -307,7 +307,13 @@ export class MediaPlayer {
     } catch (error) {
       // "AbortError" = interrupted by a newer load/pause: not a failure.
       if ((error as { name?: unknown }).name === 'AbortError') return ok(undefined);
-      return this.fail(mapDomError(error, 'media'));
+      // NotAllowedError here means "autoplay blocked" (no user activation yet), not a revoked folder permission.
+      // The error catalog has no dedicated code, so the technical detail keeps the real cause for the log.
+      const mapped = mapDomError(error, 'media');
+      const blocked = (error as { name?: unknown }).name === 'NotAllowedError';
+      return this.fail(
+        blocked ? { ...mapped, technicalDetail: 'autoplay blocked by the browser' } : mapped,
+      );
     }
   }
 
@@ -390,6 +396,9 @@ export class MediaPlayer {
 
   private reportPosition(finished: boolean): void {
     if (this.index < 0 || this.deps.onPosition === undefined) return;
+    // While a track is loading the element still reports 0 (resume position not yet applied): storing it
+    // would erase the saved resume point.
+    if (!finished && (this.status === 'loading' || this.status === 'error')) return;
     this.deps.onPosition({
       trackIndex: this.index,
       positionMs: finished ? 0 : Math.round(this.deps.element.currentTime * MS_PER_SECOND),

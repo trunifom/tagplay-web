@@ -1,7 +1,7 @@
 import type { LogLevel } from '../config/types';
 import type { ErrorCode, TagPlayError } from '../errors';
 
-/** Pflichtenheft 9.2: Ringpuffer der letzten 500 Ereignisse. */
+/** Spec 9.2: ring buffer of the last 500 events. */
 export const DEFAULT_LOG_CAPACITY = 500;
 const MAX_MESSAGE_LENGTH = 500;
 const MAX_CONTEXT_VALUE_LENGTH = 200;
@@ -11,7 +11,7 @@ const REDACTED_NUMBER = '[redacted-number]';
 
 const LEVEL_RANK: Record<LogLevel, number> = { error: 0, warn: 1, info: 2, debug: 3 };
 
-/** Woerter in Kontext-Schluesseln (camelCase/snake_case), deren Werte nie protokolliert werden. */
+/** Words in context keys (camelCase/snake_case) whose values are never logged. */
 const SENSITIVE_WORDS: ReadonlySet<string> = new Set([
   'pass',
   'password',
@@ -30,7 +30,7 @@ const SENSITIVE_WORDS: ReadonlySet<string> = new Set([
   'payload',
 ]);
 
-/** 13-19 Ziffern (ggf. mit Leerzeichen/Bindestrichen) = moegliche Kartennummer; UIDs ("uid:...") sind ausgenommen. */
+/** 13-19 digits (optionally with spaces/hyphens) = possible card number; UIDs ("uid:...") are excluded. */
 const CARD_NUMBER_PATTERN = /(?<!uid:)\b\d(?:[ -]?\d){12,18}\b/gi;
 
 export type LogValue = string | number | boolean | null;
@@ -45,7 +45,7 @@ export interface LogEntry {
 }
 
 export interface DiagnosticLoggerOptions {
-  /** Liefert die aktuelle Stufe (debug.logLevel) - Aenderungen wirken live. */
+  /** Returns the current level (debug.logLevel) - changes take effect live. */
   getLevel: () => LogLevel;
   now?: () => Date;
   /** Fixed ring-buffer size. Ignored when `getCapacity` is given. */
@@ -83,8 +83,8 @@ function sanitizeContext(context: LogContext): LogContext {
 }
 
 /**
- * Datensparsames, ringpufferbegrenztes Diagnoselog. Speichert keine Dateiinhalte, Passwoerter oder
- * Zahlungsdaten: sensible Schluessel und kartenaehnliche Zahlenfolgen werden geschwaerzt.
+ * Data-minimizing, ring-buffer-bounded diagnostic log. Stores no file contents, passwords or
+ * payment data: sensitive keys and card-like digit sequences are redacted.
  */
 export class DiagnosticLogger {
   private readonly getLevel: () => LogLevel;
@@ -136,7 +136,7 @@ export class DiagnosticLogger {
     this.log('debug', message, context);
   }
 
-  /** Protokolliert einen TagPlayError: recoverable -> warn, sonst error. */
+  /** Logs a TagPlayError: recoverable -> warn, otherwise error. */
   logError(error: TagPlayError, context: LogContext = {}): void {
     const message =
       error.technicalDetail === null ? error.code : `${error.code}: ${error.technicalDetail}`;
@@ -151,7 +151,7 @@ export class DiagnosticLogger {
     this.entries = [];
   }
 
-  /** Export fuer den Erweiterten Modus (Gate: features.enableDiagnosticLogExport liegt beim Aufrufer). */
+  /** Export for advanced mode (gate: features.enableDiagnosticLogExport is the caller's responsibility). */
   exportJson(): string {
     return JSON.stringify(
       {

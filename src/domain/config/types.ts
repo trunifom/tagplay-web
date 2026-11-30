@@ -24,7 +24,7 @@ export interface ThemeTokens {
   tilePalette?: string[];
 }
 
-/** Effektive, typisierte Konfiguration (Ergebnis des Merges aus Defaults, env und GUI-Overrides). */
+/** Effective, typed configuration (result of merging defaults, env and GUI overrides). */
 export interface EffectiveConfig {
   schemaVersion: 1;
   ui: {
@@ -209,10 +209,17 @@ export const SHARED_SETTINGS_ROOTS: readonly string[] = [
   'features',
 ];
 
+/**
+ * Settings that never leave the device: they are left out of settings profiles and JSON backups and ignored
+ * when such a file is imported. A 4-digit PIN has only 10 000 possibilities, so an exported hash could be
+ * brute-forced offline at once; and an imported hash would let a foreign file plant a known PIN.
+ */
+export const DEVICE_LOCAL_SETTINGS: readonly string[] = ['kids.pinHash'];
+
 /** Only these roots may be overridden via the GUI; themes/layout/nfcProfiles are code-only. */
 export const OVERRIDABLE_ROOTS: readonly string[] = [...SHARED_SETTINGS_ROOTS, 'pwa'];
 
-/** Einstellungsprofil (JSON). `overrides` hat dieselbe Form wie `settingsOverrides` im Backup v1. */
+/** Settings profile (JSON). `overrides` has the same shape as `settingsOverrides` in backup v1. */
 export const PROFILE_KIND = 'tagplay-config-profile';
 export const PROFILE_SCHEMA_VERSION = 1;
 

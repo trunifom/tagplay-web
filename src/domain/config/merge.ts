@@ -17,8 +17,8 @@ function mergeInto(target: JsonObject, source: JsonObject): void {
 }
 
 /**
- * ConfigMerger: deterministisches Deep-Merge mit fester Prioritaet (spaetere Schichten gewinnen).
- * Objekte werden rekursiv gemischt, Arrays und Skalare (inkl. null) ersetzt. Eingaben bleiben unveraendert.
+ * ConfigMerger: deterministic deep merge with fixed priority (later layers win).
+ * Objects are merged recursively, arrays and scalars (incl. null) are replaced. Inputs stay unchanged.
  */
 export function deepMerge(...layers: ReadonlyArray<JsonObject | undefined>): JsonObject {
   const result: JsonObject = {};

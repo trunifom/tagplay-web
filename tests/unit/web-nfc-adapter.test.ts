@@ -156,6 +156,35 @@ describe('WebNfcAdapter: scanning', () => {
   });
 });
 
+describe('WebNfcAdapter: double start and stop while starting', () => {
+  it('concurrent start() calls share one reader (a double tap must not leak a scan)', async () => {
+    const { adapter, readers } = setup();
+    const [a, b] = await Promise.all([adapter.start(), adapter.start()]);
+    expect(a.ok && b.ok).toBe(true);
+    expect(readers).toHaveLength(1);
+    adapter.stop();
+    expect(readers[0]?.signal?.aborted).toBe(true); // the one and only scan can be stopped
+  });
+
+  it('a new start works after the previous one finished or failed', async () => {
+    const { adapter, readers } = setup();
+    await adapter.start();
+    adapter.stop();
+    await adapter.start();
+    expect(readers).toHaveLength(2);
+  });
+
+  it('stop() while the scan is still starting wins: nothing stays active', async () => {
+    const { adapter, readers } = setup();
+    const pending = adapter.start();
+    adapter.stop();
+    expect((await pending).ok).toBe(true);
+    expect(adapter.isActive()).toBe(false);
+    expect(readers[0]?.signal?.aborted).toBe(true);
+    expect(readers[0]?.listenerCount()).toBe(0);
+  });
+});
+
 describe('WebNfcAdapter: stopping', () => {
   it('aborts the scan, detaches all listeners and stops delivering events', async () => {
     const { adapter, readers, events } = setup();

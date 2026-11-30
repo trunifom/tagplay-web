@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Retries: Windows meldet beim Loeschen frisch gelesener Dateien gelegentlich kurz ENOTEMPTY.
+  // Retries: when deleting freshly read files, Windows occasionally reports ENOTEMPTY briefly.
   fs.rmSync(tmpRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 

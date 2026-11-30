@@ -7,12 +7,12 @@ import { err, ok } from '../domain/result';
 import type { Result } from '../domain/result';
 import type { SettingsOverrideRow, TagPlayDb } from './db';
 
-/** Bildet IndexedDB-/Dexie-Fehler auf das kanonische Fehlermodell ab. */
+/** Maps IndexedDB/Dexie errors onto the canonical error model. */
 export function mapStorageError(error: unknown): TagPlayError {
   return mapDomError(error, 'storage');
 }
 
-/** Persistiert GUI-Overrides in IndexedDB (Tabelle settings_overrides). */
+/** Persists GUI overrides in IndexedDB (table settings_overrides). */
 export class DexieOverrideRepository implements OverrideRepository {
   private readonly db: TagPlayDb;
 
@@ -25,7 +25,7 @@ export class DexieOverrideRepository implements OverrideRepository {
       const rows = await this.db.settings_overrides.toArray();
       const overrides: JsonObject = {};
       for (const row of rows) {
-        // Zeilen mit unsicheren Pfaden (nur durch Manipulation moeglich) werden nie uebernommen.
+        // Rows with unsafe paths (only possible through tampering) are never accepted.
         setAtPath(overrides, row.path, row.value);
       }
       return ok(overrides);
@@ -40,7 +40,7 @@ export class DexieOverrideRepository implements OverrideRepository {
       value,
     }));
     try {
-      // Atomar: bei einem Fehler wird die Transaktion zurueckgerollt, der alte Stand bleibt erhalten.
+      // Atomic: on an error the transaction is rolled back and the old state is preserved.
       await this.db.transaction('rw', this.db.settings_overrides, async () => {
         await this.db.settings_overrides.clear();
         await this.db.settings_overrides.bulkPut(rows);

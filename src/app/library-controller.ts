@@ -2,7 +2,7 @@ import type { ExecutionContext } from '../domain/actions/registry';
 import type { TagAction } from '../domain/actions/tag-action';
 import type { HistoryEntry, TagMapping, TagVisual } from '../domain/backup/types';
 import { createError } from '../domain/errors';
-import { brokenMappingIds, defaultLabel } from '../domain/library/filter';
+import { MAX_LABEL_LENGTH, brokenMappingIds, defaultLabel } from '../domain/library/filter';
 import { err, ok } from '../domain/result';
 import type { Result } from '../domain/result';
 import type { HistoryListOptions } from '../storage/history-repository';
@@ -36,7 +36,6 @@ export interface LibraryControllerDeps {
 export type LibraryListener = () => void;
 
 const DEFAULT_BROKEN_CHECK_ROWS = 500;
-const MAX_LABEL_LENGTH = 80;
 
 const invalid = (detail: string) => err(createError('ERR_CONFIG_SCHEMA_INVALID', detail));
 

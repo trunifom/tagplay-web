@@ -1,7 +1,20 @@
 # Changelog
 
 ## [Unreleased]
+### Fixed
+- Review: Erweiterter Modus war mit `unlockSessionMinutes = 0` nie erreichbar (Gate bestanden, aber erneute Pruefung lehnte ab).
+- Review: Resume-Position des abgeloesten Titels wurde auf das neue Mapping geschrieben; Position waehrend des Ladens (0) ueberschrieb den Resume-Punkt.
+- Review: Fehlgeschlagener OPFS-Schreibvorgang hinterliess einen leeren Cache-Eintrag, der als Treffer geliefert wurde.
+- Review: Doppelter Start von Web NFC / QR leckte Reader bzw. Timer; Stop waehrend des Starts und Codes nach dem Stoppen wurden nicht beachtet.
+- Review: Schlummer-Timer blieb nach einem neuen Titel auf "finishing"; ladender Titel wurde bei Ablauf nicht gestoppt.
+- Review: Titel geteilter Links (120) ueberstieg das Label-Limit der Bibliothek (80); abgelehnte Eingaben sprangen im fokussierten Feld nicht zurueck.
+### Security
+- Review: Der PIN-Hash verlaesst das Geraet nicht mehr (Backup, Einstellungsprofil, Import ignoriert ihn); PBKDF2-Iterationszahl aus gespeicherten Daten ist auf 1.000.000 begrenzt.
+### Changed
+- Review: Aktualisierung der Bibliothek/Verlauf-Ansichten gebuendelt und im Kindermodus ausgesetzt; Importgroesse wird vor dem Einlesen geprueft; alle Code-Kommentare sind englisch.
 ### Added
+- Review: Bericht docs/project-management/07-code-review-bericht.md.
+- Review: Content Security Policy fuer den Produktions-Build (src/pwa/csp.ts, per Vite-Plugin in index.html); Offline-Test prueft, dass die App ohne CSP-Verletzungen laeuft.
 - P1-09: Offline-/PWA-Tests gegen den Produktions-Build (tests/e2e-prod, `npm run test:e2e:offline`): Manifest, Service Worker, Offline-Start, Share Target offline.
 - P1-09: JSON-v1-Export aus dem echten App-Ablauf (tests/e2e/backup-export.spec.ts) mit Schema-Validierung; Archiv docs/project-management/archiv (Sample fuer Phase 2).
 - P1-09: Realgeraete-Checkliste (docs/project-management/06-geraetetest-checkliste.md), `npm run verify:full`, Playbook 12.

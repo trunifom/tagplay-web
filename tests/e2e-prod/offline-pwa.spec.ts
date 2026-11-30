@@ -15,6 +15,24 @@ async function waitForServiceWorker(page: Page): Promise<void> {
     .toBe(true);
 }
 
+test('the production page ships a content security policy and the app runs without violations', async ({
+  page,
+}) => {
+  const violations: string[] = [];
+  page.on('console', (message) => {
+    if (/content security policy/i.test(message.text())) violations.push(message.text());
+  });
+  await page.goto('/');
+  const policy = await page
+    .locator('meta[http-equiv=Content-Security-Policy]')
+    .getAttribute('content');
+  expect(policy).toContain("script-src 'self'");
+  await expect(page.getByRole('tab', { name: /Start & Scan/ })).toBeVisible();
+  await page.getByRole('tab', { name: /Einstellungen/ }).click(); // render the other panels too
+  await page.getByRole('tab', { name: /Bibliothek/ }).click();
+  expect(violations).toEqual([]);
+});
+
 test('the manifest makes the app installable and declares the share target', async ({
   page,
   request,

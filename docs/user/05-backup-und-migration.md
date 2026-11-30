@@ -48,3 +48,6 @@ Exportiere das Backup, kopiere die Datei auf das andere Gerät und importiere si
 | „Die Datei ist kein gültiges TagPlay-Backup.“ | Falsche oder beschädigte Datei. |
 | „Dieses Backup stammt von einer neueren, nicht unterstützten Version.“ | Bitte die App aktualisieren. |
 | „Der Speicher ist voll.“ | Platz schaffen und erneut versuchen. |
+
+## Was nicht im Backup steht
+Die **Eltern-PIN** bleibt auf dem Geraet: Sie wird weder exportiert noch aus einer Datei uebernommen (auch nicht bei "Vollstaendig ersetzen" - die PIN dieses Geraetes bleibt erhalten). Nach einem Geraetewechsel setzt du die PIN in der Kindersicherung neu. Gleiches gilt fuer Einstellungsprofile.

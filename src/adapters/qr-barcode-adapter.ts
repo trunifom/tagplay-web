@@ -49,6 +49,8 @@ export class QrBarcodeAdapter implements TagInputSource {
   private detector: BarcodeDetectorLike | null = null;
   /** True while a detect() call is running; ticks are skipped meanwhile so slow devices do not pile up. */
   private busy = false;
+  private starting: Promise<Result<void>> | null = null;
+  private stopRequested = false;
 
   constructor(deps: QrBarcodeAdapterDeps) {
     this.deps = deps;
@@ -67,8 +69,18 @@ export class QrBarcodeAdapter implements TagInputSource {
     return this.emitter.subscribe(listener);
   }
 
-  async start(): Promise<Result<void>> {
-    if (this.timer !== null) return ok(undefined);
+  /** Concurrent calls share one start (a double tap must not leak a camera timer); stop() during it wins. */
+  start(): Promise<Result<void>> {
+    if (this.timer !== null) return Promise.resolve(ok(undefined));
+    if (this.starting !== null) return this.starting;
+    this.stopRequested = false;
+    this.starting = this.begin().finally(() => {
+      this.starting = null;
+    });
+    return this.starting;
+  }
+
+  private async begin(): Promise<Result<void>> {
     const { createDetector, camera } = this.deps;
     if (createDetector === undefined || camera === undefined) {
       return err(createError('ERR_NFC_UNSUPPORTED', 'QR scanning is not available'));
@@ -83,6 +95,11 @@ export class QrBarcodeAdapter implements TagInputSource {
       this.detector = null;
       return err(mapDomError(error, 'nfc'));
     }
+    if (this.stopRequested) {
+      camera.stop();
+      this.detector = null;
+      return ok(undefined);
+    }
     const setIntervalFn =
       this.deps.setIntervalFn ?? ((task, ms) => globalThis.setInterval(task, ms));
     this.timer = setIntervalFn(() => {
@@ -92,6 +109,7 @@ export class QrBarcodeAdapter implements TagInputSource {
   }
 
   stop(): void {
+    if (this.starting !== null) this.stopRequested = true;
     if (this.timer === null) return;
     const clearIntervalFn =
       this.deps.clearIntervalFn ?? ((handle) => globalThis.clearInterval(handle as number));
@@ -109,6 +127,8 @@ export class QrBarcodeAdapter implements TagInputSource {
     this.busy = true;
     try {
       const codes = await detector.detect(camera.source);
+      // stop() may have run while the frame was analysed: a code found afterwards must not trigger anything.
+      if (this.detector !== detector) return;
       for (const { rawValue } of codes) {
         const uid = parseTagplayQr(rawValue);
         if (uid === null) {

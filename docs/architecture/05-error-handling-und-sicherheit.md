@@ -24,6 +24,7 @@ flowchart LR
 | Offene Weiterleitung / Schema-Missbrauch bei Links | Allowlist fuer Schemata (`allowedUrlSchemes`) und Hosts, `canonicalUrl` wird neu aufgebaut, Zugangsdaten in URLs abgelehnt | youtube-url-parser.test.ts |
 | Secrets in Backups/Aktionen | Webhooks nur `https` ohne userinfo, `credentialRef` statt Secret | tag-action.test.ts |
 | Preisgabe sensibler Daten im Log | Schluessel-Schwaerzung (pin, password, token, card, content, ...), Kartennummer-Muster, Kuerzung; UIDs bleiben lesbar | diagnostic-logger.test.ts |
+| Eingeschleuster Code ueber Namen aus Tags, Dateien oder Links | Alle Texte per textContent (nie innerHTML); im Produktions-Build zusaetzlich eine Content Security Policy (src/pwa/csp.ts): nur eigene Skripte, kein eval, Frames nur YouTube-Embed-Hosts, object-src none | csp.test.ts, tests/e2e-prod (keine CSP-Verletzungen) |
 | Prototype Pollution ueber JSON | verbotene Schluessel in Merge, Pfaden, Repository und Sanitizer | P1-01-Tests |
 
 ## Randbedingungen

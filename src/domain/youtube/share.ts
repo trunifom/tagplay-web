@@ -1,4 +1,5 @@
 import { createError } from '../errors';
+import { MAX_LABEL_LENGTH } from '../library/filter';
 import { err, ok } from '../result';
 import type { Result } from '../result';
 import { parseYouTubeUrl } from './url-parser';
@@ -16,7 +17,7 @@ export interface ShareIntent {
 
 const URL_IN_TEXT = /https:\/\/[^\s<>"']+/i;
 /** Share sheets append the link to a sentence ("Watch this: https://..."); strip it for the title. */
-const MAX_TITLE_LENGTH = 120;
+const MAX_TITLE_LENGTH = MAX_LABEL_LENGTH;
 
 export function isShareTargetPath(pathname: string): boolean {
   return pathname === SHARE_TARGET_PATH || pathname === `${SHARE_TARGET_PATH}/`;

@@ -1,6 +1,6 @@
 import type { TagPlayError } from './errors';
 
-/** Ergebnis jeder fehlbaren Operation. Keine ungefangenen Exceptions, keine stummen catch-Bloecke. */
+/** Result of every fallible operation. No uncaught exceptions, no silent catch blocks. */
 export type Result<T, E = TagPlayError> =
   { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };
 

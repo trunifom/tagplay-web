@@ -156,3 +156,42 @@ describe('PIN and gate type management', () => {
     expect(setKidsSetting).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('without a remembered unlock session (unlockSessionMinutes = 0)', () => {
+  function withoutSession(): ParentalController {
+    const noSessionGate = new ParentalGate({
+      getSettings: () => ({
+        ...kids,
+        holdDurationMs: 3000,
+        maxFailedAttempts: 3,
+        lockoutSeconds: 10,
+        mathMaxOperand: 20,
+        unlockSessionMinutes: 0,
+      }),
+      nowMs: () => 0,
+      random: () => 0,
+      hasher: { hash: () => Promise.resolve('h'), verify: () => Promise.resolve(true) },
+    });
+    return new ParentalController({
+      gate: noSessionGate,
+      hasher: { hash: () => Promise.resolve('h'), verify: () => Promise.resolve(true) },
+      getSettings: () => ({ kids }),
+      setUiMode: setUiMode as never,
+      setKidsSetting: setKidsSetting as never,
+    });
+  }
+
+  it('a correct answer still opens the advanced mode (parents are not locked out)', async () => {
+    const parental = withoutSession();
+    const result = await parental.unlock(parental.challenge(), { type: 'math', answer: '4' });
+    expect(result.ok).toBe(true);
+    expect(setUiMode).toHaveBeenCalledWith('advanced');
+    expect(parental.needsChallenge()).toBe(true); // nothing is remembered: next time it asks again
+  });
+
+  it('the admin tag works as well', async () => {
+    const parental = withoutSession();
+    expect((await parental.unlockWithAdminTag()).ok).toBe(true);
+    expect(setUiMode).toHaveBeenCalledWith('advanced');
+  });
+});

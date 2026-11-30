@@ -37,7 +37,7 @@ export function composeBase(bundle: ProjectConfigBundle): JsonObject {
   });
 }
 
-/** Stufe 1 + 2: Defaults mit den Umgebungs-Overrides (env.dev.json / env.prod.json). */
+/** Stage 1 + 2: defaults with the environment overrides (env.dev.json / env.prod.json). */
 export function composeLayered(bundle: ProjectConfigBundle, environment: EnvironmentName): JsonObject {
   return deepMerge(composeBase(bundle), bundle.env[environment]);
 }
@@ -52,7 +52,7 @@ export function createSanitizeContext(layered: JsonObject): SanitizeContext {
   };
 }
 
-/** Typisierte Sicht; setzt voraus, dass die Eingabe den Build-Sync (validateBundle) bestanden hat. */
+/** Typed view; assumes the input passed the build sync (validateBundle). */
 export function toEffective(layered: JsonObject): EffectiveConfig {
   return layered as unknown as EffectiveConfig;
 }
@@ -67,8 +67,8 @@ function pickOverridableRoots(tree: JsonObject): JsonObject {
 }
 
 /**
- * Build-Sync-Regeln ohne Dateisystem: schemaVersion, Pflichtbereiche, Wertebereiche, env-Schluessel
- * und Debounce-Grenzen. Liefert lesbare Fehlertexte (leer = gueltig).
+ * Build sync rules without a file system: schemaVersion, required sections, value ranges, env keys
+ * and debounce limits. Returns readable error texts (empty = valid).
  */
 export function validateBundle(bundle: ProjectConfigBundle): string[] {
   const errors: string[] = [];
@@ -103,7 +103,7 @@ export function validateBundle(bundle: ProjectConfigBundle): string[] {
   }
 
   for (const issue of sanitizeOverrides(pickOverridableRoots(base), baseContext).issues) {
-    // technicalDetail ist bei Sanitizer-Fehlern immer "<pfad>: <grund>"
+    // technicalDetail is always "<path>: <reason>" for sanitizer errors
     const detail = String(issue.technicalDetail);
     const file = detail.startsWith('features.')
       ? 'features.flags.json'

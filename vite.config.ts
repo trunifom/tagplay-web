@@ -3,6 +3,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import fs from 'node:fs';
 import { configSyncPlugin } from './scripts/vite-plugin-config-sync.ts';
+import { cspString } from './src/pwa/csp.ts';
 import { createManifest } from './src/pwa/manifest.ts';
 
 interface ThemeFile {
@@ -19,6 +20,18 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(appVersion) },
   plugins: [
     configSyncPlugin(),
+    {
+      // Content Security Policy for production builds only (the dev server needs inline scripts for HMR).
+      name: 'tagplay-csp',
+      apply: 'build',
+      transformIndexHtml: () => [
+        {
+          tag: 'meta',
+          attrs: { 'http-equiv': 'Content-Security-Policy', content: cspString() },
+          injectTo: 'head-prepend',
+        },
+      ],
+    },
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',

@@ -359,3 +359,17 @@ describe('live updates', () => {
     );
   });
 });
+
+describe('a refused value snaps back even while the field has focus', () => {
+  it('pressing Enter with an out-of-range number shows the stored value again', async () => {
+    await mount();
+    document.body.append(root);
+    const input = field('nfc.debounceMs');
+    input.focus();
+    input.value = '10';
+    input.dispatchEvent(new Event('change')); // what Enter / leaving the field does
+    await flush();
+    expect(alertBox().textContent).toContain('500 bis 5000');
+    expect(input.value).toBe('2000');
+  });
+});

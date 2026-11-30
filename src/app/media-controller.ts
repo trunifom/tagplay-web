@@ -294,8 +294,7 @@ export class MediaController {
       kind: action.type === 'local_video' ? 'video' : 'audio',
       loadFile: () => Promise.resolve(ok(opened.value.file)),
     };
-    this.current = { type: 'file', mapping };
-    return this.player.playQueue([track], 0, startMs);
+    return this.startQueue({ type: 'file', mapping }, [track], 0, startMs);
   }
 
   /** Plays all audio files of a folder in order (or shuffled) and continues where the listener stopped. */
@@ -338,16 +337,32 @@ export class MediaController {
       : 0;
     const startMs = resumable ? action.resumePositionMs : 0;
 
-    this.current = {
+    const next: Current = {
       type: 'folder',
       mapping: await this.findMapping(context.tagKey),
       trackCount: tracks.length,
       resumable,
     };
-    return this.player.playQueue(tracks, startIndex, startMs);
+    return this.startQueue(next, tracks, startIndex, startMs);
   }
 
   // --- internals -----------------------------------------------------------------------------------
+
+  /**
+   * Starts a queue and only then switches `current` to its mapping. playQueue() first reports the position of
+   * the track that is being replaced; that report must still be stored on the OLD mapping. (savePosition reads
+   * `current` synchronously, so the order of these two statements is what makes the attribution correct.)
+   */
+  private startQueue(
+    next: Current,
+    tracks: readonly PlayerTrack[],
+    startIndex: number,
+    startMs: number,
+  ): Promise<Result<void>> {
+    const started = this.player.playQueue(tracks, startIndex, startMs);
+    this.current = next;
+    return started;
+  }
 
   private async findMapping(tagKey: string): Promise<TagMapping | null> {
     const found = await this.deps.mappings.getByTagKey(tagKey);
@@ -417,7 +432,8 @@ export class MediaController {
       this.deps.onIssue?.(hit.error);
       return file;
     }
-    if (hit.value !== null) return hit.value;
+    // An entry whose size differs from the source is a leftover of a failed write: treat it as a miss.
+    if (hit.value !== null && hit.value.size === file.size) return hit.value;
     const stored = await this.deps.cache.put(key, file);
     if (!stored.ok) {
       this.deps.onIssue?.(stored.error);

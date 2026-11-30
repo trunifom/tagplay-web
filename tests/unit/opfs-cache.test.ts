@@ -114,6 +114,14 @@ describe('OpfsCache.put / get', () => {
     expect(unwrap(await cache.get('unknown'))).toBeNull();
   });
 
+  it('removes the empty leftover of a failed write so it is never served as a cache hit', async () => {
+    opfs.files.set('k1', new File([], 'k1')); // what getFileHandle(create) leaves behind in real OPFS
+    opfs.failOn = 'write';
+    expect(errorCode(await cache.put('k1', media('a.mp3', 10)))).toBe('ERR_STORAGE_QUOTA_EXCEEDED');
+    expect(opfs.files.has('k1')).toBe(false);
+    expect(opfs.log).toContain('remove:k1');
+  });
+
   it('skips files above the per-file limit (live setting)', async () => {
     settings.maxFileBytes = 5;
     expect(unwrap(await cache.put('big', media('big.mp3', 10)))).toBeNull();

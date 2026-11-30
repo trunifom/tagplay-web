@@ -1,4 +1,4 @@
-import type { PlayerEvent } from '../adapters/media-player';
+import type { PlayerEvent, PlayerSnapshot } from '../adapters/media-player';
 import type { ActionExecutorRegistry } from '../domain/actions/registry';
 import type { PlaybackControlAction, SleepTimerAction } from '../domain/actions/tag-action';
 import type { EffectiveConfig, UiMode } from '../domain/config/types';
@@ -12,6 +12,7 @@ import type { Result } from '../domain/result';
 export interface ModifierPlayer {
   subscribe(listener: (event: PlayerEvent) => void): () => void;
   isActive(): boolean;
+  snapshot(): Pick<PlayerSnapshot, 'status'>;
   togglePause(): Promise<Result<void>>;
   pause(): Promise<Result<void>>;
   next(): Promise<Result<void>>;
@@ -63,6 +64,16 @@ export class ModifierController {
     });
     // When the track that was allowed to finish has ended (or playback stopped), the timer is done.
     deps.player.subscribe((event) => {
+      // A new track starts loading while the timer waits for the old one to end: the listener deliberately
+      // started something else, so the timer is over (otherwise it would stay "finishing" forever).
+      if (
+        event.type === 'state' &&
+        event.snapshot.status === 'loading' &&
+        this.sleepTimer.state().status === 'finishing'
+      ) {
+        this.sleepTimer.complete();
+        return;
+      }
       if (
         event.type === 'state' &&
         (event.snapshot.status === 'ended' || event.snapshot.status === 'idle')
@@ -139,6 +150,10 @@ export class ModifierController {
     }
     if (finishCurrentTrack)
       this.sleepTimer.complete(); // nothing is playing: nothing to wait for
-    else await player.pause();
+    else if (player.snapshot().status === 'loading') {
+      // pause() does nothing before playback has begun, the audio would start after the timer: stop instead.
+      player.stop();
+      this.sleepTimer.complete();
+    } else await player.pause();
   }
 }

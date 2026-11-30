@@ -2,8 +2,8 @@ import bundle from '../generated/project-config.json';
 import type { EnvironmentName, ProjectConfigBundle } from '../domain/config/types';
 
 /**
- * Vom Build-Sync (scripts/sync-config.ts) validiertes Abbild von config/*.json.
- * Die Datei entsteht bei predev/prebuild/typecheck bzw. durch das Vite-Plugin und ist nicht eingecheckt.
+ * Image of config/*.json validated by the build sync (scripts/sync-config.ts).
+ * The file is generated on predev/prebuild/typecheck or by the Vite plugin and is not checked in.
  */
 export const projectConfig = bundle as unknown as ProjectConfigBundle;
 

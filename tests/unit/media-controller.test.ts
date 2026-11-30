@@ -92,7 +92,7 @@ interface Harness {
   }>;
   report: (r: PositionReport) => void;
   mapping: TagMapping | null;
-  saved: { playback: Array<unknown>; folder: Array<[number, number]> };
+  saved: { playback: Array<unknown>; folder: Array<[number, number]>; ids: string[] };
   issues: TagPlayError[];
   cache: { get: ReturnType<typeof vi.fn>; put: ReturnType<typeof vi.fn> };
   player: {
@@ -100,6 +100,7 @@ interface Harness {
     pause: ReturnType<typeof vi.fn>;
     playResult: Result<void>;
     active: boolean;
+    beforePlay: () => void;
   };
   picker: ReturnType<typeof vi.fn>;
   addResult: { calls: number };
@@ -123,13 +124,15 @@ function build(
   }));
   const played: Harness['played'] = [];
   const issues: TagPlayError[] = [];
-  const saved: Harness['saved'] = { playback: [], folder: [] };
+  const saved: Harness['saved'] = { playback: [], folder: [], ids: [] };
   let report: (r: PositionReport) => void = () => undefined;
   const player = {
     togglePause: vi.fn(async () => ok(undefined)),
     pause: vi.fn(async () => ok(undefined)),
     playResult: ok(undefined) as Result<void>,
     active: false,
+    /** Runs at the start of playQueue, like the real player reporting the position of the replaced track. */
+    beforePlay: () => undefined as void,
   };
   const cache = {
     get: vi.fn(async () => ok(null)),
@@ -174,13 +177,15 @@ function build(
     },
     mappings: {
       getByTagKey: async () => ok(harness.mapping),
-      savePlaybackState: async (_id, state) => {
+      savePlaybackState: async (id, state) => {
         if (options.failSave === true) return err(createError('ERR_STORAGE_QUOTA_EXCEEDED'));
+        saved.ids.push(id);
         saved.playback.push(state);
         return ok(harness.mapping as TagMapping);
       },
-      saveFolderResume: async (_id, index, pos) => {
+      saveFolderResume: async (id, index, pos) => {
         if (options.failSave === true) return err(createError('ERR_STORAGE_QUOTA_EXCEEDED'));
+        saved.ids.push(id);
         saved.folder.push([index, pos]);
         return ok(harness.mapping as TagMapping);
       },
@@ -189,6 +194,7 @@ function build(
       report = hooks.onPosition;
       const port: PlayerPort = {
         playQueue: async (tracks, startIndex, startPositionMs) => {
+          player.beforePlay();
           played.push({ tracks, startIndex, startPositionMs });
           return player.playResult;
         },
@@ -419,8 +425,15 @@ describe('MediaController: playing a single file', () => {
 });
 
 describe('MediaController: OPFS cache is best effort', () => {
+  it('ignores a cached entry whose size differs (leftover of a failed write) and rewrites it', async () => {
+    const h = build({ roots: [rootHandle(library)] });
+    h.cache.get.mockResolvedValue(ok(new File([''], 'x.mp4', { type: 'video/mp4' })));
+    await h.controller.playFile(audio('Filme/clip.mp4'), ctx);
+    expect(h.cache.put).toHaveBeenCalledTimes(1);
+  });
+
   it('plays the cached copy when there is one', async () => {
-    const cached = new File(['cached'], 'cached.mp3');
+    const cached = new File(['v'], 'cached.mp3'); // same size (1 byte) as the source file: a valid hit
     const h = build({ roots: [rootHandle(library)] });
     h.cache.get.mockResolvedValueOnce(ok(cached));
     await h.controller.playFile(audio('Filme/clip.mp4'), ctx);
@@ -596,6 +609,33 @@ describe('MediaController: resume positions are saved', () => {
       [2, 0],
       [0, 0],
     ]);
+  });
+
+  it('stores the position of the REPLACED track on its own mapping, not on the new one', async () => {
+    const a = makeMapping({ tagKey: 'uid:04AAAAAAAAAAAA', action: audio('Filme/clip.mp4') });
+    const b = makeMapping({
+      tagKey: 'uid:04BBBBBBBBBBBB',
+      action: audio('Hoerspiele/Pumuckl/folge_01.mp3'),
+    });
+    const h = build({ roots: [rootHandle(library)], mapping: a });
+    await h.controller.playFile(audio('Filme/clip.mp4'), { tagKey: a.tagKey, triggeredBy: 'nfc' });
+    // Scanning tag B: the player first reports where A was stopped (12 s), then starts B.
+    h.mapping = b;
+    h.player.beforePlay = () => h.report({ trackIndex: 0, positionMs: 12_000, finished: false });
+    await h.controller.playFile(audio('Hoerspiele/Pumuckl/folge_01.mp3'), {
+      tagKey: b.tagKey,
+      triggeredBy: 'nfc',
+    });
+    h.player.beforePlay = () => undefined;
+    await flush();
+    expect(h.saved.ids).toEqual([a.id]);
+    expect(h.saved.playback).toEqual([
+      { lastPositionMs: 12_000, lastPlayedAt: '2026-11-30T09:00:00.000Z' },
+    ]);
+    // Later reports belong to B.
+    h.report({ trackIndex: 0, positionMs: 3000, finished: false });
+    await flush();
+    expect(h.saved.ids).toEqual([a.id, b.id]);
   });
 
   it('does not store folder progress for shuffled playback', async () => {

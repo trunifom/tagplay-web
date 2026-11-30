@@ -219,7 +219,7 @@ describe('subscribe', () => {
       throw new Error('listener kaputt');
     });
     store.subscribe(() => {
-      // Absichtlich kein Error-Objekt: Store muss auch beliebige Wurfwerte typisiert melden.
+      // Intentionally not an Error object: the store must also report arbitrary thrown values as typed errors.
       // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw 'kein Error-Objekt';
     });
@@ -454,5 +454,64 @@ describe('Profil-Export und -Import', () => {
     );
     expect(result.ok).toBe(false);
     expect(store.getSnapshot().effective.ui.mode).toBe('advanced');
+  });
+});
+
+describe('device-local settings (the PIN hash never leaves the device)', () => {
+  const HASH = 'pbkdf2-sha256$1000$c2FsdA==$aGFzaA==';
+
+  async function storeWithPin() {
+    const store = await createConfigStore({
+      project: loadBundle(),
+      environment: 'dev',
+      repository: new MemoryRepository(),
+    });
+    expect((await store.setOverride('kids.pinHash', HASH)).ok).toBe(true);
+    await store.setOverride('kids.maxVolumePercent', 50);
+    return store;
+  }
+
+  it('is left out of an exported profile, other kids settings stay', async () => {
+    const profile = (await storeWithPin()).exportProfile();
+    expect(JSON.stringify(profile)).not.toContain('pbkdf2');
+    expect(profile.overrides).toMatchObject({ kids: { maxVolumePercent: 50 } });
+  });
+
+  it('is ignored when a profile is imported (merge keeps the local hash)', async () => {
+    const store = await storeWithPin();
+    const result = await store.importProfile(
+      {
+        schemaVersion: 1,
+        kind: 'tagplay-config-profile',
+        overrides: { kids: { pinHash: 'pbkdf2-sha256$1$x$y', maxVolumePercent: 30 } },
+      },
+      'merge',
+    );
+    expect(result.ok && result.value.applied).toBe(1);
+    expect(store.getSnapshot().effective.kids.pinHash).toBe(HASH);
+    expect(store.getSnapshot().effective.kids.maxVolumePercent).toBe(30);
+  });
+
+  it('replace mode drops other settings but keeps the PIN of this device', async () => {
+    const store = await storeWithPin();
+    await store.importProfile(
+      { schemaVersion: 1, kind: 'tagplay-config-profile', overrides: {} },
+      'replace',
+    );
+    expect(store.getSnapshot().effective.kids.pinHash).toBe(HASH);
+    expect(store.getSnapshot().effective.kids.maxVolumePercent).toBe(75);
+  });
+
+  it('replace mode on a device without PIN does not create one from the file', async () => {
+    const store = await createConfigStore({
+      project: loadBundle(),
+      environment: 'dev',
+      repository: new MemoryRepository(),
+    });
+    await store.importProfile(
+      { schemaVersion: 1, kind: 'tagplay-config-profile', overrides: { kids: { pinHash: HASH } } },
+      'replace',
+    );
+    expect(store.getSnapshot().effective.kids.pinHash).toBeNull();
   });
 });

@@ -47,6 +47,10 @@ export class WebNfcAdapter implements TagInputSource {
     controller: AbortController;
     detach: () => void;
   } | null = null;
+  /** The start that is currently in flight (shared by concurrent start() calls). */
+  private starting: Promise<Result<void>> | null = null;
+  /** stop() was called while a start was in flight. */
+  private stopRequested = false;
 
   constructor(deps: WebNfcAdapterDeps) {
     this.deps = deps;
@@ -65,8 +69,21 @@ export class WebNfcAdapter implements TagInputSource {
     return this.emitter.subscribe(listener);
   }
 
-  async start(): Promise<Result<void>> {
-    if (this.session !== null) return ok(undefined); // already scanning
+  /**
+   * Starts listening. Calls while a start is already in flight share its result (a double tap must not create
+   * a second reader whose AbortController would be lost). A stop() during the start wins.
+   */
+  start(): Promise<Result<void>> {
+    if (this.session !== null) return Promise.resolve(ok(undefined)); // already scanning
+    if (this.starting !== null) return this.starting;
+    this.stopRequested = false;
+    this.starting = this.begin().finally(() => {
+      this.starting = null;
+    });
+    return this.starting;
+  }
+
+  private async begin(): Promise<Result<void>> {
     const createReader = this.deps.createReader;
     if (createReader === undefined || !this.deps.isSecureContext) {
       return err(
@@ -110,11 +127,18 @@ export class WebNfcAdapter implements TagInputSource {
       detach();
       return err(mapDomError(error, 'nfc'));
     }
+    if (this.stopRequested) {
+      // stop() was called while the permission prompt / scan start was pending: do not keep listening.
+      detach();
+      controller.abort();
+      return ok(undefined);
+    }
     this.session = { reader, controller, detach };
     return ok(undefined);
   }
 
   stop(): void {
+    if (this.starting !== null) this.stopRequested = true;
     const session = this.session;
     if (session === null) return;
     this.session = null;

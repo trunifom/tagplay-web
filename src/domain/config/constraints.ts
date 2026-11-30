@@ -2,7 +2,7 @@ import { isJsonObject } from '../json';
 import type { JsonObject, JsonValue } from '../json';
 import { getAtPath } from './paths';
 
-/** Teilmenge von JSON Schema, die fuer Einstellungswerte benoetigt wird. */
+/** Subset of JSON Schema needed for setting values. */
 export interface SchemaNode {
   type?: string | readonly string[];
   enum?: readonly unknown[];
@@ -21,7 +21,7 @@ export interface SchemaNode {
 }
 
 export interface ConstraintViolation {
-  /** "type" = falscher Typ/Struktur, "range" = Wert ausserhalb des erlaubten Bereichs. */
+  /** "type" = wrong type/structure, "range" = value outside the allowed range. */
   kind: 'type' | 'range';
   detail: string;
 }
@@ -90,7 +90,7 @@ export function checkConstraint(value: JsonValue, node: SchemaNode): ConstraintV
   return null;
 }
 
-/** Boolean-Einstellungen des Katalogs (Pflichtenheft 6.2), die das Schema nicht typisiert. */
+/** Boolean settings of the catalog (spec 6.2) that the schema does not type. */
 const BOOLEAN_SETTINGS: readonly string[] = [
   'ui.simple.showTrackTitles',
   'ui.simple.showCoverArt',
@@ -126,8 +126,8 @@ const BOOLEAN_SETTINGS: readonly string[] = [
 ];
 
 /**
- * Ergaenzende Typen und Wertebereiche aus dem Einstellungs-Katalog (Pflichtenheft 6.2), die
- * schemas/settings.v1.schema.json noch nicht abdeckt. Schluessel = Punkt-Pfad.
+ * Supplementary types and value ranges from the settings catalog (spec 6.2) that
+ * schemas/settings.v1.schema.json does not cover yet. Key = dot path.
  */
 export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   ...Object.fromEntries(BOOLEAN_SETTINGS.map((path) => [path, { type: 'boolean' }])),
@@ -182,7 +182,7 @@ export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   },
 };
 
-/** Grenzen, die zur Laufzeit aus der Konfiguration selbst stammen (nfc.profiles.json). */
+/** Limits that come from the configuration itself at runtime (nfc.profiles.json). */
 export function dynamicConstraintsFrom(layered: JsonObject): Record<string, SchemaNode> {
   const bounds = getAtPath(layered, 'nfcProfiles.debounceBoundsMs');
   if (!isJsonObject(bounds)) return {};

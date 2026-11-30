@@ -621,3 +621,45 @@ describe('MediaPlayer: sleep timer support and volume cap switch', () => {
     expect(element.volume).toBe(0.75);
   });
 });
+
+describe('MediaPlayer: positions are not reported while a track is loading', () => {
+  it('does not report 0 when a slow load is replaced (it would erase the saved resume point)', async () => {
+    let release: (file: File) => void = () => undefined;
+    const slow: PlayerTrack = {
+      title: 'slow',
+      subtitle: 'Album',
+      kind: 'audio',
+      loadFile: () =>
+        new Promise((resolve) => {
+          release = (file) => resolve(ok(file));
+        }),
+    };
+    void player.playQueue([slow], 0, 300_000); // resume at 5:00, but the file is still being read
+    await flush();
+    positions.length = 0;
+    await player.playQueue([track('fast')]); // another tag is scanned meanwhile
+    expect(positions.some((p) => p.positionMs === 0 && !p.finished && p.trackIndex === 0)).toBe(
+      false,
+    );
+    release(new File([new Uint8Array(1)], 'slow.mp3'));
+  });
+
+  it('stop() during loading reports nothing', async () => {
+    let release: (file: File) => void = () => undefined;
+    const slow: PlayerTrack = {
+      title: 'slow',
+      subtitle: 'Album',
+      kind: 'audio',
+      loadFile: () =>
+        new Promise((resolve) => {
+          release = (file) => resolve(ok(file));
+        }),
+    };
+    void player.playQueue([slow]);
+    await flush();
+    positions.length = 0;
+    player.stop();
+    expect(positions).toEqual([]);
+    release(new File([new Uint8Array(1)], 'slow.mp3'));
+  });
+});

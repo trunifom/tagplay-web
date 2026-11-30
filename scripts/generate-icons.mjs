@@ -1,5 +1,5 @@
-// Erzeugt die PWA-Icons (ohne Abhaengigkeiten) aus den Theme-Farben in config/ui.themes.json.
-// Aufruf: node scripts/generate-icons.mjs
+// Generates the PWA icons (dependency-free) from the theme colors in config/ui.themes.json.
+// Usage: node scripts/generate-icons.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -29,12 +29,12 @@ const chunk = (type, data) => {
   return Buffer.concat([length, body, crc]);
 };
 
-/** Play-Dreieck auf Vollflaechen-Hintergrund; `scale` verkleinert das Symbol (Maskable-Safe-Zone). */
+/** Play triangle on a full-bleed background; `scale` shrinks the symbol (maskable safe zone). */
 function renderIcon(size, scale) {
   const samples = 3;
   const half = size / 2;
   const radius = (size / 2) * scale * 0.55;
-  // Dreieck mit Spitze nach rechts, optisch zentriert
+  // Triangle pointing right, optically centered
   const a = [half - radius * 0.6, half - radius];
   const b = [half - radius * 0.6, half + radius];
   const c = [half + radius, half];
@@ -67,7 +67,7 @@ function renderIcon(size, scale) {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(size, 0);
   header.writeUInt32BE(size, 4);
-  header[8] = 8; // Bit-Tiefe
+  header[8] = 8; // Bit depth
   header[9] = 2; // RGB
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),

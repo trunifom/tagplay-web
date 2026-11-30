@@ -35,6 +35,8 @@ class FakePlayer implements ModifierPlayer {
     return () => undefined;
   }
   isActive = () => this.active;
+  status: PlayerSnapshot['status'] = 'playing';
+  snapshot = () => snap(this.status);
   togglePause = vi.fn(async () => {
     this.calls.push('toggle');
     return ok(undefined);
@@ -147,6 +149,26 @@ describe('sleep timer card', () => {
     player.emitProgress(); // other events do not complete it
     expect(controller.sleepTimer.state().status).toBe('finishing');
     player.emitStatus('ended');
+    expect(controller.sleepTimer.state().status).toBe('idle');
+  });
+
+  it('a new track loading while "finishing" ends the timer (the listener chose something else)', async () => {
+    player.active = true;
+    await registry.execute(sleepAction(1, true), ctx);
+    advance(MIN);
+    await flush();
+    expect(controller.sleepTimer.state().status).toBe('finishing');
+    player.emitStatus('loading');
+    expect(controller.sleepTimer.state().status).toBe('idle');
+  });
+
+  it('a track that is still loading at expiry is stopped (pause() would let it start later)', async () => {
+    player.active = true;
+    player.status = 'loading';
+    await registry.execute(sleepAction(1, false), ctx);
+    advance(MIN);
+    await flush();
+    expect(player.calls).toEqual(['stop']);
     expect(controller.sleepTimer.state().status).toBe('idle');
   });
 

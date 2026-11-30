@@ -19,7 +19,7 @@ export type ActionExecutor<T extends ActionType> = (
 
 type AnyExecutor = (action: TagAction, context: ExecutionContext) => Promise<Result<void>>;
 
-/** Kontext fuer das Mapping unerwarteter Exceptions je Aktionstyp. */
+/** Context for mapping unexpected exceptions per action type. */
 function errorContextFor(type: ActionType): ErrorContext {
   if (type === 'local_audio' || type === 'local_video' || type === 'local_folder_playlist') {
     return 'media';
@@ -29,8 +29,8 @@ function errorContextFor(type: ActionType): ErrorContext {
 }
 
 /**
- * ActionExecutorRegistry (Command-/Registry-Pattern): ordnet jedem Aktionstyp genau einen Executor zu.
- * Die Executor-Implementierungen folgen in P1-05 (Medien), P1-06 (YouTube/Mod-Karten) und spaeter (Webhooks).
+ * ActionExecutorRegistry (command/registry pattern): assigns exactly one executor to each action type.
+ * The executor implementations follow in P1-05 (media), P1-06 (YouTube/mod cards) and later (webhooks).
  */
 export class ActionExecutorRegistry {
   private readonly executors = new Map<ActionType, AnyExecutor>();
@@ -52,7 +52,7 @@ export class ActionExecutorRegistry {
     return this.executors.has(type);
   }
 
-  /** Fuehrt die Aktion aus. Wirft nie: unerwartete Exceptions werden gemappt, protokolliert und als Fehler geliefert. */
+  /** Executes the action. Never throws: unexpected exceptions are mapped, logged and returned as errors. */
   async execute(action: TagAction, context: ExecutionContext): Promise<Result<void>> {
     const executor = this.executors.get(action.type);
     if (executor === undefined) {

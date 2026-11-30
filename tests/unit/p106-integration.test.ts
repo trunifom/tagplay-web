@@ -80,6 +80,7 @@ beforeEach(async () => {
     player: {
       subscribe: () => () => undefined,
       isActive: () => false,
+      snapshot: () => ({ status: 'idle' as const }),
       togglePause: playback.togglePause,
       pause: playback.pause,
       next: () => Promise.resolve(ok(undefined)),

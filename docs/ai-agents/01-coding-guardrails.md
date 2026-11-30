@@ -6,3 +6,4 @@
 4. Keine stummen catch {} Bloecke - alle fehlbaren Operationen liefern typisierte Result<T, TagPlayError>.
 5. Keine hartcodierten Magiewerte - alle anpassbaren Parameter stammen aus ConfigStore (config/*.json + GUI-Overrides).
 6. Keine Umgehung von YouTube-Richtlinien (keine versteckten Embeds < 200x200 px, keine Audio/Video-Trennung).
+7. Nutzerdaten (Namen, Dateinamen, Links) nie per innerHTML ausgeben; nur textContent. Die Content Security Policy des Builds (src/pwa/csp.ts) darf nicht gelockert werden (kein unsafe-eval, keine fremden Skriptquellen); neue externe Quellen nur mit Begruendung und Test.

@@ -13,8 +13,8 @@ export function resolveThemeName(setting: ThemeSetting, prefersDark: boolean): T
 }
 
 /**
- * Theme-Engine: schreibt die Tokens aus ui.themes.json + Layout-/Simple-Mode-Einstellungen als
- * CSS-Variablen. Wird bei jeder Config-Aenderung erneut aufgerufen (Live-Update ohne Neustart).
+ * Theme engine: writes the tokens from ui.themes.json + layout/simple-mode settings as
+ * CSS variables. Called again on every config change (live update without restart).
  */
 export function applyTheme(root: HTMLElement, config: EffectiveConfig, prefersDark: boolean): void {
   const themeName = resolveThemeName(config.ui.theme, prefersDark);

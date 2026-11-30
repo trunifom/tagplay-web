@@ -10,7 +10,7 @@ import { readProjectConfig } from '../../scripts/sync-config';
 
 export const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 
-/** Liest die echten config/*.json des Repos (Single Source of Truth). */
+/** Reads the repo's real config/*.json (single source of truth). */
 export function loadBundle(): ProjectConfigBundle {
   const read = readProjectConfig(path.join(REPO_ROOT, 'config'));
   if (read.bundle === null) {
@@ -19,12 +19,12 @@ export function loadBundle(): ProjectConfigBundle {
   return read.bundle;
 }
 
-/** Tiefe Kopie des Bundles fuer mutierende Tests. */
+/** Deep copy of the bundle for mutating tests. */
 export function cloneBundle(bundle: ProjectConfigBundle): ProjectConfigBundle {
   return cloneJson(bundle as unknown as JsonObject) as unknown as ProjectConfigBundle;
 }
 
-/** In-Memory-Ersatz fuer das IndexedDB-Repository. */
+/** In-memory replacement for the IndexedDB repository. */
 export class MemoryRepository implements OverrideRepository {
   stored: JsonObject;
   failLoad = false;

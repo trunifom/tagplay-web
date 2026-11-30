@@ -3,8 +3,8 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 
 /**
- * Fuehrt den Build-Sync (scripts/sync-config-cli.ts) als Kindprozess aus. Dadurch importiert die
- * Vite-Konfiguration keinen TypeScript-Domaenencode und bleibt mit dem nativen Config-Loader kompatibel.
+ * Runs the build sync (scripts/sync-config-cli.ts) as a child process. This way the
+ * Vite config imports no TypeScript domain code and stays compatible with the native config loader.
  */
 function runSync(root: string): { ok: boolean; output: string } {
   const result = spawnSync(
@@ -18,8 +18,8 @@ function runSync(root: string): { ok: boolean; output: string } {
 }
 
 /**
- * Vite-Plugin: validiert config/*.json beim Start von Dev-Server/Build/Tests und bricht bei ungueltigen
- * Settingdateien sofort ab (Pflichtenheft 6.1). Im Dev-Server wird bei Aenderungen neu synchronisiert.
+ * Vite plugin: validates config/*.json on dev server/build/test startup and aborts immediately on invalid
+ * settings files (spec 6.1). In the dev server it re-syncs on changes.
  */
 export function configSyncPlugin(): Plugin {
   return {

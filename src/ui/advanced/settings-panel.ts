@@ -169,7 +169,7 @@ export function renderSettingsPanel(
         const number = Number(input.value);
         if (input.value.trim() === '' || !Number.isFinite(number)) {
           showText(T.invalidNumber);
-          refresh();
+          refresh(input);
           return;
         }
         if (
@@ -178,7 +178,7 @@ export function renderSettingsPanel(
           (control.integer && !Number.isInteger(number))
         ) {
           showText(T.outOfRange(control.min, control.max));
-          refresh();
+          refresh(input);
           return;
         }
         void apply(path, number);
@@ -198,7 +198,7 @@ export function renderSettingsPanel(
           numbers.some((n) => !Number.isInteger(n) || n < control.min || n > control.max)
         ) {
           showText(`${T.invalidList} ${T.outOfRange(control.min, control.max)}`);
-          refresh();
+          refresh(input);
           return;
         }
         void apply(path, numbers);
@@ -380,12 +380,14 @@ export function renderSettingsPanel(
   section.append(profile, resetAll);
 
   // --- live refresh -----------------------------------------------------------------------------------
-  function refresh(): void {
+  /** Re-reads all controls. `rejected` is a field whose input was just refused: it snaps back even if focused. */
+  function refresh(rejected?: HTMLElement): void {
     for (const row of rows) {
       const overridden = deps.store.isOverridden(row.entry.path);
       // Do not overwrite what the user is typing right now.
       const control = document.getElementById(`setting-${row.entry.path}`);
-      if (control === null || control !== document.activeElement) row.read();
+      if (control === null || control !== document.activeElement || control === rejected)
+        row.read();
       row.badge.hidden = !overridden;
       row.reset.hidden = !overridden;
       row.hint.textContent = overridden
@@ -399,7 +401,9 @@ export function renderSettingsPanel(
     }
     resetAll.hidden = !Object.keys(deps.store.getSnapshot().overrides).length;
   }
-  deps.store.subscribe(refresh);
+  deps.store.subscribe(() => {
+    refresh();
+  });
   refresh();
-  return { refresh };
+  return { refresh: () => refresh() };
 }

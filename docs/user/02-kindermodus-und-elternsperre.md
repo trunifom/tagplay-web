@@ -31,6 +31,7 @@ Tippe auf das Schloss. Je nach Einstellung:
 
 - **Zu viele Fehlversuche:** Nach 5 falschen Antworten ist die Sperre 30 Sekunden zu (einstellbar). Auch die richtige Antwort gilt dann nicht.
 - **Entsperrt bleiben:** Nach erfolgreichem Entsperren fragt TagPlay 10 Minuten lang nicht erneut (einstellbar, 0 = immer fragen). "Kindermodus starten" sperrt wieder.
+- **Elternsperre-Dauer 0:** Mit "Entsperrt bleiben = 0" fragt TagPlay bei jedem Wechsel; das Entsperren funktioniert trotzdem.
 - **PIN vergessen?** Wechsle die Elternsperre ueber einen Admin-Tag oder oeffne TagPlay-Einstellungen im Browser (App-Daten). Ohne gesetzte PIN faellt die Sperre automatisch auf die Rechenaufgabe zurueck.
 
 ## Schutzfunktionen (Karte "Kindersicherung")

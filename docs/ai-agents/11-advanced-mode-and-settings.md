@@ -32,3 +32,9 @@ Hinweis: Die Medienordner-Verwaltung steckt im Medien-Panel (Start-Tab), weil es
 - Der Simulator startet asynchron; Tests tippen "Auflegen" in `toPass` (siehe `scanNewTag`), dadurch koennen mehrere Verlaufszeilen entstehen.
 - `showSaveFilePicker` wird per `addInitScript` entfernt, damit Exporte als Download ankommen.
 - Rollen statt Labels nutzen (`getByRole('spinbutton', { name })`): Reset-Buttons tragen ebenfalls das Label der Einstellung.
+
+## Lehren aus dem Review (docs/project-management/07-code-review-bericht.md)
+- Reihenfolge zaehlt: erst die Aktion starten, die den alten Zustand meldet, dann den Zustand wechseln (siehe `MediaController.startQueue`).
+- Geraetelokale Geheimnisse stehen in `DEVICE_LOCAL_SETTINGS` (src/domain/config/types.ts) und duerfen nie in Exporte.
+- Start/Stop-Adapter: parallele `start()`-Aufrufe teilen sich einen Start; ein `stop()` waehrend des Starts gewinnt.
+- Listen-Aktualisierungen buendeln (ein Nachlauf) statt pro Ereignis neu zu laden.

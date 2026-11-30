@@ -666,3 +666,35 @@ describe('history panel', () => {
     expect(calls).toBe(1);
   });
 });
+
+describe('library panel: stale loads', () => {
+  it('an older, slower load never overwrites a newer result', async () => {
+    const root = document.createElement('div');
+    const old = [makeMapping({ label: 'Alt' })];
+    const fresh = [makeMapping({ label: 'Neu' })];
+    const releases: Array<() => void> = [];
+    const results = [old, fresh];
+    let call = 0;
+    const load = (): Promise<Result<LibrarySnapshot>> => {
+      const mine = results[call++] ?? fresh;
+      return new Promise((resolve) => {
+        releases.push(() => resolve(ok({ mappings: mine, brokenIds: new Set<string>() })));
+      });
+    };
+    const handle = renderLibraryPanel(root, {
+      load,
+      play: () => Promise.resolve(ok(undefined)),
+      edit: () => Promise.reject(new Error('unused')),
+      remove: () => Promise.resolve(ok(undefined)),
+      relink: () => undefined,
+      dialogRoot: root,
+    });
+    const second = handle.refresh(); // newer request
+    releases[1]?.(); // the newer one finishes first
+    await second;
+    releases[0]?.(); // the older one finishes late
+    await flush();
+    expect(root.textContent).toContain('Neu');
+    expect(root.textContent).not.toContain('Alt');
+  });
+});

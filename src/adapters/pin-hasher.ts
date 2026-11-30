@@ -3,6 +3,8 @@ import type { PinHasher } from '../domain/parental/pin';
 const ALGORITHM_TAG = 'pbkdf2-sha256';
 const SALT_BYTES = 16;
 const HASH_BITS = 256;
+/** Same upper bound as the setting pwa.parental.pinHashIterations. */
+const MAX_ITERATIONS = 1_000_000;
 
 /** Minimal subset of WebCrypto used here (also available in Node for tests). */
 export interface CryptoLike {
@@ -86,7 +88,9 @@ export class Pbkdf2PinHasher implements PinHasher {
   async verify(pin: string, stored: string): Promise<boolean> {
     const [tag, iterationText, saltText, hashText] = stored.split('$');
     const iterations = Number(iterationText);
-    if (tag !== ALGORITHM_TAG || !Number.isInteger(iterations) || iterations < 1) return false;
+    // The count comes from stored (possibly edited) data: an absurd value must not freeze the app.
+    if (tag !== ALGORITHM_TAG || !Number.isInteger(iterations)) return false;
+    if (iterations < 1 || iterations > MAX_ITERATIONS) return false;
     const salt = fromBase64(saltText ?? '');
     const expected = fromBase64(hashText ?? '');
     if (salt === null || expected === null) return false;

@@ -62,13 +62,19 @@ export class ParentalController {
   async unlock(challenge: GateChallenge, response: GateResponse): Promise<Result<void>> {
     const verified = await this.deps.gate.verify(challenge, response);
     if (!verified.ok) return verified;
-    return this.openAdvanced();
+    // The gate was just passed: switch directly. Re-checking needsChallenge() would lock parents out when
+    // pwa.parental.unlockSessionMinutes is 0 (no session is remembered).
+    return this.switchToAdvanced();
   }
 
   /** Opens the advanced mode without a challenge (unlock session valid, no gate configured or admin tag). */
   async openAdvanced(): Promise<Result<void>> {
     if (this.needsChallenge())
       return err(createError('ERR_PARENTAL_GATE_FAILED', 'gate not passed'));
+    return this.switchToAdvanced();
+  }
+
+  private async switchToAdvanced(): Promise<Result<void>> {
     const changed = await this.deps.setUiMode('advanced');
     return changed.ok ? ok(undefined) : changed;
   }
@@ -76,7 +82,7 @@ export class ParentalController {
   /** Admin NFC tag: unlocks at once, whatever the gate type is (Pflichtenheft 7.2, item 4). */
   async unlockWithAdminTag(): Promise<Result<void>> {
     this.deps.gate.unlock();
-    return this.openAdvanced();
+    return this.switchToAdvanced();
   }
 
   /** Starts the kids mode and locks the gate again. */

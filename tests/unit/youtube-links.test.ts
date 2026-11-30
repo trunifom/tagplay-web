@@ -238,7 +238,7 @@ describe('parseShareParams (Web Share Target)', () => {
         `?title=${'x'.repeat(500)}&url=${encodeURIComponent(`https://youtu.be/${ID}`)}`,
       ),
     );
-    expect(share.title).toHaveLength(120);
+    expect(share.title).toHaveLength(80); // the library label limit
   });
 
   it('rejects empty shares, foreign hosts, unsafe schemes and plain http', () => {

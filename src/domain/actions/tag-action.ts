@@ -83,11 +83,11 @@ export interface WebhookAction {
   method: string;
   timeoutMs: number;
   requiresConfirmation: boolean;
-  /** Verweis auf lokal gespeicherte Zugangsdaten - niemals Secrets im Tag oder Export. */
+  /** Reference to locally stored credentials - never secrets in the tag or export. */
   credentialRef?: string | null;
 }
 
-/** Diskriminierte Union ueber `type` (Pflichtenheft 5.2). */
+/** Discriminated union over `type` (spec 5.2). */
 export type TagAction =
   | LocalAudioAction
   | LocalVideoAction
@@ -115,7 +115,7 @@ type FieldKind =
 
 interface FieldRule {
   kind: FieldKind;
-  /** optional = Feld darf fehlen oder null sein. */
+  /** optional = the field may be missing or null. */
   optional?: boolean;
 }
 
@@ -217,8 +217,8 @@ function isValid(kind: FieldKind, value: unknown): boolean {
 }
 
 /**
- * Validiert eine Aktion aus Backup/Import/UI strukturell (Pflichtfelder, Typen, IDs, https-only Webhooks)
- * und liefert eine bereinigte Kopie ohne unbekannte Felder. Fehler: ERR_BACKUP_INVALID_JSON.
+ * Structurally validates an action from backup/import/UI (required fields, types, IDs, https-only webhooks)
+ * and returns a sanitized copy without unknown fields. Error: ERR_BACKUP_INVALID_JSON.
  */
 export function validateTagAction(raw: unknown): Result<TagAction> {
   const fail = (detail: string): Result<never> =>

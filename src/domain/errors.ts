@@ -1,6 +1,6 @@
 /**
- * Typisiertes Fehlermodell gemaess schemas/errors.v1.schema.json.
- * Die Codes und Kategorien muessen exakt zum geteilten Schema passen (siehe tests/unit/errors.test.ts).
+ * Typed error model according to schemas/errors.v1.schema.json.
+ * The codes and categories must match the shared schema exactly (see tests/unit/errors.test.ts).
  */
 export type ErrorCategory =
   'nfc' | 'media' | 'youtube' | 'storage' | 'backup' | 'config' | 'security';
@@ -47,9 +47,9 @@ export interface TagPlayError {
   readonly code: ErrorCode;
   readonly category: ErrorCategory;
   readonly recoverable: boolean;
-  /** i18n-Schluessel fuer die nutzerfreundliche Meldung (UI-Schicht loest ihn auf). */
+  /** i18n key for the user-friendly message (the UI layer resolves it). */
   readonly userMessageKey: string;
-  /** Nur fuer Diagnose/Log - niemals Dateiinhalte, Passwoerter oder Zahlungsdaten. */
+  /** For diagnostics/log only - never file contents, passwords or payment data. */
   readonly technicalDetail: string | null;
 }
 

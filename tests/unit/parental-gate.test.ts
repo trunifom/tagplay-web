@@ -238,3 +238,13 @@ describe('Pbkdf2PinHasher (real WebCrypto)', () => {
     }
   });
 });
+
+describe('Pbkdf2PinHasher: stored iteration counts are bounded', () => {
+  const hasher = new Pbkdf2PinHasher(webcrypto as unknown as CryptoLike, () => 1000);
+  it('refuses absurd counts at once instead of freezing the app', async () => {
+    const started = performance.now();
+    expect(await hasher.verify('1234', 'pbkdf2-sha256$2000000000$AAAA$AAAA')).toBe(false);
+    expect(await hasher.verify('1234', 'pbkdf2-sha256$1000001$AAAA$AAAA')).toBe(false);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+});

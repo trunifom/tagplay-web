@@ -480,11 +480,29 @@ async function main(): Promise<void> {
     play: (mapping) => library.play(mapping),
   });
   let brokenIds = new Set<string>();
+  // Refreshes are coalesced: scans and edits that arrive while a refresh runs cause exactly one more run
+  // afterwards (not one per event), and nothing runs in the kids view where these panels are hidden.
+  let libraryRefreshRunning = false;
+  let libraryRefreshPending = false;
   const refreshLibraryViews = async (): Promise<void> => {
-    const loaded = await library.load();
-    if (loaded.ok) brokenIds = loaded.value.brokenIds;
-    await Promise.all([libraryPanel.refresh(), historyPanel.refresh(), recentPanel.refresh()]);
+    if (config().ui.mode === 'simple') return; // refreshed when the advanced mode opens (see refresh())
+    if (libraryRefreshRunning) {
+      libraryRefreshPending = true;
+      return;
+    }
+    libraryRefreshRunning = true;
+    try {
+      do {
+        libraryRefreshPending = false;
+        const loaded = await library.load();
+        if (loaded.ok) brokenIds = loaded.value.brokenIds;
+        await Promise.all([libraryPanel.refresh(), historyPanel.refresh(), recentPanel.refresh()]);
+      } while (libraryRefreshPending);
+    } finally {
+      libraryRefreshRunning = false;
+    }
   };
+  let previousMode = config().ui.mode;
   library.subscribe(() => {
     void refreshLibraryViews();
   });
@@ -611,6 +629,8 @@ async function main(): Promise<void> {
     diagnosticsPanel.refresh();
     settingsPanel.refresh();
     const simple = snapshot.effective.ui.mode === 'simple';
+    if (previousMode === 'simple' && !simple) void refreshLibraryViews(); // panels were skipped meanwhile
+    previousMode = snapshot.effective.ui.mode;
     simpleRoot.hidden = !simple;
     advancedRoot.hidden = simple;
     if (simple) {

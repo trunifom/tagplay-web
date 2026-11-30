@@ -8,21 +8,21 @@ import { deepMerge } from './merge';
 import { cloneJson, deleteAtPath, flattenLeaves, getAtPath, jsonEqual, setAtPath } from './paths';
 import { composeLayered, createSanitizeContext, toEffective } from './project-config';
 import { sanitizeOverrides } from './sanitize';
-import { PROFILE_KIND, PROFILE_SCHEMA_VERSION } from './types';
+import { DEVICE_LOCAL_SETTINGS, PROFILE_KIND, PROFILE_SCHEMA_VERSION } from './types';
 import type { ConfigProfile, EffectiveConfig, EnvironmentName, ProjectConfigBundle } from './types';
 
-/** Persistenz der GUI-Overrides (IndexedDB in App 1). Fehler werden als Result gemeldet. */
+/** Persistence of the GUI overrides (IndexedDB in app 1). Errors are reported as a Result. */
 export interface OverrideRepository {
   load(): Promise<Result<JsonObject>>;
   save(overrides: JsonObject): Promise<Result<void>>;
 }
 
 export interface ConfigSnapshot {
-  /** Ergebnis des Merges: Defaults < env < GUI-Overrides. */
+  /** Result of the merge: defaults < env < GUI overrides. */
   readonly effective: EffectiveConfig;
-  /** Nur die Abweichungen von den Code-Defaults (Form wie `settingsOverrides` im Backup v1). */
+  /** Only the deviations from the code defaults (same shape as `settingsOverrides` in backup v1). */
   readonly overrides: JsonObject;
-  /** Beim Laden/Importieren verworfene Werte (Grenzwert-Fallback), fuer Warnbanner/Diagnose. */
+  /** Values discarded on load/import (limit fallback), for the warning banner/diagnostics. */
   readonly issues: readonly TagPlayError[];
 }
 
@@ -38,22 +38,22 @@ export interface ConfigStoreDeps {
   project: ProjectConfigBundle;
   environment: EnvironmentName;
   repository: OverrideRepository;
-  /** Uhr-Injektion fuer deterministische Tests. */
+  /** Clock injection for deterministic tests. */
   now?: () => Date;
-  /** Diagnose-Hook (z. B. DiagnosticLogger ab P1-02): erhaelt jeden gemeldeten Fehler. */
+  /** Diagnostics hook (e.g. DiagnosticLogger from P1-02): receives every reported error. */
   onIssue?: (issue: TagPlayError) => void;
 }
 
 export interface ConfigStore {
   getSnapshot(): ConfigSnapshot;
-  /** Registriert einen Listener fuer Live-Updates; liefert die Abmelde-Funktion. */
+  /** Registers a listener for live updates; returns the unsubscribe function. */
   subscribe(listener: ConfigListener): () => void;
   setOverride(path: string, value: JsonValue): Promise<Result<ConfigSnapshot>>;
-  /** Setzt einen Parameter ("nfc.debounceMs") oder eine ganze Kategorie ("nfc") auf den Default zurueck. */
+  /** Resets a parameter ("nfc.debounceMs") or a whole category ("nfc") to its default. */
   resetOverride(path: string): Promise<Result<ConfigSnapshot>>;
   resetAll(): Promise<Result<ConfigSnapshot>>;
   isOverridden(path: string): boolean;
-  /** Wert unterhalb der GUI-Ebene (Defaults + env) - Basis der Abweichungsmarkierung. */
+  /** Value below the GUI layer (defaults + env) - basis of the deviation marker. */
   getDefault(path: string): JsonValue | undefined;
   exportProfile(): ConfigProfile;
   importProfile(raw: unknown, mode: ImportMode): Promise<Result<ImportReport>>;
@@ -79,14 +79,14 @@ export async function createConfigStore(deps: ConfigStoreDeps): Promise<ConfigSt
     issues,
   });
 
-  /** Overrides, die dem Default entsprechen, sind keine Abweichung und werden nicht gespeichert. */
+  /** Overrides equal to the default are not a deviation and are not stored. */
   const pruneDefaults = (overrides: JsonObject): void => {
     for (const [path, value] of flattenLeaves(overrides)) {
       if (jsonEqual(getAtPath(layered, path) as JsonValue, value)) deleteAtPath(overrides, path);
     }
   };
 
-  // Start: gespeicherte Overrides laden; bei Fehlern sicher auf Defaults zurueckfallen.
+  // Startup: load stored overrides; on errors fall back safely to the defaults.
   const loaded = await deps.repository.load();
   const startIssues: TagPlayError[] = [];
   let startOverrides: JsonObject = {};
@@ -110,13 +110,13 @@ export async function createConfigStore(deps: ConfigStoreDeps): Promise<ConfigSt
     }
   };
 
-  // Schreibzugriffe laufen strikt nacheinander (kein Lost Update bei schnellen GUI-Aenderungen).
+  // Writes run strictly one after another (no lost update on rapid GUI changes).
   let tail: Promise<unknown> = Promise.resolve();
   const exclusive = <T>(task: () => Promise<T>): Promise<T> => {
     const run = tail.then(task);
     tail = run.then(
       () => undefined,
-      () => undefined, // Fehler erreicht den Aufrufer ueber `run`; die Queue bleibt benutzbar.
+      () => undefined, // The error reaches the caller via `run`; the queue stays usable.
     );
     return run;
   };
@@ -128,7 +128,7 @@ export async function createConfigStore(deps: ConfigStoreDeps): Promise<ConfigSt
     const saved = await deps.repository.save(next);
     if (!saved.ok) {
       report(saved.error);
-      return err(saved.error); // Rollback: state bleibt unveraendert
+      return err(saved.error); // Rollback: state stays unchanged
     }
     state = snapshotOf(next, issues);
     notify();
@@ -182,12 +182,16 @@ export async function createConfigStore(deps: ConfigStoreDeps): Promise<ConfigSt
       return value === undefined ? undefined : cloneJson(value);
     },
 
-    exportProfile: () => ({
-      schemaVersion: PROFILE_SCHEMA_VERSION,
-      kind: PROFILE_KIND,
-      exportedAt: now().toISOString(),
-      overrides: cloneJson(state.overrides) as JsonObject,
-    }),
+    exportProfile: () => {
+      const overrides = cloneJson(state.overrides) as JsonObject;
+      for (const path of DEVICE_LOCAL_SETTINGS) deleteAtPath(overrides, path); // never leaves the device
+      return {
+        schemaVersion: PROFILE_SCHEMA_VERSION,
+        kind: PROFILE_KIND,
+        exportedAt: now().toISOString(),
+        overrides,
+      };
+    },
 
     importProfile: (raw, mode) =>
       exclusive(async () => {
@@ -206,7 +210,15 @@ export async function createConfigStore(deps: ConfigStoreDeps): Promise<ConfigSt
           return err(createError('ERR_BACKUP_INVALID_JSON', 'overrides must be an object'));
         }
         const sanitized = sanitizeOverrides(raw['overrides'], context);
+        // Device-local secrets are never taken from a file; "replace" keeps the ones already on this device.
+        for (const path of DEVICE_LOCAL_SETTINGS) deleteAtPath(sanitized.clean, path);
         const next = mode === 'replace' ? sanitized.clean : deepMerge(state.overrides, sanitized.clean);
+        if (mode === 'replace') {
+          for (const path of DEVICE_LOCAL_SETTINGS) {
+            const current = getAtPath(state.overrides, path);
+            if (current !== undefined) setAtPath(next, path, current);
+          }
+        }
         pruneDefaults(next);
         const committed = await commit(next, sanitized.issues);
         if (!committed.ok) return err(committed.error);

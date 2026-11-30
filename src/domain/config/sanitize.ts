@@ -7,7 +7,7 @@ import type { SchemaNode } from './constraints';
 import { cloneJson, ownValue, setAtPath } from './paths';
 
 export interface SanitizeContext {
-  /** Wert-Referenz unterhalb der GUI-Ebene (Defaults + env): bestimmt Schluessel und Typen. */
+  /** Value reference below the GUI layer (defaults + env): determines keys and types. */
   reference: JsonObject;
   /** settings.v1.schema.json */
   schema: SchemaNode;
@@ -17,7 +17,7 @@ export interface SanitizeContext {
 }
 
 export interface SanitizeResult {
-  /** Nur gueltige Overrides. Ungueltige Werte fehlen -> effektiv gilt der Wert der unteren Ebene (Fallback). */
+  /** Valid overrides only. Invalid values are missing -> the lower layer value applies (fallback). */
   clean: JsonObject;
   issues: TagPlayError[];
 }
@@ -32,7 +32,7 @@ function toPrimitive(raw: unknown): JsonPrimitive | undefined {
   return undefined;
 }
 
-/** Wandelt Blattwerte in JSON um; undefined = nicht darstellbar (Objekt, Funktion, NaN, ...). */
+/** Converts leaf values to JSON; undefined = not representable (object, function, NaN, ...). */
 function toJsonLeaf(raw: unknown): JsonValue | undefined {
   if (Array.isArray(raw)) {
     const items: JsonPrimitive[] = [];
@@ -66,8 +66,8 @@ function constraintNodes(path: string, ctx: SanitizeContext): SchemaNode[] {
 }
 
 /**
- * Prueft partielle Overrides gegen Referenz, Schema und Wertebereiche. Ungueltige Werte werden
- * verworfen (-> Grenzwert-Fallback auf die untere Ebene) und als typisierte Fehler gemeldet.
+ * Checks partial overrides against reference, schema and value ranges. Invalid values are
+ * discarded (-> limit fallback to the lower layer) and reported as typed errors.
  */
 export function sanitizeOverrides(input: unknown, ctx: SanitizeContext): SanitizeResult {
   const clean: JsonObject = {};

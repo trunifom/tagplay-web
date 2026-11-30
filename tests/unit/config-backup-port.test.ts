@@ -80,3 +80,18 @@ describe('createConfigBackupPort.importSharedOverrides', () => {
     expect(errorCode(result)).toBe('ERR_STORAGE_QUOTA_EXCEEDED');
   });
 });
+
+describe('config backup port: the PIN hash stays on the device', () => {
+  it('is not part of the exported shared overrides', async () => {
+    const store = await createConfigStore({
+      project: loadBundle(),
+      environment: 'dev',
+      repository: new MemoryRepository(),
+    });
+    await store.setOverride('kids.pinHash', 'pbkdf2-sha256$1000$c2FsdA==$aGFzaA==');
+    await store.setOverride('kids.maxVolumePercent', 40);
+    const exported = createConfigBackupPort(store).exportSharedOverrides();
+    expect(JSON.stringify(exported)).not.toContain('pbkdf2');
+    expect(exported).toMatchObject({ kids: { maxVolumePercent: 40 } });
+  });
+});

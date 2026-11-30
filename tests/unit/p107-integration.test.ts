@@ -131,6 +131,7 @@ describe('kids mode and parental gate', () => {
       player: {
         subscribe: () => () => undefined,
         isActive: () => false,
+        snapshot: () => ({ status: 'idle' as const }),
         togglePause: () => Promise.resolve(ok(undefined)),
         pause: () => Promise.resolve(ok(undefined)),
         next: () => Promise.resolve(ok(undefined)),
