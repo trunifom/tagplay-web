@@ -150,6 +150,35 @@ export class MappingRepository {
     );
   }
 
+  /**
+   * Stores where a folder playlist stopped (track index + position inside the track). Like
+   * `savePlaybackState` this does not change `updatedAt`, so listening never makes a mapping look newer.
+   */
+  saveFolderResume(
+    id: string,
+    trackIndex: number,
+    positionMs: number,
+  ): Promise<Result<TagMapping>> {
+    return guardResult(() =>
+      this.db.transaction('rw', this.db.mappings, async () => {
+        const current = await this.db.mappings.get(id);
+        if (current === undefined) return notFound(id);
+        if (current.action.type !== 'local_folder_playlist') {
+          return err(
+            createError('ERR_CONFIG_SCHEMA_INVALID', `mapping is not a folder playlist: ${id}`),
+          );
+        }
+        const checked = validateMapping({
+          ...current,
+          action: { ...current.action, resumeTrackIndex: trackIndex, resumePositionMs: positionMs },
+        });
+        if (!checked.ok) return checked;
+        await this.db.mappings.put(checked.value);
+        return ok(checked.value);
+      }),
+    );
+  }
+
   /** Deletes a mapping. Resolves to `false` when there was nothing to delete (idempotent). */
   delete(id: string): Promise<Result<boolean>> {
     return guard(async () => {

@@ -1,0 +1,64 @@
+# Lokale Medien: FSA, OPFS, Player und Media Session (TagPlay Web)
+
+## Überblick
+
+```mermaid
+flowchart LR
+  subgraph Domain
+    PATH["path / library<br/>Pfade, Typ, Sortierung"]
+    PERM["permission<br/>read-only Zustandsmaschine"]
+  end
+  subgraph Adapters
+    FSA["fsa-adapter<br/>Picker, Scan, Resolve"]
+    OPFS["OpfsCache"]
+    PLAYER["MediaPlayer<br/>Queue · Resume · URL-Cleanup"]
+    SESSION["MediaSessionAdapter"]
+  end
+  CTRL["MediaController<br/>(src/app)"]
+  PIPE["ScanPipeline"] -->|"execute(local_*)"| CTRL
+  CTRL --> FSA --> PERM
+  CTRL --> PATH
+  CTRL --> OPFS
+  CTRL --> PLAYER --> SESSION
+  CTRL -.->|"Resume"| DB[("IndexedDB")]
+  UI["Media-Panel"] --> CTRL
+  UI --> PLAYER
+```
+
+## Ablauf: Tag startet eine Datei
+
+```mermaid
+sequenceDiagram
+  participant P as ScanPipeline
+  participant C as MediaController
+  participant F as FSA (read-only)
+  participant O as OPFS-Cache
+  participant M as MediaPlayer
+  P->>C: execute(local_audio)
+  C->>F: ensureAccess(read) je Medienordner
+  C->>F: resolveFileHandle(relativePath) + getFile()
+  C->>O: get/put (best effort)
+  C->>M: playQueue([track], 0, resumeMs)
+  M-->>C: onPosition (Intervall/Pause/Ende)
+  C->>DB: savePlaybackState (ohne updatedAt)
+```
+
+## Entscheidungen
+| Thema | Entscheidung |
+| --- | --- |
+| Zugriff | nur `mode: 'read'`; Berechtigung vor jedem Zugriff neu geprüft (ADR-009) |
+| Pfade | selbst gebaute `relativePath`, nie `resolve()`; Segment-Validierung gegen Path Traversal |
+| Mehrere Ordner | Suche in allen Medienordnern (neuester zuerst), Berechtigungsfehler hat Vorrang |
+| Cache | OPFS nur für kleine Dateien, älteste zuerst verdrängt, Cache-Fehler blockieren nie |
+| Player | ein `<video>`-Element für Audio und Video; Lazy-Loading pro Track; URL-Freigabe in jedem Pfad |
+| Resume | ändert `updatedAt` nicht; bei Shuffle kein Ordner-Resume |
+| Scan-Pipeline | `isActive()` entscheidet zwischen Toggle und Neustart (ADR-009) |
+
+## Grenzen des Browsers (ehrlich dokumentiert)
+- Der Medienordner-Zugriff bleibt über Neustarts als Handle erhalten, die **Berechtigung** wird aber oft wieder `prompt`. Das löst "Zugriff erneuern" per Klick oder die Berechtigungsanfrage beim NFC-Scan aus.
+- Chrome ohne Gerät-Display: Wiedergabe im Hintergrund hängt von der PWA/Browser-Einstellung ab; lokale Dateien funktionieren am zuverlässigsten (Pflichtenheft 2.2).
+- `showDirectoryPicker` gibt es nur in Chromium; ohne ihn zeigt die UI einen Hinweis.
+- Headset-Abziehen pausiert das Betriebssystem, nicht die App.
+
+## Qualitätsnachweise
+Pfad-Sicherheit, Berechtigungs-Matrix, `AbortError`, Scan-Grenzen, OPFS-Eviction und `close()`, Player-Zustandsautomat inkl. veralteter Ladevorgänge und URL-Freigabe, Media-Session-Handler und Positionsregeln, Controller-Resume, sowie ein End-to-End-Test mit echter IndexedDB.

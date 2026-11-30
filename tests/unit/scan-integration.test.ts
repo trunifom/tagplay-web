@@ -60,7 +60,11 @@ beforeEach(async () => {
     mappings: services.mappings,
     history: services.history,
     executor: registry,
-    playback: { togglePause: async () => ok(undefined), pause: async () => ok(undefined) },
+    playback: {
+      togglePause: async () => ok(undefined),
+      pause: async () => ok(undefined),
+      isActive: () => true,
+    },
     nowMs: () => clockMs,
   });
   outcomes = [];

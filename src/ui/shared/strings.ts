@@ -136,3 +136,38 @@ export const SCAN_TEXT = {
   simulatorCustomPlaceholder: 'z. B. 04:85:C8:5A:40:2B:80',
   simulatorCustomTap: 'UID auflegen',
 } as const;
+
+/** Static UI texts of the media panel (folders and mini player). */
+export const MEDIA_TEXT = {
+  title: 'Medien',
+  foldersTitle: 'Medienordner',
+  foldersHint:
+    'TagPlay liest Dateien aus diesen Ordnern. Der Zugriff ist rein lesend, es wird nichts verändert oder hochgeladen.',
+  noFolders: 'Noch kein Ordner gewählt. Wähle den Ordner mit deinen Hörspielen und Videos.',
+  addFolder: 'Medienordner wählen',
+  pickerUnsupported:
+    'Dein Browser kann keine Ordner auswählen. Nutze Chrome (ab Version 132) auf Android oder am Computer.',
+  accessGranted: 'Zugriff erlaubt',
+  accessPrompt: 'Zugriff abgelaufen',
+  accessDenied: 'Zugriff gesperrt',
+  accessUnknown: 'Zugriff nicht prüfbar',
+  renewAccess: 'Zugriff erneuern',
+  removeFolder: 'Entfernen',
+  folderAdded: (name: string): string => `Ordner „${name}“ hinzugefügt.`,
+  folderRemoved: 'Ordner entfernt.',
+  accessRenewed: 'Zugriff erneuert.',
+  playerTitle: 'Player',
+  nothingPlaying: 'Es läuft gerade nichts.',
+  statusLoading: 'Lädt …',
+  statusPlaying: 'Spielt',
+  statusPaused: 'Pausiert',
+  statusEnded: 'Beendet',
+  statusError: 'Fehler',
+  previous: 'Vorheriger Titel',
+  next: 'Nächster Titel',
+  back: (seconds: number): string => `${seconds} Sekunden zurück`,
+  forward: (seconds: number): string => `${seconds} Sekunden vor`,
+  play: 'Abspielen',
+  pause: 'Pause',
+  position: 'Position',
+} as const;

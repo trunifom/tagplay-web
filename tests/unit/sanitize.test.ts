@@ -242,3 +242,49 @@ describe('sanitizeOverrides: web-only pwa settings', () => {
     expect(codes({ pwa: { input: { unknownKey: 1 } } })).toEqual(['ERR_CONFIG_SCHEMA_INVALID']);
   });
 });
+
+describe('sanitizeOverrides: pwa.media settings', () => {
+  it('accepts valid media overrides', () => {
+    const input = {
+      pwa: {
+        media: {
+          audioExtensions: ['mp3', 'flac'],
+          folderScanMaxDepth: 8,
+          folderScanMaxFiles: 500,
+          opfsCacheEnabled: false,
+          opfsCacheMaxFileMb: 10.5,
+          positionStateMinDurationSec: 0,
+          defaultSortMode: 'name_desc',
+        },
+      },
+    };
+    expect(sanitizeOverrides(input, ctx)).toEqual({ clean: input, issues: [] });
+  });
+
+  it('rejects invalid media values', () => {
+    expect(codes({ pwa: { media: { audioExtensions: [] } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { media: { audioExtensions: ['MP3'] } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { media: { videoExtensions: [1] } } })).toEqual([
+      'ERR_CONFIG_SCHEMA_INVALID',
+    ]);
+    expect(codes({ pwa: { media: { folderScanMaxDepth: 0 } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { media: { folderScanMaxFiles: 5 } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { media: { opfsCacheMaxFileMb: 0 } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { media: { defaultSortMode: 'random' } } })).toEqual([
+      'ERR_CONFIG_VALUE_OUT_OF_RANGE',
+    ]);
+    expect(codes({ pwa: { media: { opfsCacheEnabled: 'yes' } } })).toEqual([
+      'ERR_CONFIG_SCHEMA_INVALID',
+    ]);
+  });
+});

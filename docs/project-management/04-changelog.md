@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 ### Added
+- P1-05: Lokale Medien: File System Access strikt read-only (Picker, Berechtigungs-Zustandsmaschine, rekursiver Scan mit selbst gebautem relativePath ohne resolve(), Pfad-Validierung), OPFS-Cache (Limits, Verdraengung, close()), MediaPlayer (Queue, Resume, Lautstaerkegrenze, URL-Freigabe), Media Session API (Metadaten, Tasten, Positionsanzeige), MediaController mit Executoren fuer local_audio/local_video/local_folder_playlist, Resume-Speicherung ohne updatedAt-Aenderung.
+- P1-05: UI: Medien-Panel (Ordnerverwaltung mit "Zugriff erneuern", Mini-Player mit Zeitleiste und Video-Bereich).
+- P1-05: Settings: pwa.media.* (Endungen, Scan-Grenzen, Cache, Positionsanzeige, Sortierung); Constraint-Modell mit items/minItems.
+- P1-05: Doku: docs/ai-agents/08-local-media.md, docs/architecture/07-lokale-medien.md, ADR-009, Nutzerdoku (Medien, Einstellungen, FAQ).
 - P1-04: Tag-Eingang: TagInputSource-Abstraktion, WebNfcAdapter (NDEFReader, AbortController, readingerror -> ERR_NFC_NON_NDEF_WEB, Fehler-Mapping), TagSimulatorAdapter (6 Profile, Doppel-Tap, Entfernen, readingerror, eigene UID), QrBarcodeAdapter + Kamera (tagplay://uid/HEX), Browser-Feature-Erkennung.
 - P1-04: ScanPipeline (normalisieren, Random-UID-Block, Entprellung, Lookup, Aktion, Verlauf, serialisiert, fehlertolerant) inkl. Outcomes fuer die UI.
 - P1-04: UI: Scan-Panel (Start/Stopp, ehrliche Verfuegbarkeitshinweise, Ergebniskarte, "Jetzt zuordnen") und Simulator-Drawer (live per Feature-Flag).
@@ -24,6 +28,9 @@
 - Initiales Projekt-Grundgeruest, VS-Code-Konfiguration, geteilte JSON-Schemas v1, Projekt-Settingdateien (config/*.json), Test-Fixtures und 4-Saeulen-Dokumentation.
 
 ### Fixed
+- P1-05: Stoppt oder endet die Wiedergabe, startete derselbe Tag beim naechsten Scan nicht neu, sondern schaltete Pause um bzw. wurde ignoriert; die Scan-Pipeline fragt jetzt playback.isActive() und startet neu.
+- P1-05: Media-Session-attach() setzte beim ersten Aufruf unnoetig null-Handler; ein Fehler bei einem Handler wurde doppelt gemeldet.
+- P1-05: Fehler-Mapper: TypeMismatchError und NotReadableError (Medien) -> ERR_MEDIA_FILE_NOT_FOUND.
 - P1-04: Nach einem fehlgeschlagenen Start (unbekannter Tag, fehlende Datei, ...) togglte derselbe Tag beim naechsten Scan Pause/Weiter; die Entprellung merkt sich jetzt, ob wirklich etwas gestartet wurde (markNotStarted).
 - P1-04: Abbruch des Speichern-Dialogs wird strukturell erkannt (DOMException erbt nicht ueberall von Error).
 - P1-04: Vitest begrenzt die Parallelitaet (`maxWorkers: 8`); bei ueber 35 Testdateien fuehrten unbegrenzt viele jsdom-Worker zu Speicherdruck und sporadischen Worker-Start-Timeouts.

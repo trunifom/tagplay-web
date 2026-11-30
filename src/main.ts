@@ -5,20 +5,26 @@ import { createCamera } from './adapters/camera';
 import type { VideoLike } from './adapters/camera';
 import { saveTextFile } from './adapters/file-saver';
 import type { SaveFileEnv } from './adapters/file-saver';
+import type { DirectoryPicker } from './adapters/fsa-adapter';
+import { MediaPlayer } from './adapters/media-player';
+import { MediaSessionAdapter } from './adapters/media-session-adapter';
+import type { MediaSessionLike } from './adapters/media-session-adapter';
+import { OpfsCache } from './adapters/opfs-cache';
 import { QrBarcodeAdapter } from './adapters/qr-barcode-adapter';
 import { SIMULATOR_PROFILES, TagSimulatorAdapter } from './adapters/tag-simulator-adapter';
 import { WebNfcAdapter } from './adapters/web-nfc-adapter';
+import { MediaController } from './app/media-controller';
 import { ActionExecutorRegistry } from './domain/actions/registry';
 import { createConfigStore } from './domain/config/config-store';
 import type { ConfigStore } from './domain/config/config-store';
 import { DEFAULT_LOG_CAPACITY, DiagnosticLogger } from './domain/diagnostics/logger';
-import { ok } from './domain/result';
 import { ScanPipeline } from './domain/scan/pipeline';
 import { TagPlayDb } from './storage/db';
 import { currentEnvironment, projectConfig } from './storage/project-config';
 import { DexieOverrideRepository } from './storage/settings-repository';
 import { createStorageServices } from './storage/services';
 import { renderBackupPanel } from './ui/shared/backup-panel';
+import { renderMediaPanel } from './ui/shared/media-panel';
 import { renderScanPanel } from './ui/shared/scan-panel';
 import { renderSimulatorDrawer } from './ui/shared/simulator-drawer';
 import { renderStatus } from './ui/shared/status-view';
@@ -26,10 +32,12 @@ import { applyTheme } from './ui/shared/theme';
 
 /** MIME type of the JSON v1 backup file. */
 const BACKUP_MIME_TYPE = 'application/json';
+const BYTES_PER_MB = 1024 * 1024;
 
 /**
- * Application entry point: wires configuration, persistence, tag input, diagnostics and the (temporary)
- * shell UI. The real simple/advanced UIs replace the shell in P1-07/P1-08; the wiring stays the same.
+ * Application entry point: wires configuration, persistence, tag input, media playback, diagnostics and
+ * the (temporary) shell UI. The real simple/advanced UIs replace the shell in P1-07/P1-08; the wiring
+ * stays the same.
  */
 async function main(): Promise<void> {
   const root = document.getElementById('app');
@@ -72,6 +80,80 @@ async function main(): Promise<void> {
     if (!result.ok) logger.logError(result.error);
   });
 
+  // --- media: folders (File System Access), OPFS cache, player, media session -----------------------
+  // One <video> element plays both audio and video; the media panel shows it only for video tracks.
+  const video = document.createElement('video');
+  video.setAttribute('playsinline', '');
+  let player: MediaPlayer | null = null;
+  const opfsCache = new OpfsCache({
+    getRoot:
+      typeof navigator.storage.getDirectory === 'function'
+        ? () => navigator.storage.getDirectory()
+        : undefined,
+    getSettings: () => ({
+      enabled: config().pwa.media.opfsCacheEnabled,
+      maxFileBytes: config().pwa.media.opfsCacheMaxFileMb * BYTES_PER_MB,
+      totalLimitBytes: config().storage.pwaOpfsCacheLimitMb * BYTES_PER_MB,
+    }),
+  });
+  const mediaController = new MediaController({
+    roots: services.mediaHandles,
+    mappings: services.mappings,
+    createPlayer: ({ onPosition }) => {
+      player = new MediaPlayer({
+        element: video,
+        url: URL,
+        getSettings: () => ({
+          seekStepSeconds: config().media.seekStepSeconds,
+          resumeSaveIntervalSec: config().media.resumeSaveIntervalSec,
+          maxVolumePercent: config().kids.maxVolumePercent,
+        }),
+        onPosition,
+        onIssue: reportIssue,
+      });
+      return player;
+    },
+    // `showDirectoryPicker` is Chromium-only; the controller hides the feature without it.
+    picker: (
+      window as unknown as { showDirectoryPicker?: DirectoryPicker }
+    ).showDirectoryPicker?.bind(window),
+    cache: opfsCache,
+    getSettings: () => config().pwa.media,
+    now: () => new Date(),
+    random: () => Math.random(),
+    onIssue: reportIssue,
+  });
+  // The controller creates the player in its constructor; TypeScript cannot see that assignment.
+  const mediaPlayer = player as MediaPlayer | null;
+  if (mediaPlayer === null) throw new Error('media player was not created');
+
+  const mediaSession = new MediaSessionAdapter({
+    mediaSession: (navigator as unknown as { mediaSession?: MediaSessionLike }).mediaSession,
+    createMetadata:
+      typeof MediaMetadata === 'function' ? (init) => new MediaMetadata(init) : undefined,
+    getSettings: () => ({
+      seekStepSeconds: config().media.seekStepSeconds,
+      positionStateMinDurationSec: config().pwa.media.positionStateMinDurationSec,
+    }),
+    onIssue: reportIssue,
+  });
+  mediaSession.attach({
+    subscribe: (listener) => mediaPlayer.subscribe(listener),
+    play: () => mediaPlayer.play(),
+    pause: () => mediaPlayer.pause(),
+    stop: () => {
+      mediaPlayer.stop();
+    },
+    next: () => mediaPlayer.next(),
+    previous: () => mediaPlayer.previous(),
+    seekBy: (seconds) => {
+      mediaPlayer.seekBy(seconds);
+    },
+    seekTo: (ms) => {
+      mediaPlayer.seekTo(ms);
+    },
+  });
+
   // --- tag input: Web NFC, QR fallback, developer simulator -> one pipeline -------------------------
   const capabilities = detectBrowserCapabilities(window);
   const nfc = new WebNfcAdapter({
@@ -103,19 +185,17 @@ async function main(): Promise<void> {
     onIssue: reportIssue,
   });
 
-  // Executors are registered by the media/YouTube tasks (P1-05/P1-06); until then known tags report
-  // "action not available yet". Playback control is a placeholder until the player exists (P1-05).
+  // Executors for local media are registered here; YouTube and modifier cards follow in P1-06.
   const registry = new ActionExecutorRegistry(logger);
+  const registered = mediaController.registerExecutors(registry);
+  if (!registered.ok) reportIssue(registered.error);
   const pipeline = new ScanPipeline({
     getProfiles: () => config().nfcProfiles,
     getSettings: () => config().nfc,
     mappings: services.mappings,
     history: services.history,
     executor: registry,
-    playback: {
-      togglePause: () => Promise.resolve(ok(undefined)),
-      pause: () => Promise.resolve(ok(undefined)),
-    },
+    playback: mediaController,
     nowMs: () => performance.now(),
     onIssue: reportIssue,
   });
@@ -131,9 +211,10 @@ async function main(): Promise<void> {
   root.append(statusRoot, panelsRoot);
 
   const scanRoot = document.createElement('div');
+  const mediaRoot = document.createElement('div');
   const simulatorRoot = document.createElement('div');
   const backupRoot = document.createElement('div');
-  panelsRoot.append(scanRoot, simulatorRoot, backupRoot);
+  panelsRoot.append(scanRoot, mediaRoot, simulatorRoot, backupRoot);
 
   const scanPanel = renderScanPanel(scanRoot, {
     nfc,
@@ -141,6 +222,12 @@ async function main(): Promise<void> {
     pipeline,
     getFeatures: () => config().features,
     qrVideo,
+  });
+  renderMediaPanel(mediaRoot, {
+    controller: mediaController,
+    player: mediaPlayer,
+    video,
+    getSeekStepSeconds: () => config().media.seekStepSeconds,
   });
   const simulatorDrawer = renderSimulatorDrawer(simulatorRoot, {
     simulator,
@@ -170,6 +257,7 @@ async function main(): Promise<void> {
     renderStatus(statusRoot, snapshot, environment);
     scanPanel.refresh(); // feature flags may have changed (QR fallback)
     void simulatorDrawer.refresh(); // simulator follows features.enableTagSimulator
+    mediaPlayer.applyVolume(); // kids.maxVolumePercent applies to the running playback at once
   };
   configStore.subscribe(refresh); // live update without a restart
   colorScheme.addEventListener('change', refresh);

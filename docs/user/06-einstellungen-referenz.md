@@ -94,6 +94,20 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 | Simulator: Tag-Entfernen nach | 600 ms | 0 bis 10000 ms |
 | Simulator: Doppel-Tap-Abstand | 150 ms | 0 bis 2000 ms |
 
+### Medien-Einstellungen (nur Web-App)
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Audio-Endungen (`audioExtensions`) | mp3, m4a, aac, ogg, oga, opus, wav, flac | Liste, mind. 1, je Endung 1 bis 8 Zeichen (klein, a-z, 0-9) |
+| Video-Endungen (`videoExtensions`) | mp4, m4v, webm, mov, ogv | wie oben |
+| Ordner-Scan: max. Tiefe | 4 | 1 bis 16 |
+| Ordner-Scan: max. Dateien | 2000 | 10 bis 20000 |
+| Zwischenspeicher (OPFS) nutzen | an | an/aus |
+| Max. Dateigroesse im Zwischenspeicher | 50 MB | 1 bis 500 MB |
+| Positionsanzeige ab Dauer (`positionStateMinDurationSec`) | 5 s | 0 bis 600 s |
+| Standard-Sortierung (`defaultSortMode`) | name | name, name_desc |
+
+Dazu gelten die allgemeinen Medien-Einstellungen (Vor-/Zurueckspringen, Speicherintervall) und `storage.pwaOpfsCacheLimitMb` (Gesamtgroesse des Zwischenspeichers, Standard 250 MB).
+
 Diese Werte gehoeren nur zur Web-App; sie werden nicht in das Backup fuer die Android-App uebernommen, sind aber im Einstellungsprofil enthalten.
 
 Hinweis: Die Entprell-Grenzen (500 bis 5000 ms) stammen aus den NFC-Profilen der App und koennen dort angepasst werden.

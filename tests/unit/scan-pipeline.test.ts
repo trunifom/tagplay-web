@@ -27,7 +27,11 @@ interface Harness {
   mappings: Map<string, TagMapping>;
   history: Array<Parameters<HarnessHistory['record']>[0]>;
   executed: Array<{ action: TagAction; context: ExecutionContext }>;
-  playback: { togglePause: ReturnType<typeof vi.fn>; pause: ReturnType<typeof vi.fn> };
+  playback: {
+    togglePause: ReturnType<typeof vi.fn>;
+    pause: ReturnType<typeof vi.fn>;
+    isActive: ReturnType<typeof vi.fn>;
+  };
   clock: { ms: number };
   executor: { has: ReturnType<typeof vi.fn>; execute: ReturnType<typeof vi.fn> };
   lookup: ReturnType<typeof vi.fn>;
@@ -76,6 +80,7 @@ function build(): Harness {
   const playback = {
     togglePause: vi.fn(async () => ok(undefined)),
     pause: vi.fn(async () => ok(undefined)),
+    isActive: vi.fn(() => true),
   };
   const pipeline = new ScanPipeline({
     getProfiles: () => profiles,
@@ -404,7 +409,11 @@ describe('ScanPipeline: sequencing and robustness', () => {
       },
       history: { record: async () => ok(null) },
       executor: { has: () => true, execute: async () => ok(undefined) },
-      playback: { togglePause: async () => ok(undefined), pause: async () => ok(undefined) },
+      playback: {
+        togglePause: async () => ok(undefined),
+        pause: async () => ok(undefined),
+        isActive: () => true,
+      },
       nowMs: () => 0,
     });
     await expect(quiet.handle(tag())).resolves.toBeUndefined();
@@ -479,5 +488,42 @@ describe('ScanPipeline: a failed start is not toggled later', () => {
     h.clock.ms = 5000;
     await h.pipeline.handle(tag());
     expect(kinds()).toEqual(['unsupported_action', 'started']);
+  });
+});
+
+describe('ScanPipeline: same tag while nothing is playing', () => {
+  it('starts again instead of toggling a player that is idle (stopped, ended or failed)', async () => {
+    await h.pipeline.handle(tag());
+    h.playback.isActive.mockReturnValue(false);
+    h.clock.ms = 5000;
+    await h.pipeline.handle(tag());
+    expect(kinds()).toEqual(['started', 'started']);
+    expect(h.playback.togglePause).not.toHaveBeenCalled();
+    expect(h.executed).toHaveLength(2);
+  });
+
+  it('also starts again when the policy is "ignore" but nothing is playing', async () => {
+    h.settings.sameTagPolicy = 'ignore';
+    await h.pipeline.handle(tag());
+    h.playback.isActive.mockReturnValue(false);
+    h.clock.ms = 5000;
+    await h.pipeline.handle(tag());
+    expect(kinds()).toEqual(['started', 'started']);
+  });
+
+  it('keeps ignoring (policy "ignore") while something is playing', async () => {
+    h.settings.sameTagPolicy = 'ignore';
+    await h.pipeline.handle(tag());
+    h.clock.ms = 5000;
+    await h.pipeline.handle(tag());
+    expect(kinds()).toEqual(['started', 'ignored']);
+  });
+
+  it('still suppresses a quick duplicate scan even when nothing is playing (debounce wins)', async () => {
+    await h.pipeline.handle(tag());
+    h.playback.isActive.mockReturnValue(false);
+    h.clock.ms = 300;
+    await h.pipeline.handle(tag());
+    expect(kinds()).toEqual(['started', 'ignored']);
   });
 });

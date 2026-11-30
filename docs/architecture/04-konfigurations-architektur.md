@@ -38,6 +38,8 @@ Die Domaenenschicht kennt weder DOM noch IndexedDB; Persistenz kommt ueber das I
 ## Web-only Einstellungen (config/web.defaults.json)
 Einstellungen, die nur die PWA betreffen (Backup-Dialog, Verlaufsseite, Log-Puffer, QR-/Simulator-Timing, Speicher-Warnung), liegen unter der Wurzel `pwa` in einer eigenen Datei. Sie sind per GUI aenderbar und stehen im Einstellungsprofil, werden aber bewusst nicht in das JSON-v1-Backup exportiert, damit der geteilte Vertrag mit tagplay-android unveraendert bleibt (ADR-006).
 
+Zu den Web-only Einstellungen gehoert seit P1-05 auch `pwa.media.*` (Dateiendungen, Scan-Grenzen, OPFS-Cache, Positionsanzeige, Standard-Sortierung). Listen werden jetzt elementweise validiert (`items`, `minItems` im Constraint-Modell).
+
 ## Zusammengefuehrter Baum
 `app.defaults.json` bildet die Wurzel (ui, kids, nfc, media, storage, debug). Hinzu kommen `features` (features.flags.json), `themes` und `layout` (ui.themes.json) sowie `nfcProfiles` (nfc.profiles.json). Danach folgt die env-Datei, zuletzt die GUI-Overrides. Per GUI aenderbar sind nur ui, kids, nfc, media, storage, debug und features.
 

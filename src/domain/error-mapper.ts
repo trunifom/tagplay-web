@@ -17,6 +17,9 @@ const NAME_MAPS: Record<ErrorContext, Readonly<Record<string, ErrorCode>>> = {
   media: {
     AbortError: 'ERR_MEDIA_PICKER_ABORTED',
     NotFoundError: 'ERR_MEDIA_FILE_NOT_FOUND',
+    // A path segment is a file where a directory was expected (or vice versa), or the file became unreadable.
+    TypeMismatchError: 'ERR_MEDIA_FILE_NOT_FOUND',
+    NotReadableError: 'ERR_MEDIA_FILE_NOT_FOUND',
     NotAllowedError: 'ERR_MEDIA_PERMISSION_REVOKED',
     SecurityError: 'ERR_MEDIA_PERMISSION_REVOKED',
     NotSupportedError: 'ERR_MEDIA_CODEC_UNSUPPORTED',

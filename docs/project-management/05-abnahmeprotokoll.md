@@ -1,5 +1,38 @@
 # Abnahmeprotokoll (TagPlay Web - Phase 1)
 
+## P1-05 - Lokale Medien (FSA + OPFS) & Media Session API
+
+- Datum: 2026-11-30
+- Status: Umgesetzt, Abnahme durch Projektleitung ausstehend
+
+### Abnahmekriterium (WBS)
+"Pfad-, Permission-, AbortError- & Cleanup-Tests gruen" - erfuellt.
+
+### Pruefergebnisse (`npm run verify`)
+| Pruefung | Ergebnis |
+| --- | --- |
+| tsc, ESLint, Prettier | 0 Fehler |
+| Vitest | 776 Tests, alle bestanden |
+| Coverage | Lines 99,9 %, Branches 99,0 %; Gates: Domaene >= 95 %, Storage 100 %, Adapter/App/UI >= 90 % |
+| Build | erfolgreich |
+
+### Nachweise
+- Pfade: Konkatenation statt resolve() (Test beobachtet resolve), Traversal-Schutz, rekursiver Scan mit Tiefen-/Mengenlimit (fsa-adapter.test.ts, media-domain.test.ts)
+- Permission: read-only-Deskriptor, granted/prompt/denied/unsupported, Geste-Pflicht, Fehler-Mapping (media-domain.test.ts, media-controller.test.ts)
+- AbortError des Pickers = still (fsa-adapter.test.ts); AbortError bei play() = kein Fehler (media-player.test.ts)
+- Cleanup: revokeObjectURL bei Trackwechsel/Stopp/Fehler/dispose, Listener-Entfernung, Rennschutz fuer veraltete Ladevorgaenge (media-player.test.ts); OPFS close() und Verdraengung (opfs-cache.test.ts)
+- Media Session: Handler, Metadaten nur bei Trackwechsel, Positionsregeln, Fehlertoleranz (media-session-adapter.test.ts)
+- Resume: Einzeldatei und Ordner, ohne updatedAt-Aenderung, kein Resume bei Shuffle (media-controller.test.ts, mapping-repository.test.ts)
+- End-to-End mit echter IndexedDB: Simulator -> Wiedergabe -> Resume -> Neustart des Tags (media-integration.test.ts)
+
+### Nicht Teil dieses Tasks
+Echte Wiedergabe auf Chrome Android mit Dateien und Berechtigungs-Dialogen (P1-09), YouTube/Mod-Karten (P1-06), Zuordnungs-GUI (P1-08).
+
+### Offene Entscheidungen
+R-12 (Berechtigung/Hintergrundwiedergabe im Browser). Zwei Fehler wurden durch Tests gefunden und behoben (siehe Changelog "Fixed").
+
+---
+
 ## P1-04 - Tag-Eingangs-Adapter (Web NFC, Simulator, QR)
 
 - Datum: 2026-11-30

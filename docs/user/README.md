@@ -6,6 +6,6 @@ Aufgebaut nach dem Diataxis-Framework fuer Eltern, Kinder und Alltagsnutzer:
 - 03-nfc-tags-und-tonie-hilfe.md - Antennenposition, Hotelkarten, Tonie-Klopfmethode, Kreditkarten-Hinweis
 - 05-backup-und-migration.md - Backup erstellen, wiederherstellen, Importmodi, Gerätewechsel
 - 08-scannen-simulator-und-qr.md - NFC scannen, QR-Fallback, Entwickler-Simulator, Ergebnisse nach dem Scan
-- 04-medien-und-youtube.md - Unterstuetzte YouTube-Links, Hintergrundwiedergabe, lokale Dateien
+- 04-medien-und-youtube.md - Lokale Ordner und Player, Zugriff erneuern, Cache; unterstuetzte YouTube-Links, Hintergrundwiedergabe
 - 07-fehlerbehebung-faq.md - Bedeutung der Meldungen (NFC, Random-UID, YouTube, Einstellungen) und Diagnose
 - 06-einstellungen-referenz.md - So funktionieren Einstellungen (Standard, Umgebung, eigene Aenderungen), alle Werte und Grenzen

@@ -22,6 +22,16 @@
       "qrFormats": ["qr_code"],
       "simulatorRemoveDelayMs": 600,
       "simulatorDoubleTapGapMs": 150
+    },
+    "media": {
+      "audioExtensions": ["mp3", "m4a", "aac", "ogg", "oga", "opus", "wav", "flac"],
+      "videoExtensions": ["mp4", "m4v", "webm", "mov", "ogv"],
+      "folderScanMaxDepth": 4,
+      "folderScanMaxFiles": 2000,
+      "opfsCacheEnabled": true,
+      "opfsCacheMaxFileMb": 50,
+      "positionStateMinDurationSec": 5,
+      "defaultSortMode": "name"
     }
   }
 }

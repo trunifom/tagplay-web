@@ -9,6 +9,10 @@ export interface SchemaNode {
   const?: unknown;
   minimum?: number;
   maximum?: number;
+  /** Constraint every array element must satisfy (JSON Schema `items`). */
+  items?: SchemaNode;
+  /** Minimum number of array elements (JSON Schema `minItems`). */
+  minItems?: number;
   /** Minimum string length (JSON Schema `minLength`). */
   minLength?: number;
   /** Regular expression a string value must match (JSON Schema `pattern`). */
@@ -64,6 +68,17 @@ export function checkConstraint(value: JsonValue, node: SchemaNode): ConstraintV
       return { kind: 'range', detail: `value must be <= ${node.maximum}` };
     }
   }
+  if (Array.isArray(value)) {
+    if (node.minItems !== undefined && value.length < node.minItems) {
+      return { kind: 'range', detail: `list must have at least ${node.minItems} entries` };
+    }
+    if (node.items !== undefined) {
+      for (const item of value) {
+        const violation = checkConstraint(item, node.items);
+        if (violation !== null) return violation;
+      }
+    }
+  }
   if (typeof value === 'string') {
     if (node.minLength !== undefined && value.length < node.minLength) {
       return { kind: 'range', detail: `text must have at least ${node.minLength} characters` };
@@ -102,6 +117,7 @@ const BOOLEAN_SETTINGS: readonly string[] = [
   'features.enableDiagnosticLogExport',
   'pwa.storage.requestPersistentStorage',
   'pwa.backup.confirmDestructiveImport',
+  'pwa.media.opfsCacheEnabled',
 ];
 
 /**
@@ -132,9 +148,16 @@ export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   'pwa.history.pageSize': { type: 'integer', minimum: 10, maximum: 500 },
   'pwa.diagnostics.logBufferSize': { type: 'integer', minimum: 50, maximum: 5000 },
   'pwa.input.qrScanIntervalMs': { type: 'integer', minimum: 50, maximum: 2000 },
-  'pwa.input.qrFormats': { type: 'array' },
+  'pwa.input.qrFormats': { type: 'array', minItems: 1, items: { type: 'string', minLength: 1 } },
   'pwa.input.simulatorRemoveDelayMs': { type: 'integer', minimum: 0, maximum: 10000 },
   'pwa.input.simulatorDoubleTapGapMs': { type: 'integer', minimum: 0, maximum: 2000 },
+  'pwa.media.audioExtensions': { type: 'array', minItems: 1, items: { type: 'string', pattern: '^[a-z0-9]{1,8}$' } },
+  'pwa.media.videoExtensions': { type: 'array', minItems: 1, items: { type: 'string', pattern: '^[a-z0-9]{1,8}$' } },
+  'pwa.media.folderScanMaxDepth': { type: 'integer', minimum: 1, maximum: 16 },
+  'pwa.media.folderScanMaxFiles': { type: 'integer', minimum: 10, maximum: 20000 },
+  'pwa.media.opfsCacheMaxFileMb': { type: 'number', minimum: 1, maximum: 500 },
+  'pwa.media.positionStateMinDurationSec': { type: 'integer', minimum: 0, maximum: 600 },
+  'pwa.media.defaultSortMode': { enum: ['name', 'name_desc'] },
 };
 
 /** Grenzen, die zur Laufzeit aus der Konfiguration selbst stammen (nfc.profiles.json). */

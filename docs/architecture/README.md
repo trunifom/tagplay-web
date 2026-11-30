@@ -2,6 +2,8 @@
 
 - 01-arc42-overview.md - Qualitaetsziele, Kontext, Bausteine & Laufzeitsicht
 - adr/ADR-001-two-stage-shared-contract.md - Zweistufige App-Strategie & JSON v1
+- 07-lokale-medien.md - FSA, OPFS, Player, Media Session, Berechtigungen, Grenzen
+- adr/ADR-009-local-media-access-and-playback.md - read-only FSA, OPFS-Cache, Start-statt-Toggle
 - 06-tag-eingang-und-scan-pipeline.md - Eingangsquellen, Pipeline, Sequenz, Web-NFC-Grenzen
 - adr/ADR-008-input-abstraction-and-scan-pipeline.md - Eingabe-Abstraktion, zentrale Pipeline, markNotStarted
 - 03-daten-und-schema-architektur.md - Datenbank-Schema, JSON v1, Import-Algorithmus, Fehlerabbildung

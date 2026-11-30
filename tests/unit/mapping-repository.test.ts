@@ -204,3 +204,51 @@ describe('MappingRepository error handling', () => {
     expect(errorCode(await repo.create(input()))).toBe('ERR_STORAGE_QUOTA_EXCEEDED');
   });
 });
+
+describe('MappingRepository.saveFolderResume', () => {
+  const folderAction = {
+    type: 'local_folder_playlist' as const,
+    relativeFolderPath: 'Hoerspiele/Pumuckl',
+    sortMode: 'name',
+    shuffle: false,
+    resumeTrackIndex: 0,
+    resumePositionMs: 0,
+  };
+
+  it('stores track index and position WITHOUT touching updatedAt', async () => {
+    const created = unwrap(await repo.create(input({ action: folderAction })));
+    clock.advance(3_600_000);
+    const saved = unwrap(await repo.saveFolderResume(created.id, 3, 45_000));
+    expect(saved.action).toMatchObject({ resumeTrackIndex: 3, resumePositionMs: 45_000 });
+    expect(saved.updatedAt).toBe(created.updatedAt);
+    expect(unwrap(await repo.get(created.id))).toEqual(saved);
+  });
+
+  it('fails for unknown ids, other action types and invalid values', async () => {
+    expect(errorCode(await repo.saveFolderResume('missing', 1, 1))).toBe(
+      'ERR_CONFIG_SCHEMA_INVALID',
+    );
+    const other = unwrap(await repo.create(input({ tagKey: 'uid:0000000A' })));
+    const wrongType = await repo.saveFolderResume(other.id, 1, 1);
+    expect(errorCode(wrongType)).toBe('ERR_CONFIG_SCHEMA_INVALID');
+    expect(!wrongType.ok && wrongType.error.technicalDetail).toContain('not a folder playlist');
+    const created = unwrap(
+      await repo.create(input({ tagKey: 'uid:0000000B', action: folderAction })),
+    );
+    expect(errorCode(await repo.saveFolderResume(created.id, -1, 0))).toBe(
+      'ERR_BACKUP_INVALID_JSON',
+    );
+    expect(errorCode(await repo.saveFolderResume(created.id, 0, -5))).toBe(
+      'ERR_BACKUP_INVALID_JSON',
+    );
+  });
+
+  it('never throws: closed database -> typed error', async () => {
+    const created = unwrap(await repo.create(input({ action: folderAction })));
+    await ctx.db.open();
+    ctx.db.close();
+    expect(errorCode(await repo.saveFolderResume(created.id, 1, 1))).toBe(
+      'ERR_DB_MIGRATION_FAILED',
+    );
+  });
+});

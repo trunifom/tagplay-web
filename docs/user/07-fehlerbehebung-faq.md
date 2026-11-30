@@ -18,6 +18,15 @@
 | Kamera-Zugriff fuer QR verweigert | Kamera-Berechtigung fuer die Seite erlauben. |
 | Hotelkarte oder Tonie wird nicht erkannt | Der Browser liest nur NDEF-Tags. Nutze NTAG-Sticker oder die Android-App. |
 
+### Medien
+| Meldung | Bedeutung und Loesung |
+| --- | --- |
+| "Die Datei wurde nicht gefunden" | Die Datei wurde verschoben oder geloescht, oder der Ordner fehlt. Medienordner pruefen bzw. neu waehlen. |
+| "Der Zugriff auf den Medienordner wurde entzogen" | Beim Ordner **Zugriff erneuern** tippen. |
+| "Dieses Dateiformat kann nicht abgespielt werden" | Der Browser kennt das Format nicht. Datei in mp3/m4a/ogg umwandeln. |
+| Button "Medienordner waehlen" fehlt | Dein Browser kann keine Ordner auswaehlen. Nutze Chrome ab Version 132. |
+| Musik stoppt bei ausgeschaltetem Bildschirm | Browser-/Geraeteeinstellung: Akku-Optimierung fuer Chrome/TagPlay ausschalten. Lokale Dateien laufen am zuverlaessigsten. |
+
 ## Mehrfach-Scan
 Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie lange gewartet wird, stellst du bei "Entprellzeit" ein (Standard 2 Sekunden). Was beim erneuten Scan desselben Tags passiert (ignorieren, Pause umschalten, neu starten), legt "Gleicher Tag erneut" fest. Siehe [06-einstellungen-referenz.md](06-einstellungen-referenz.md).
 

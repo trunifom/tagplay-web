@@ -5,6 +5,7 @@ import type { SameTagPolicy } from '../config/types';
 import { mapDomError } from '../error-mapper';
 import type { TagPlayError } from '../errors';
 import { DebounceStateMachine } from '../nfc/debounce';
+import type { ScanDecision } from '../nfc/debounce';
 import { admitTag, normalizeTag } from '../nfc/normalizer';
 import type { NfcProfiles, NormalizedTag } from '../nfc/normalizer';
 import type { TagInputEvent, TagInputKind, TagInputSource } from '../nfc/tag-input';
@@ -72,6 +73,8 @@ export interface ScanPipelineDeps {
   playback: {
     togglePause(): Promise<Result<void>>;
     pause(): Promise<Result<void>>;
+    /** True while something is loaded and not finished (playing or paused). */
+    isActive(): boolean;
   };
   /** Monotonic clock in milliseconds (performance.now() in the browser). */
   nowMs: () => number;
@@ -174,7 +177,13 @@ export class ScanPipeline {
       return;
     }
 
-    const decision = this.debounce.onScan(tag.tagKey, this.deps.nowMs());
+    let decision: ScanDecision = this.debounce.onScan(tag.tagKey, this.deps.nowMs());
+    // Toggling or ignoring only makes sense while something is playing. If the playback was stopped, ended
+    // or failed in the meantime, the same tag simply starts again (otherwise the user would be stuck).
+    const repeatsIdlePlayer =
+      decision.kind === 'toggle_pause' ||
+      (decision.kind === 'ignore' && decision.reason === 'same_tag_policy');
+    if (repeatsIdlePlayer && !this.deps.playback.isActive()) decision = { kind: 'start' };
     if (decision.kind === 'ignore') {
       this.emit({ kind: 'ignored', reason: decision.reason, tag, source });
       return;

@@ -10,4 +10,5 @@ Ergaenzung zu AGENTS.md fuer die Umsetzung von TagPlay Web - PWA-Prototyp (Phase
 - 05-domain-core.md - Normalizer, Debounce, YouTube-Parser, TagAction/Registry, ErrorMapper, DiagnosticLogger (ab P1-02)
 - 06-persistence-and-backup.md - Dexie-Schema, Repositories, Backup-Import (Konflikte, Rollback), Datei speichern (ab P1-03)
 - 07-tag-input-and-scan-pipeline.md - TagInputSource, Web NFC, Simulator, QR, ScanPipeline-Reihenfolge und Regeln (ab P1-04)
+- 08-local-media.md - FSA (read-only), OPFS-Cache, Player, Media Session, Resume, Berechtigungen (ab P1-05)
 - ../PFLICHTENHEFT.md - Verbindliche Gesamtspezifikation

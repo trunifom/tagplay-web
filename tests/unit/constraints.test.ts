@@ -121,3 +121,17 @@ describe('EXTRA_CONSTRAINTS: web-only pwa settings', () => {
     }
   });
 });
+
+describe('checkConstraint: array rules', () => {
+  it('checks minItems and the constraint of every item', () => {
+    const node = { type: 'array', minItems: 1, items: { type: 'string', pattern: '^[a-z0-9]+$' } };
+    expect(checkConstraint(['mp3', 'ogg'], node)).toBeNull();
+    expect(checkConstraint([], node)?.detail).toContain('at least 1');
+    expect(checkConstraint(['mp3', 'MP3'], node)?.kind).toBe('range');
+    expect(checkConstraint(['mp3', 5], node)?.kind).toBe('type');
+  });
+
+  it('accepts any array when no array rules are given', () => {
+    expect(checkConstraint([1, 'a'], { type: 'array' })).toBeNull();
+  });
+});

@@ -126,6 +126,20 @@ export interface EffectiveConfig {
       simulatorRemoveDelayMs: number;
       simulatorDoubleTapGapMs: number;
     };
+    media: {
+      /** File extensions (without dot, lower case) that count as audio. */
+      audioExtensions: string[];
+      videoExtensions: string[];
+      /** How deep a media folder is scanned and how many files at most. */
+      folderScanMaxDepth: number;
+      folderScanMaxFiles: number;
+      opfsCacheEnabled: boolean;
+      /** Only files up to this size are copied into the OPFS cache. */
+      opfsCacheMaxFileMb: number;
+      /** navigator.mediaSession.setPositionState is only used for media at least this long. */
+      positionStateMinDurationSec: number;
+      defaultSortMode: 'name' | 'name_desc';
+    };
   };
 }
 
