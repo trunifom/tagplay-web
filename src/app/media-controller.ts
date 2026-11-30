@@ -19,7 +19,7 @@ import type { PlaybackState, TagMapping } from '../domain/backup/types';
 import type { EffectiveConfig } from '../domain/config/types';
 import { createError } from '../domain/errors';
 import type { TagPlayError } from '../domain/errors';
-import { shuffled, sortByName } from '../domain/media/library';
+import { mimeTypeFor, shuffled, sortByName } from '../domain/media/library';
 import { baseName } from '../domain/media/path';
 import { ensureAccess, queryAccess } from '../domain/media/permission';
 import type { AccessState } from '../domain/media/permission';
@@ -78,6 +78,17 @@ export interface RootInfo {
   id: string;
   label: string;
   access: AccessState;
+}
+
+/** A media file or folder the user can link to a tag (assign dialog). */
+export interface MediaChoice {
+  rootId: string;
+  rootLabel: string;
+  /** Folders that contain at least one audio file (`''` is the media folder itself). */
+  folders: string[];
+  files: Array<{ relativePath: string; name: string; kind: 'audio' | 'video' }>;
+  /** The scan stopped at `pwa.media.folderScanMaxFiles`: the list is incomplete. */
+  truncated: boolean;
 }
 
 /** What the player is currently playing, so position reports can be stored in the right place. */
@@ -155,6 +166,86 @@ export class MediaController {
     if (row === undefined)
       return err(createError('ERR_MEDIA_FILE_NOT_FOUND', 'unknown media folder'));
     return ensureAccess(row.handle as DirectoryHandleLike, { requestIfNeeded: true });
+  }
+
+  // --- browsing (assign dialog) --------------------------------------------------------------------
+
+  /**
+   * Lists the playable files and folders of every remembered media folder. Must be called from a click
+   * (a folder may need its permission renewed). Folders that cannot be read are skipped; only when none
+   * can be read the first (most actionable) error is returned.
+   */
+  async browse(): Promise<Result<MediaChoice[]>> {
+    const rows = await this.deps.roots.list();
+    if (!rows.ok) return rows;
+    if (rows.value.length === 0) {
+      return err(createError('ERR_MEDIA_FILE_NOT_FOUND', 'no media folder has been chosen yet'));
+    }
+    const settings = this.deps.getSettings();
+    const choices: MediaChoice[] = [];
+    let firstError: TagPlayError | null = null;
+    for (const row of [...rows.value].reverse()) {
+      const root = row.handle as DirectoryHandleLike;
+      const access = await ensureAccess(root, { requestIfNeeded: true });
+      const scanned = access.ok ? await scanDirectory(root, '', settings) : access;
+      if (!scanned.ok) {
+        firstError ??= scanned.error;
+        continue;
+      }
+      const folders = new Set<string>();
+      for (const entry of scanned.value.entries) {
+        if (entry.kind !== 'audio') continue;
+        folders.add(entry.relativePath.slice(0, Math.max(0, entry.relativePath.lastIndexOf('/'))));
+      }
+      choices.push({
+        rootId: row.id,
+        rootLabel: row.label,
+        folders: [...folders].sort(),
+        files: scanned.value.entries.map((entry) => ({
+          relativePath: entry.relativePath,
+          name: entry.name,
+          kind: entry.kind,
+        })),
+        truncated: scanned.value.truncated,
+      });
+    }
+    if (choices.length === 0 && firstError !== null) return err(firstError);
+    return ok(choices);
+  }
+
+  /** Builds the TagAction for one file (reads the size and type from the file itself). */
+  async fileAction(
+    relativePath: string,
+    kind: 'audio' | 'video',
+  ): Promise<Result<LocalAudioAction | LocalVideoAction>> {
+    const opened = await this.openFile(relativePath);
+    if (!opened.ok) return opened;
+    const { file } = opened.value;
+    const mimeType = mimeTypeFor(file.name, file.type, kind);
+    const base = {
+      relativePath,
+      fileName: file.name,
+      fileSizeBytes: file.size,
+      mimeType,
+      resumePlayback: true,
+    };
+    return ok(
+      kind === 'audio'
+        ? { type: 'local_audio', ...base }
+        : { type: 'local_video', ...base, preferredPiP: false },
+    );
+  }
+
+  /** Builds the TagAction for a folder playlist (the folder must contain audio files). */
+  folderAction(relativeFolderPath: string): LocalFolderPlaylistAction {
+    return {
+      type: 'local_folder_playlist',
+      relativeFolderPath,
+      sortMode: DEFAULT_SORT_MODE,
+      shuffle: false,
+      resumeTrackIndex: 0,
+      resumePositionMs: 0,
+    };
   }
 
   // --- playback ------------------------------------------------------------------------------------

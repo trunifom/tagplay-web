@@ -1,0 +1,34 @@
+# Erweiterter Modus, Bibliothek, Verlauf und Settings-GUI (P1-08)
+
+Leitfaden fuer KI-Agenten. Tests: library-domain, catalog, library-controller, library-ui (Bibliothek, Zuordnen, Verlauf), advanced-ui (Tabs, Zuletzt, Diagnose), settings-panel (Vitest) und tests/e2e/advanced-mode.spec.ts (Playwright).
+
+## Aufbau des Erweiterten Modus (vier Tabs)
+| Tab | Inhalt | Dateien |
+| --- | --- | --- |
+| Start & Scan | geteilter Link, Scan-Panel ("Jetzt zuordnen"), Simulator, "Zuletzt verwendet", Medien-Panel (Ordner + Player), Schlummer-Timer | scan-panel, recent-panel, media-panel |
+| Bibliothek | Suche, Filter-Chips, Karten mit Abspielen/Bearbeiten/Neu verknuepfen/Loeschen | library-panel |
+| Verlauf & Diagnose | Verlauf mit Status-Badges und Reparatur, Tag-Inspektor, Diagnoselog-Export, NFC-/Tonie-Hilfe | history-panel, diagnostics-panel |
+| Einstellungen & Daten | Settings-GUI, Kindersicherung, Backup | settings-panel, kids-settings-panel, backup-panel |
+
+Hinweis: Die Medienordner-Verwaltung steckt im Medien-Panel (Start-Tab), weil es mit dem Player eine Karte bildet. Der Settings-Tab verweist nicht darauf; das Aufteilen ist ein moeglicher Feinschliff.
+
+## Bausteine
+- **Domaene** `src/domain/library/filter.ts`: `searchLibrary` (alle Woerter muessen in Name, Tag-Schluessel, Aktionstyp oder Aktionstext vorkommen), `matchesFilter`, `brokenMappingIds` (letzter Scan je Mapping war ERR_MEDIA_FILE_NOT_FOUND/PERMISSION_REVOKED), `ACTION_BADGES`, `actionSummary`, `defaultLabel`. `inspector.ts`: `inspectTag` (MSB/LSB, Laenge, Zufalls-UID-Hinweis).
+- **Katalog** `src/domain/config/catalog.ts`: beschreibt, wie jede Einstellung im GUI bearbeitet wird (Label, Hilfe, Control, Grenzen) und welche Pfade "Bereich zuruecksetzen" loescht. Der Test catalog.test.ts prueft gegen die echte Config-Engine: Pfad existiert, Typ passt, Grenzen/Optionen werden akzeptiert, jeder Eintrag gehoert genau einem Reset-Bereich.
+- **App** `src/app/library-controller.ts`: `load`, `assign`, `edit`, `relink`, `remove`, `play` (Trigger `quick_tile`), Verlauf, `subscribe/notifyChanged`. `MediaController` hat neu `browse()`, `fileAction()`, `folderAction()` fuer den Zuordnen-Dialog.
+- **UI** `src/ui/advanced/*`, gemeinsame DOM-Helfer `src/ui/shared/dom.ts`, Texte `src/ui/advanced/texts.ts`.
+
+## Regeln (nicht verletzen)
+1. **Neue Einstellung = Eintrag im Katalog** (sonst taucht sie nicht im GUI auf) + Constraint + Default + Doku. Der Katalogtest zeigt Abweichungen.
+2. **Nur textContent**: Namen kommen von Nutzern, Dateien und Links.
+3. **Nichts Ungueltiges in den Store:** Zahlen und Listen werden vor dem Speichern geprueft und springen bei Fehler auf den gespeicherten Wert zurueck. Das aktuell fokussierte Feld wird bei Live-Updates nicht ueberschrieben.
+4. **Loeschen, Verlauf leeren und "Alles zuruecksetzen" fragen nach.** Zuordnungen und Verlauf bleiben beim Zuruecksetzen der Einstellungen erhalten.
+5. **Zuordnen:** Tag-Schluessel eindeutig (Fehler ERR_CONFIG_SCHEMA_INVALID), Name leer = `defaultLabel`, max. 80 Zeichen. YouTube-Link nur ueber `parseYouTubeUrl` (erlaubte Schemata aus nfcProfiles), Tracking-Parameter werden entfernt.
+6. **"Jetzt zuordnen"** bleibt nach dem Entfernen des Tags erhalten (nur `tag_lost` loescht es nicht). Ein wartender geteilter Link wird direkt zugeordnet, sonst oeffnet sich der Dialog.
+7. **Neu verknuepfen** (Re-Link) gilt nur fuer lokale Medien und ersetzt nur die Aktion, nicht Name oder Tag.
+8. **Tab-Wahl** wird in localStorage gemerkt (try/catch); alle Daten bleiben in IndexedDB.
+
+## Playwright
+- Der Simulator startet asynchron; Tests tippen "Auflegen" in `toPass` (siehe `scanNewTag`), dadurch koennen mehrere Verlaufszeilen entstehen.
+- `showSaveFilePicker` wird per `addInitScript` entfernt, damit Exporte als Download ankommen.
+- Rollen statt Labels nutzen (`getByRole('spinbutton', { name })`): Reset-Buttons tragen ebenfalls das Label der Einstellung.

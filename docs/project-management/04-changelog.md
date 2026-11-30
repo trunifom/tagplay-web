@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 ### Added
+- P1-08: Erweiterter Modus mit vier Tabs (Start & Scan, Bibliothek, Verlauf & Diagnose, Einstellungen & Daten): barrierefreie Tab-Leiste (Pfeiltasten, Home/End), gemerkte Tab-Wahl.
+- P1-08: Zuordnen-Dialog (YouTube-Link, lokale Datei, Ordner-Playlist, Schlummer-Timer, Wiedergabe-Steuerung, Admin-Karte; Re-Link fuer lokale Medien) mit MediaController.browse/fileAction/folderAction und LibraryController.
+- P1-08: Bibliothek mit Echtzeit-Suche (< 50 ms bei 2000 Tags, per Test), Filter-Chips inkl. "Fehlerhafte Verknuepfung", Karten mit Abspielen, Bearbeiten (Name, aktiv, Symbol, Farbe), Neu verknuepfen und Loeschen mit Rueckfrage.
+- P1-08: Verlauf mit Status-Badges, Paging und Reparatur-Knopf, Tag-Inspektor (MSB/LSB, Zufalls-UID-Analyse), Diagnoselog-Export, NFC-/Tonie-Hilfe, "Zuletzt verwendet"-Kacheln.
+- P1-08: Settings-GUI aus einem Katalog (src/domain/config/catalog.ts, 6 Bereiche, 60+ Einstellungen): Live-Speichern, "geaendert"-Markierung mit Standardwert, Reset je Wert/Bereich/alles, Profil-Export/-Import (Merge/Ersetzen), Eingabepruefung mit Rueckfall auf den gespeicherten Wert.
+- P1-08: Playwright: tests/e2e/advanced-mode.spec.ts (Simulation -> Zuordnung -> Bibliothek -> Verlauf -> Moduswechsel -> Settings -> Export -> Reset -> Import).
+- P1-08: Doku: docs/ai-agents/11-advanced-mode-and-settings.md, docs/architecture/10-erweiterter-modus.md, ADR-012, docs/user/09-bibliothek-verlauf-und-einstellungen.md.
+### Fixed
+- P1-08: "Jetzt zuordnen" verschwand, sobald der Tag entfernt wurde (Simulator: nach 600 ms); die Zuordnung bleibt jetzt angeboten.
+- P1-08: Ein Symbol, das nicht in der Auswahlliste steht (z. B. aus einem Backup), ging beim Bearbeiten verloren.
 - P1-07: Parental Gate: Rechenaufgabe, Gedulds-Geste, 4-stellige PIN (PBKDF2-SHA256, nur Hash gespeichert), Admin-Tag; Fehlversuch-Sperre, Entsperr-Sitzung, Rueckfall auf Rechenaufgabe ohne PIN (kein Aussperren).
 - P1-07: Kinderansicht (src/ui/simple): grosse Single-Tap-Kacheln, Symbole statt Text, Player mit Fortschrittsbalken, Scan-Ring mit Vibration und optionalem Ton, Krabblermodus, freundliche Fehler (Antenne/Schloss), Video im Kindermodus.
 - P1-07: Karte "Kindersicherung" im Erweiterten Modus (Kindermodus starten, Sperrtyp, PIN, Link-Sperre, Kacheln, Krabblermodus, Lautstaerke); Moduswechsel live und dauerhaft (`ui.mode`).

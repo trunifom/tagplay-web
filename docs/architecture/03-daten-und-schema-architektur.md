@@ -64,4 +64,4 @@ Versionsregel: bestehende Versionen sind unveränderlich, jede Änderung ist ein
 | Doppelter tagKey, unbekannte Mapping-ID (Notbehelf, R-09) | ERR_CONFIG_SCHEMA_INVALID |
 
 ## Performance (Pflichtenheft 9.1)
-`getByTagKey` nutzt den Unique-Index (Scan-Hot-Path, L02). Die Suche (L04) arbeitet im Speicher auf der geladenen Liste; die Messung mit 2.000 Tags erfolgt in P1-08 mit der echten UI. Export/Import (L03) laufen als je eine Transaktion.
+`getByTagKey` nutzt den Unique-Index (Scan-Hot-Path, L02). Die Suche (L04) arbeitet im Speicher auf der geladenen Liste; die Messung mit 2.000 Tags liegt als Test vor (library-domain.test.ts, P1-08, < 50 ms). Export/Import (L03) laufen als je eine Transaktion.

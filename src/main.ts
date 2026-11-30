@@ -17,22 +17,33 @@ import type { CryptoLike } from './adapters/pin-hasher';
 import { QrBarcodeAdapter } from './adapters/qr-barcode-adapter';
 import { SIMULATOR_PROFILES, TagSimulatorAdapter } from './adapters/tag-simulator-adapter';
 import { WebNfcAdapter } from './adapters/web-nfc-adapter';
+import { LibraryController } from './app/library-controller';
 import { MediaController } from './app/media-controller';
 import { ModifierController } from './app/modifier-controller';
 import { ParentalController } from './app/parental-controller';
-import { ShareController } from './app/share-controller';
+import { ShareController, actionFromShare } from './app/share-controller';
 import { YouTubeController } from './app/youtube-controller';
 import { ActionExecutorRegistry } from './domain/actions/registry';
+import type { TagAction } from './domain/actions/tag-action';
+import type { TagMapping } from './domain/backup/types';
 import { createConfigStore } from './domain/config/config-store';
 import type { ConfigStore } from './domain/config/config-store';
 import { DEFAULT_LOG_CAPACITY, DiagnosticLogger } from './domain/diagnostics/logger';
 import { ParentalGate } from './domain/parental/gate';
+import { parseYouTubeUrl } from './domain/youtube/url-parser';
 import { ScanPipeline } from './domain/scan/pipeline';
 import { TagPlayDb } from './storage/db';
 import { currentEnvironment, projectConfig } from './storage/project-config';
 import { DexieOverrideRepository } from './storage/settings-repository';
 import { createStorageServices } from './storage/services';
+import { openAssignDialog } from './ui/advanced/assign-dialog';
+import { renderDiagnosticsPanel } from './ui/advanced/diagnostics-panel';
+import { renderHistoryPanel } from './ui/advanced/history-panel';
 import { renderKidsSettingsPanel } from './ui/advanced/kids-settings-panel';
+import { renderLibraryPanel } from './ui/advanced/library-panel';
+import { renderRecentPanel } from './ui/advanced/recent-panel';
+import { renderSettingsPanel } from './ui/advanced/settings-panel';
+import { renderTabShell } from './ui/advanced/tab-shell';
 import { renderBackupPanel } from './ui/shared/backup-panel';
 import { renderMediaPanel } from './ui/shared/media-panel';
 import { renderScanPanel } from './ui/shared/scan-panel';
@@ -53,8 +64,7 @@ const BYTES_PER_MB = 1024 * 1024;
 
 /**
  * Application entry point: wires configuration, persistence, tag input, media playback, diagnostics and
- * the (temporary) shell UI. The real simple/advanced UIs replace the shell in P1-07/P1-08; the wiring
- * stays the same.
+ * the kids view (simple mode) and the four-tab administration (advanced mode).
  */
 async function main(): Promise<void> {
   const root = document.getElementById('app');
@@ -282,8 +292,6 @@ async function main(): Promise<void> {
   // --- layout -----------------------------------------------------------------------------------------
   // The status card is re-rendered on every config change; the panels keep their own state.
   const statusRoot = document.createElement('div');
-  const panelsRoot = document.createElement('div');
-  panelsRoot.className = 'mx-auto flex max-w-md flex-col gap-6 px-6 pb-10';
   // Two exclusive views: the kids mode (simple) and the administration (advanced). The YouTube card is
   // shared, because a quick tile may open it in the kids mode as well.
   const youtubeRoot = document.createElement('div');
@@ -291,17 +299,39 @@ async function main(): Promise<void> {
   const simpleRoot = document.createElement('div');
   const advancedRoot = document.createElement('div');
   const gateRoot = document.createElement('div');
-  advancedRoot.append(statusRoot, panelsRoot);
   root.append(youtubeRoot, simpleRoot, advancedRoot, gateRoot);
+
+  // Advanced mode: four tabs (Start & Scan, Library, History & Diagnostics, Settings & Data).
+  const libraryRefreshers: Array<() => Promise<void> | void> = [];
+  const tabs = renderTabShell(advancedRoot, {
+    storage: (() => {
+      try {
+        return window.localStorage;
+      } catch {
+        return undefined; // blocked storage: the first tab is shown after every start
+      }
+    })(),
+    onSelect: () => {
+      for (const refreshTab of libraryRefreshers) void refreshTab();
+    },
+  });
 
   const shareRoot = document.createElement('div');
   const scanRoot = document.createElement('div');
   const kidsRoot = document.createElement('div');
   const mediaRoot = document.createElement('div');
   const sleepRoot = document.createElement('div');
+  const recentRoot = document.createElement('div');
+  const libraryRoot = document.createElement('div');
+  const historyRoot = document.createElement('div');
+  const diagnosticsRoot = document.createElement('div');
+  const settingsRoot = document.createElement('div');
   const simulatorRoot = document.createElement('div');
   const backupRoot = document.createElement('div');
-  panelsRoot.append(shareRoot, kidsRoot, scanRoot, mediaRoot, sleepRoot, simulatorRoot, backupRoot);
+  tabs.panels.start.append(shareRoot, scanRoot, simulatorRoot, recentRoot, mediaRoot, sleepRoot);
+  tabs.panels.library.append(libraryRoot);
+  tabs.panels.history.append(historyRoot, diagnosticsRoot);
+  tabs.panels.settings.append(statusRoot, settingsRoot, kidsRoot, backupRoot);
 
   // Shared links: banner + feedback line (assignment result or error).
   renderSharePanel(shareRoot, shareController);
@@ -327,15 +357,17 @@ async function main(): Promise<void> {
     pipeline,
     getFeatures: () => config().features,
     qrVideo,
-    // "Assign now" for an unknown tag: connects a pending shared link (the full assign UI follows in P1-08).
+    // "Assign now": a pending shared link is assigned directly, otherwise the assign dialog opens.
     onAssign: (tagKey) => {
       if (shareController.pending() === null) {
-        showShareFeedback(SHARE_TEXT.noPending);
+        openAssign(tagKey);
         return;
       }
       void shareController.assignTo(tagKey).then((assigned) => {
-        if (assigned.ok) showShareFeedback(SHARE_TEXT.assigned(assigned.value.label));
-        else {
+        if (assigned.ok) {
+          showShareFeedback(SHARE_TEXT.assigned(assigned.value.label));
+          library.notifyChanged();
+        } else {
           reportIssue(assigned.error);
           showShareFeedback(messageForError(assigned.error));
         }
@@ -360,6 +392,131 @@ async function main(): Promise<void> {
   const simulatorDrawer = renderSimulatorDrawer(simulatorRoot, {
     simulator,
     profiles: SIMULATOR_PROFILES,
+  });
+
+  // --- library, history, assignment ----------------------------------------------------------------
+  const library = new LibraryController({
+    mappings: services.mappings,
+    history: services.history,
+    run: (action: TagAction, context) => registry.execute(action, context),
+  });
+  const dialogRoot = document.createElement('div');
+  root.append(dialogRoot);
+
+  const youtubeAction = (url: string) => {
+    const parsed = parseYouTubeUrl(url, config().nfcProfiles.allowedUrlSchemes);
+    return parsed.ok
+      ? { ok: true as const, value: actionFromShare({ title: '', parsed: parsed.value }) }
+      : parsed;
+  };
+  /** Opens the assign dialog for a tag (new assignment) or an existing mapping (re-link a moved file). */
+  const openAssign = (tagKey: string, existing?: TagMapping): void => {
+    openAssignDialog(dialogRoot, {
+      mode: existing ? 'relink' : 'assign',
+      tagKey,
+      currentLabel: existing?.label,
+      browse: () => mediaController.browse(),
+      fileAction: (path, kind) => mediaController.fileAction(path, kind),
+      folderAction: (path) => mediaController.folderAction(path),
+      youtubeAction,
+      defaultSleepMinutes: config().media.defaultSleepTimerMin,
+      submit: async (action, label) => {
+        if (existing) {
+          const updated = await library.relink(existing.id, action);
+          return updated.ok
+            ? { ok: true as const, value: { label: updated.value.label } }
+            : updated;
+        }
+        const created = await library.assign(tagKey, action, { label });
+        return created.ok ? { ok: true as const, value: { label: created.value.label } } : created;
+      },
+      onDone: (message) => {
+        showShareFeedback(message);
+      },
+    });
+  };
+  const relink = (mapping: TagMapping): void => {
+    openAssign(mapping.tagKey, mapping);
+  };
+
+  const libraryPanel = renderLibraryPanel(libraryRoot, {
+    load: () => library.load(),
+    play: (mapping) => library.play(mapping),
+    edit: (id, patch) => library.edit(id, patch),
+    remove: (id) => library.remove(id),
+    relink,
+    dialogRoot,
+  });
+  const historyPanel = renderHistoryPanel(historyRoot, {
+    list: (options) => library.history(options),
+    count: () => library.historyCount(),
+    clear: () => library.clearHistory(),
+    findMapping: async (id) => {
+      const found = await services.mappings.get(id);
+      return found.ok ? found.value : null;
+    },
+    isBroken: (id) => brokenIds.has(id),
+    relink,
+    getPageSize: () => config().pwa.history.pageSize,
+    dialogRoot,
+  });
+  const recentPanel = renderRecentPanel(recentRoot, {
+    recent: async (limit) => {
+      const rows = await services.history.list({ limit: limit * 6 });
+      const loaded = await library.load();
+      if (!rows.ok || !loaded.ok) return [];
+      const byId = new Map(loaded.value.mappings.map((m) => [m.id, m]));
+      const seen = new Set<string>();
+      const result: TagMapping[] = [];
+      for (const row of rows.value) {
+        const mapping = row.mappingId === null ? undefined : byId.get(row.mappingId);
+        if (mapping === undefined || seen.has(mapping.id) || !mapping.enabled) continue;
+        seen.add(mapping.id);
+        result.push(mapping);
+        if (result.length >= limit) break;
+      }
+      return result;
+    },
+    play: (mapping) => library.play(mapping),
+  });
+  let brokenIds = new Set<string>();
+  const refreshLibraryViews = async (): Promise<void> => {
+    const loaded = await library.load();
+    if (loaded.ok) brokenIds = loaded.value.brokenIds;
+    await Promise.all([libraryPanel.refresh(), historyPanel.refresh(), recentPanel.refresh()]);
+  };
+  library.subscribe(() => {
+    void refreshLibraryViews();
+  });
+  libraryRefreshers.push(refreshLibraryViews);
+  // New scans change the history, the recent list and the broken-link flags.
+  pipeline.onOutcome((outcome) => {
+    if (outcome.kind !== 'tag_lost' && outcome.kind !== 'ignored') void refreshLibraryViews();
+  });
+
+  const diagnosticsPanel = renderDiagnosticsPanel(diagnosticsRoot, {
+    onTag: (listener) =>
+      pipeline.onOutcome((outcome) => {
+        if ('tag' in outcome) listener(outcome.tag);
+      }),
+    getFlags: () => ({
+      showTagInspector: config().debug.showTagInspector,
+      enableLogExport: config().features.enableDiagnosticLogExport,
+    }),
+    log: {
+      count: () => logger.getEntries().length,
+      exportJson: () => logger.exportJson(),
+      clear: () => {
+        logger.clear();
+      },
+    },
+    save: (file) => saveTextFile(file.fileName, file.content, BACKUP_MIME_TYPE, saveEnv),
+  });
+  const settingsPanel = renderSettingsPanel(settingsRoot, {
+    store: configStore,
+    save: (file) => saveTextFile(file.fileName, file.content, BACKUP_MIME_TYPE, saveEnv),
+    readFile: (file) => file.text(),
+    dialogRoot,
   });
 
   const kidsPanel = renderKidsSettingsPanel(kidsRoot, {
@@ -451,6 +608,8 @@ async function main(): Promise<void> {
     mediaPlayer.applyVolume(); // kids.maxVolumePercent applies to the running playback at once
     sleepPanel.refresh(); // preset buttons follow pwa.modifiers.sleepTimerPresetsMin
     kidsPanel.refresh();
+    diagnosticsPanel.refresh();
+    settingsPanel.refresh();
     const simple = snapshot.effective.ui.mode === 'simple';
     simpleRoot.hidden = !simple;
     advancedRoot.hidden = simple;

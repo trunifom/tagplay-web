@@ -2,7 +2,7 @@
 
 Der **Einfache Modus (Kindermodus)** ist fuer Kinder von etwa 3 bis 10 Jahren gemacht: grosse bunte Kacheln, Symbole statt Text, jede Funktion mit **einem einzigen Tipp**. Einstellungen, technische Nummern und Loeschfunktionen sind ausgeblendet.
 
-> Stand: Kindermodus und Elternsperre sind umgesetzt (Task P1-07). Der Erweiterte Modus mit Bibliothek und Verlauf folgt in P1-08.
+> Stand: Kindermodus und Elternsperre sind umgesetzt (Task P1-07). Der Erweiterte Modus mit Bibliothek und Verlauf steht in [09-bibliothek-verlauf-und-einstellungen.md](09-bibliothek-verlauf-und-einstellungen.md).
 
 ## Tutorial: Kindermodus einrichten (2 Minuten)
 1. Oeffne TagPlay (Erweiterter Modus). Die Karte **Kindersicherung** steht oben.

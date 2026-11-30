@@ -45,6 +45,11 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   ERR_PARENTAL_GATE_FAILED: 'Die Elternsperre wurde nicht bestanden.',
 };
 
+/** Message for a bare error code (e.g. from a stored history row). */
+export function messageForCode(code: ErrorCode): string {
+  return ERROR_MESSAGES[code];
+}
+
 /** Message for the UI; the technical detail is intentionally not shown here (it goes to the diagnostic log). */
 export function messageForError(error: TagPlayError): string {
   return ERROR_MESSAGES[error.code];

@@ -1,0 +1,405 @@
+import { CATEGORIES, entriesOf } from '../../domain/config/catalog';
+import type { CategoryInfo, Control, SettingEntry } from '../../domain/config/catalog';
+import type { ConfigStore } from '../../domain/config/config-store';
+import type { TagPlayError } from '../../domain/errors';
+import type { JsonValue } from '../../domain/json';
+import { getAtPath } from '../../domain/config/paths';
+import type { Result } from '../../domain/result';
+import { STYLE, el } from '../shared/dom';
+import { messageForError } from '../shared/strings';
+import { SETTINGS_TEXT as T } from './texts';
+
+export interface SettingsPanelDeps {
+  store: Pick<
+    ConfigStore,
+    | 'getSnapshot'
+    | 'subscribe'
+    | 'setOverride'
+    | 'resetOverride'
+    | 'resetAll'
+    | 'isOverridden'
+    | 'getDefault'
+    | 'exportProfile'
+    | 'importProfile'
+  >;
+  /** Saves the exported profile (file-saver). */
+  save(file: { fileName: string; content: string }): Promise<Result<unknown>>;
+  /** Reads a chosen file as text. */
+  readFile(file: File): Promise<string>;
+  dialogRoot: HTMLElement;
+  now?: () => Date;
+}
+
+export interface SettingsPanelHandle {
+  /** Re-reads every value (also called automatically on config changes). */
+  refresh(): void;
+}
+
+interface Row {
+  entry: SettingEntry;
+  read(): void;
+  badge: HTMLElement;
+  reset: HTMLButtonElement;
+  hint: HTMLElement;
+}
+
+/** Plain text of a setting value; settings are never objects, so those render as empty text. */
+function asText(value: JsonValue | undefined): string {
+  if (Array.isArray(value)) return value.map(asText).join(', ');
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
+  }
+  return '';
+}
+
+/** Human-readable default for the "Standard: …" hint. */
+function describeDefault(control: Control, value: JsonValue | undefined): string {
+  if (control.kind === 'boolean') return value === true ? 'an' : 'aus';
+  if (control.kind === 'choice') {
+    return control.options.find((option) => option.value === value)?.label ?? asText(value);
+  }
+  const unit = 'unit' in control && control.unit !== undefined ? ` ${control.unit}` : '';
+  return `${asText(value)}${unit}`;
+}
+
+/**
+ * Settings GUI (tab 4): every setting of the catalogue grouped in the categories of the requirements, with
+ * live saving, a "changed" marker for values that differ from the code default, a reset per value, per
+ * category and for everything, and profile export/import. The experts' groups are collapsed by default.
+ * Invalid input is explained and the control returns to the stored value; nothing invalid reaches the store.
+ */
+export function renderSettingsPanel(
+  root: HTMLElement,
+  deps: SettingsPanelDeps,
+): SettingsPanelHandle {
+  const now = deps.now ?? (() => new Date());
+  const section = el('section', STYLE.card);
+  section.setAttribute('aria-labelledby', 'settings-title');
+  const title = el('h2', 'text-xl font-bold', T.title);
+  title.id = 'settings-title';
+  const status = el('p', 'text-sm font-medium');
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  const alert = el('p', STYLE.alert);
+  alert.setAttribute('role', 'alert');
+  alert.hidden = true;
+  section.append(
+    title,
+    el('p', STYLE.subtle, T.intro),
+    status,
+    alert,
+    el('p', STYLE.subtle, T.kidsNote),
+  );
+  root.append(section);
+
+  const showOk = (text: string): void => {
+    alert.hidden = true;
+    status.textContent = text;
+  };
+  const showText = (text: string): void => {
+    status.textContent = '';
+    alert.hidden = false;
+    alert.textContent = text;
+  };
+  const showError = (error: TagPlayError): void => {
+    showText(messageForError(error));
+  };
+
+  const rows: Row[] = [];
+  const categoryResets = new Map<string, HTMLButtonElement>();
+
+  const valueOf = (path: string): JsonValue | undefined =>
+    getAtPath(deps.store.getSnapshot().effective as never, path);
+
+  /** Saves a value, shows the outcome and re-reads every control (so a rejected value snaps back). */
+  async function apply(path: string, value: JsonValue): Promise<void> {
+    const result = await deps.store.setOverride(path, value);
+    if (result.ok) showOk(T.saved);
+    else showError(result.error);
+    refresh();
+  }
+
+  function buildControl(
+    entry: SettingEntry,
+    hintLine: HTMLElement,
+  ): { node: HTMLElement; read: () => void } {
+    const { control, path } = entry;
+    const id = `setting-${path}`;
+    if (control.kind === 'boolean') {
+      const box = el('input');
+      box.type = 'checkbox';
+      box.id = id;
+      box.addEventListener('change', () => void apply(path, box.checked));
+      return {
+        node: box,
+        read: () => {
+          box.checked = valueOf(path) === true;
+        },
+      };
+    }
+    if (control.kind === 'choice') {
+      const select = el('select', STYLE.field);
+      select.id = id;
+      control.options.forEach((option, index) => {
+        const node = el('option', '', option.label);
+        node.value = String(index);
+        select.append(node);
+      });
+      select.addEventListener('change', () => {
+        const picked = control.options[Number(select.value)];
+        if (picked !== undefined) void apply(path, picked.value);
+      });
+      return {
+        node: select,
+        read: () => {
+          const index = control.options.findIndex((option) => option.value === valueOf(path));
+          select.value = String(Math.max(0, index));
+        },
+      };
+    }
+    const input = el('input', STYLE.field);
+    input.id = id;
+    if (control.kind === 'number') {
+      input.type = 'number';
+      input.min = String(control.min);
+      input.max = String(control.max);
+      input.step = String(control.step);
+      input.inputMode = control.integer ? 'numeric' : 'decimal';
+      input.addEventListener('change', () => {
+        const number = Number(input.value);
+        if (input.value.trim() === '' || !Number.isFinite(number)) {
+          showText(T.invalidNumber);
+          refresh();
+          return;
+        }
+        if (
+          number < control.min ||
+          number > control.max ||
+          (control.integer && !Number.isInteger(number))
+        ) {
+          showText(T.outOfRange(control.min, control.max));
+          refresh();
+          return;
+        }
+        void apply(path, number);
+      });
+      hintLine.textContent = '';
+    } else {
+      input.type = 'text';
+      input.inputMode = 'numeric';
+      input.addEventListener('change', () => {
+        const parts = input.value
+          .split(',')
+          .map((part) => part.trim())
+          .filter((part) => part !== '');
+        const numbers = parts.map(Number);
+        if (
+          numbers.length === 0 ||
+          numbers.some((n) => !Number.isInteger(n) || n < control.min || n > control.max)
+        ) {
+          showText(`${T.invalidList} ${T.outOfRange(control.min, control.max)}`);
+          refresh();
+          return;
+        }
+        void apply(path, numbers);
+      });
+    }
+    return {
+      node: input,
+      read: () => {
+        input.value = asText(valueOf(path));
+      },
+    };
+  }
+
+  function buildRow(entry: SettingEntry): HTMLElement {
+    const wrapper = el(
+      'div',
+      'flex flex-col gap-1 border-t border-[var(--tp-text-secondary)]/20 pt-3',
+    );
+    const head = el('div', 'flex flex-wrap items-center gap-2');
+    const label = el('label', 'font-medium', entry.label);
+    label.htmlFor = `setting-${entry.path}`;
+    const badge = el('span', STYLE.badge, T.changed);
+    const reset = el(
+      'button',
+      'text-sm underline focus-visible:outline focus-visible:outline-2',
+      T.reset,
+    );
+    reset.type = 'button';
+    reset.setAttribute('aria-label', `${T.reset}: ${entry.label}`);
+    reset.addEventListener('click', () => {
+      void deps.store.resetOverride(entry.path).then((result) => {
+        if (result.ok) showOk(T.resetDone);
+        else showError(result.error);
+        refresh();
+      });
+    });
+    head.append(label, badge, reset);
+    const hint = el('p', STYLE.subtle);
+    const built = buildControl(entry, hint);
+    const isBool = entry.control.kind === 'boolean';
+    const controlLine = el('div', isBool ? 'flex items-center gap-3' : 'flex items-center gap-2');
+    controlLine.append(built.node);
+    if ('unit' in entry.control && entry.control.unit !== undefined) {
+      controlLine.append(el('span', STYLE.subtle, entry.control.unit));
+    }
+    wrapper.append(head, controlLine, el('p', STYLE.subtle, entry.help), hint);
+    rows.push({ entry, read: built.read, badge, reset, hint });
+    return wrapper;
+  }
+
+  function buildCategory(category: CategoryInfo): HTMLElement {
+    const details = el('details', 'rounded-xl border border-[var(--tp-text-secondary)]/30 p-3');
+    details.open = category.expert !== true;
+    const summary = el('summary', 'cursor-pointer text-lg font-semibold', category.title);
+    const body = el('div', 'mt-3 flex flex-col gap-3');
+    body.append(el('p', STYLE.subtle, category.description));
+    if (category.expert === true) body.append(el('p', STYLE.subtle, T.expertNote));
+    for (const entry of entriesOf(category.id)) body.append(buildRow(entry));
+    const resetCategory = el('button', STYLE.buttonSecondary, T.resetCategory);
+    resetCategory.type = 'button';
+    resetCategory.setAttribute('aria-label', `${T.resetCategory}: ${category.title}`);
+    resetCategory.addEventListener('click', () => {
+      void (async () => {
+        for (const path of category.resetPaths) {
+          const result = await deps.store.resetOverride(path);
+          if (!result.ok) {
+            showError(result.error);
+            refresh();
+            return;
+          }
+        }
+        showOk(T.resetDone);
+        refresh();
+      })();
+    });
+    categoryResets.set(category.id, resetCategory);
+    body.append(resetCategory);
+    details.append(summary, body);
+    return details;
+  }
+  for (const category of CATEGORIES) section.append(buildCategory(category));
+
+  // --- reset everything ---------------------------------------------------------------------------------
+  const resetAll = el('button', STYLE.buttonDanger, T.resetAll);
+  resetAll.type = 'button';
+  resetAll.addEventListener('click', () => {
+    const overlay = el('div', STYLE.overlay);
+    const dialog = el('div', STYLE.dialog);
+    dialog.setAttribute('role', 'alertdialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-label', T.resetAll);
+    const yes = el('button', STYLE.buttonDanger, T.confirmResetAllYes);
+    yes.type = 'button';
+    const no = el('button', STYLE.buttonSecondary, 'Abbrechen');
+    no.type = 'button';
+    const buttons = el('div', 'flex flex-wrap justify-end gap-2');
+    buttons.append(no, yes);
+    dialog.append(el('p', 'text-lg', T.confirmResetAll), buttons);
+    overlay.append(dialog);
+    deps.dialogRoot.append(overlay);
+    no.focus();
+    const close = (): void => overlay.remove();
+    no.addEventListener('click', close);
+    overlay.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') close();
+    });
+    yes.addEventListener('click', () => {
+      yes.disabled = true;
+      void deps.store.resetAll().then((result) => {
+        close();
+        if (result.ok) showOk(T.resetDone);
+        else showError(result.error);
+        refresh();
+      });
+    });
+  });
+
+  // --- profile export / import --------------------------------------------------------------------------
+  const profile = el(
+    'div',
+    'flex flex-col gap-3 rounded-xl border border-[var(--tp-text-secondary)]/30 p-3',
+  );
+  profile.append(
+    el('h3', 'text-lg font-semibold', T.profileTitle),
+    el('p', STYLE.subtle, T.profileHint),
+  );
+  const exportButton = el('button', STYLE.buttonSecondary, T.profileExport);
+  exportButton.type = 'button';
+  exportButton.addEventListener('click', () => {
+    const stamp = now().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    void deps
+      .save({
+        fileName: `tagplay-settings-${stamp}.json`,
+        content: JSON.stringify(deps.store.exportProfile(), null, 2),
+      })
+      .then((result) => {
+        if (result.ok) showOk(T.profileExported);
+        else showError(result.error);
+      });
+  });
+  const modeLabel = el('label', 'flex flex-col gap-1 text-sm font-medium');
+  const modeSelect = el('select', STYLE.field);
+  for (const [value, text] of [
+    ['merge', T.profileMerge],
+    ['replace', T.profileReplace],
+  ] as const) {
+    const option = el('option', '', text);
+    option.value = value;
+    modeSelect.append(option);
+  }
+  modeLabel.append(T.profileImportMode, modeSelect);
+  const importLabel = el('label', 'flex flex-col gap-1 text-sm font-medium');
+  const importInput = el('input', STYLE.field);
+  importInput.type = 'file';
+  importInput.accept = 'application/json,.json';
+  importLabel.append(T.profileImport, importInput);
+  importInput.addEventListener('change', () => {
+    const file = importInput.files?.[0];
+    importInput.value = '';
+    if (file === undefined) return;
+    void (async () => {
+      let raw: unknown;
+      try {
+        raw = JSON.parse(await deps.readFile(file));
+      } catch {
+        showText(T.profileInvalid);
+        return;
+      }
+      const result = await deps.store.importProfile(
+        raw,
+        modeSelect.value === 'replace' ? 'replace' : 'merge',
+      );
+      if (result.ok) showOk(T.profileImported(result.value.applied, result.value.rejected.length));
+      else showError(result.error);
+      refresh();
+    })();
+  });
+  profile.append(exportButton, modeLabel, importLabel);
+  section.append(profile, resetAll);
+
+  // --- live refresh -----------------------------------------------------------------------------------
+  function refresh(): void {
+    for (const row of rows) {
+      const overridden = deps.store.isOverridden(row.entry.path);
+      // Do not overwrite what the user is typing right now.
+      const control = document.getElementById(`setting-${row.entry.path}`);
+      if (control === null || control !== document.activeElement) row.read();
+      row.badge.hidden = !overridden;
+      row.reset.hidden = !overridden;
+      row.hint.textContent = overridden
+        ? T.defaultValue(describeDefault(row.entry.control, deps.store.getDefault(row.entry.path)))
+        : '';
+    }
+    for (const category of CATEGORIES) {
+      const button = categoryResets.get(category.id);
+      if (button === undefined) continue;
+      button.hidden = !entriesOf(category.id).some((entry) => deps.store.isOverridden(entry.path));
+    }
+    resetAll.hidden = !Object.keys(deps.store.getSnapshot().overrides).length;
+  }
+  deps.store.subscribe(refresh);
+  refresh();
+  return { refresh };
+}

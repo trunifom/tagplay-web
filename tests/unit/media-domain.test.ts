@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { classifyFile, shuffled, sortByName } from '../../src/domain/media/library';
+import { classifyFile, mimeTypeFor, shuffled, sortByName } from '../../src/domain/media/library';
 import { ensureAccess, queryAccess } from '../../src/domain/media/permission';
 import type { PermissionHandle, PermissionState } from '../../src/domain/media/permission';
 import {
@@ -204,5 +204,17 @@ describe('queryAccess / ensureAccess (read-only permission state machine)', () =
     expect(errorCode(await ensureAccess(failingRequest, { requestIfNeeded: true }))).toBe(
       'ERR_MEDIA_PERMISSION_REVOKED',
     );
+  });
+});
+
+describe('mimeTypeFor', () => {
+  it('keeps the browser type and derives one from the extension when it is empty', () => {
+    expect(mimeTypeFor('a.mp3', 'audio/x-custom', 'audio')).toBe('audio/x-custom');
+    expect(mimeTypeFor('a.mp3', '', 'audio')).toBe('audio/mpeg');
+    expect(mimeTypeFor('a.MOV', '', 'video')).toBe('video/quicktime');
+  });
+  it('falls back to a generic wildcard for unknown extensions', () => {
+    expect(mimeTypeFor('a.xyz', '', 'audio')).toBe('audio/*');
+    expect(mimeTypeFor('noext', '', 'video')).toBe('video/*');
   });
 });

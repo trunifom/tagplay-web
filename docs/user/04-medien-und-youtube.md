@@ -1,6 +1,6 @@
 # Medien und YouTube
 
-> Stand: Link-Erkennung (P1-02), lokale Medien (P1-05) sowie die YouTube-Karte, Schlummer-Timer und Teilen-Funktion (P1-06) sind umgesetzt. Das Zuordnen ueber die komplette Oberflaeche folgt in P1-08.
+> Stand: Link-Erkennung (P1-02), lokale Medien (P1-05) sowie die YouTube-Karte, Schlummer-Timer und Teilen-Funktion (P1-06) sind umgesetzt. Das Zuordnen geht ueber "Jetzt zuordnen" ([09-bibliothek-verlauf-und-einstellungen.md](09-bibliothek-verlauf-und-einstellungen.md)).
 
 ## Welche YouTube-Links funktionieren?
 TagPlay erkennt diese Link-Arten und raeumt sie automatisch auf:

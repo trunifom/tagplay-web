@@ -15,7 +15,7 @@ function element<K extends keyof HTMLElementTagNameMap>(
 
 /**
  * Minimale App-Shell fuer P1-01: zeigt, dass Config-Engine, Theme und PWA laufen.
- * Verwendet ausschliesslich textContent (kein innerHTML). Die echten UIs folgen in P1-07/P1-08.
+ * Verwendet ausschliesslich textContent (kein innerHTML). Die Kinder- und Verwaltungsansichten stehen in ui/simple und ui/advanced.
  */
 export function renderStatus(
   root: HTMLElement,

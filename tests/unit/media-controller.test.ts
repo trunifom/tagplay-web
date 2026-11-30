@@ -693,3 +693,102 @@ describe('MediaController.isActive', () => {
     expect(h.controller.isActive()).toBe(true);
   });
 });
+
+describe('MediaController: browsing and building actions (assign dialog)', () => {
+  it('lists playable files and the folders that contain audio, per media folder', async () => {
+    const h = build({ roots: [rootHandle(library)] });
+    const choices = unwrap(await h.controller.browse());
+    expect(choices).toHaveLength(1);
+    expect(choices[0]?.rootLabel).toBe('Medien');
+    expect(choices[0]?.folders).toEqual(['Hoerspiele/Pumuckl']);
+    expect(choices[0]?.files.map((f) => f.relativePath).sort()).toEqual([
+      'Filme/clip.mp4',
+      'Hoerspiele/Pumuckl/folge_01.mp3',
+      'Hoerspiele/Pumuckl/folge_02.mp3',
+      'Hoerspiele/Pumuckl/folge_10.mp3',
+    ]);
+    expect(choices[0]?.files.find((f) => f.name === 'clip.mp4')?.kind).toBe('video');
+    expect(choices[0]?.truncated).toBe(false);
+  });
+
+  it('puts audio files in the media folder itself under the empty folder path', async () => {
+    const h = build({ roots: [rootHandle({ 'lied.mp3': 'x' })] });
+    expect(unwrap(await h.controller.browse())[0]?.folders).toEqual(['']);
+  });
+
+  it('renews a pending permission (the call comes from a click) and skips unreadable folders', async () => {
+    const prompting = rootHandle({ 'a.mp3': 'x' }, 'Neu', 'prompt');
+    const denied = rootHandle({ 'b.mp3': 'x' }, 'Alt', 'denied', 'denied');
+    const h = build({ roots: [denied, prompting] });
+    const choices = unwrap(await h.controller.browse());
+    expect(choices.map((c) => c.rootLabel)).toEqual(['Neu']);
+    expect(prompting.requests).toBe(1);
+  });
+
+  it('returns the access error when no folder can be read, and an error without folders', async () => {
+    const blocked = build({ roots: [rootHandle({}, 'Alt', 'denied', 'denied')] });
+    expect(errorCode(await blocked.controller.browse())).toBe('ERR_MEDIA_PERMISSION_REVOKED');
+    expect(errorCode(await build({ roots: [] }).controller.browse())).toBe(
+      'ERR_MEDIA_FILE_NOT_FOUND',
+    );
+  });
+
+  it('reports a failing folder list', async () => {
+    const h = build({ roots: [] });
+    const failing = new MediaController({
+      ...(h.controller as unknown as { deps: MediaControllerDeps }).deps,
+      roots: {
+        add: async () => err(createError('ERR_DB_MIGRATION_FAILED')),
+        list: async () => err(createError('ERR_DB_MIGRATION_FAILED')),
+        remove: async () => ok(true),
+      },
+    });
+    expect(errorCode(await failing.browse())).toBe('ERR_DB_MIGRATION_FAILED');
+  });
+
+  it('marks a truncated scan', async () => {
+    const h = build({ roots: [rootHandle({ a: { 'x.mp3': '1', 'y.mp3': '2' } })] });
+    const deps = (h.controller as unknown as { deps: MediaControllerDeps }).deps;
+    const small = new MediaController({
+      ...deps,
+      getSettings: () => ({ ...settings, folderScanMaxFiles: 1 }),
+    });
+    expect(unwrap(await small.browse())[0]?.truncated).toBe(true);
+  });
+
+  it('builds file actions with size and type read from the file', async () => {
+    const h = build({ roots: [rootHandle(library)] });
+    const audioAction = unwrap(
+      await h.controller.fileAction('Hoerspiele/Pumuckl/folge_01.mp3', 'audio'),
+    );
+    expect(audioAction).toMatchObject({
+      type: 'local_audio',
+      relativePath: 'Hoerspiele/Pumuckl/folge_01.mp3',
+      fileName: 'folge_01.mp3',
+      fileSizeBytes: 1,
+      mimeType: 'audio/mpeg',
+      resumePlayback: true,
+    });
+    const videoAction = unwrap(await h.controller.fileAction('Filme/clip.mp4', 'video'));
+    expect(videoAction).toMatchObject({ type: 'local_video', preferredPiP: false });
+  });
+
+  it('reports a missing file', async () => {
+    const h = build({ roots: [rootHandle(library)] });
+    expect(errorCode(await h.controller.fileAction('nope.mp3', 'audio'))).toBe(
+      'ERR_MEDIA_FILE_NOT_FOUND',
+    );
+  });
+
+  it('builds a folder playlist action that uses the default sort order and no shuffle', () => {
+    const h = build({ roots: [] });
+    expect(h.controller.folderAction('Hoerspiele/Pumuckl')).toEqual({
+      type: 'local_folder_playlist',
+      relativeFolderPath: 'Hoerspiele/Pumuckl',
+      sortMode: 'default',
+      shuffle: false,
+      resumeTrackIndex: 0,
+      resumePositionMs: 0,
+    });
+  });
+});

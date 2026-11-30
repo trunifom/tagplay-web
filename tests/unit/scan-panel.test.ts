@@ -238,6 +238,15 @@ describe('renderScanPanel: result card', () => {
     expect(h.deps.onAssign).not.toHaveBeenCalled();
   });
 
+  it('keeps the assign offer when the tag is removed (the user needs time to tap it)', () => {
+    const h = mount();
+    h.emit({ kind: 'unknown_tag', tag, source: 'simulator' });
+    h.emit({ kind: 'tag_lost', source: 'simulator' });
+    expect(h.button('Jetzt zuordnen').hidden).toBe(false);
+    h.button('Jetzt zuordnen').click();
+    expect(h.deps.onAssign).toHaveBeenCalledWith(tag.tagKey);
+  });
+
   it('does not offer assignment when the app provides no assign handler yet', () => {
     const h = mount({ withAssign: false });
     h.emit({ kind: 'unknown_tag', tag, source: 'web_nfc' });

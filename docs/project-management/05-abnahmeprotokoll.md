@@ -1,5 +1,39 @@
 # Abnahmeprotokoll (TagPlay Web - Phase 1)
 
+## P1-08 - UX 2: Erweiterter 4-Tab-Modus, Settings-GUI & Hilfe
+
+- Datum: 2026-11-30
+- Status: Umgesetzt, Abnahme durch Projektleitung ausstehend
+
+### Abnahmekriterium (WBS)
+"Vollstaendige Playwright-E2E-Suite gruen" - erfuellt: Simulation -> Zuordnung -> Bibliothek/Abspielen -> Verlauf/Inspektor -> Moduswechsel -> Settings -> Export -> Reset -> Import (advanced-mode.spec.ts) zusammen mit den Kindermodus-Tests (14 Tests, 3 Laeufe in Folge stabil).
+
+### Pruefergebnisse (`npm run verify` und `npm run test:e2e`)
+| Pruefung | Ergebnis |
+| --- | --- |
+| tsc, ESLint, Prettier | 0 Fehler |
+| Vitest | 1105 Tests, alle bestanden |
+| Coverage | Lines 99,9 %, Branches 97,8 %; Gates: src/ui/advanced und src/ui/simple >= 90 % |
+| Playwright | 14 Tests (Edge-Kanal), alle bestanden |
+| Build | erfolgreich |
+
+### Nachweise
+- Suche/Filter: alle Woerter, Dateiname/Link-ID/Tag-Nummer, Chips, 2000 Tags in < 50 ms (library-domain.test.ts)
+- Defekte Verknuepfungen aus dem Verlauf, Reparatur ueber Re-Link (library-domain, library-controller, library-ui)
+- Zuordnen: alle sechs Typen, Fehlermeldungen, doppeltes Absenden, Re-Link, Abbrechen (library-ui.test.ts, E2E)
+- Katalog gegen die echte Config-Engine: Pfad, Typ, Grenzen, Optionen, Reset-Bereiche (catalog.test.ts)
+- Settings-GUI: speichern, markieren, Eingabepruefung, Listen, Reset je Wert/Bereich/alles mit Rueckfrage, Profil-Export/-Import inkl. kaputter Dateien, Live-Update ohne Ueberschreiben von Eingaben (settings-panel.test.ts, E2E)
+- Tabs: ARIA, Pfeiltasten, Home/End, gemerkte Wahl, blockierter Speicher (advanced-ui.test.ts, E2E)
+- Tag-Inspektor, Diagnoselog, Hilfe (advanced-ui.test.ts)
+
+### Nicht Teil dieses Tasks / bekannte Abweichungen
+- Die Medienordner-Verwaltung bleibt im Medien-Panel des Start-Tabs (Pflichtenheft nennt den Settings-Tab): kein Funktionsverlust, nur Platzierung.
+- Cover-Bilder (`coverImageRef`) werden noch nicht geladen; Symbol und Farbe sind einstellbar.
+- Echter Geraetetest, Offline-Test und JSON-Archivexport folgen in P1-09.
+
+### Offene Entscheidungen
+R-16 (Katalogpflege). Bugs aus den Tests: "Jetzt zuordnen" ging nach dem Entfernen des Tags verloren; unbekannte Symbole gingen beim Bearbeiten verloren (beide behoben, siehe Changelog).
+
 ## P1-07 - UX 1: Einfacher Modus (Kindermodus) & Parental Gate
 
 - Datum: 2026-11-30

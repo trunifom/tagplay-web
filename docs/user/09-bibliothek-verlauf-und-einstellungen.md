@@ -1,0 +1,37 @@
+# Bibliothek, Verlauf und Einstellungen (Erweiterter Modus)
+
+Der Erweiterte Modus hat vier Bereiche in der Leiste am unteren Rand. Die Wahl wird gemerkt.
+
+## Tutorial: Einen Tag zuordnen
+1. Bereich **Start & Scan**: NFC-Scan starten (oder den Simulator nutzen) und einen neuen Tag auflegen.
+2. Die Karte zeigt "Neuer Tag erkannt". Tippe auf **Jetzt zuordnen** - auch wenn der Tag schon wieder weg ist.
+3. Waehle, was der Tag tun soll:
+   - **YouTube / YouTube Music Link**: Link einfuegen. Tracking-Anhaengsel werden entfernt.
+   - **Lokale Datei**: "Medienordner durchsuchen" und eine Datei waehlen (vorher Ordner im Medien-Bereich hinzufuegen).
+   - **Lokaler Ordner als Playlist**: einen Ordner mit Audiodateien waehlen.
+   - **Schlummer-Timer**, **Wiedergabe steuern** oder **Admin-Karte**.
+4. Optional einen Namen eingeben (sonst wird einer aus Datei oder Link gebildet) und **Zuordnen** tippen.
+Ein geteilter YouTube-Link (Teilen-Funktion) wird beim Tippen auf "Jetzt zuordnen" sofort zugeordnet.
+
+## Bibliothek
+- **Suche** (waehrend du tippst): Name, Dateiname, Link-ID oder Tag-Nummer. Mehrere Woerter muessen alle vorkommen.
+- **Filter**: Alle, Audio lokal, Video lokal, YouTube Music, YouTube, Steuerkarten, **Fehlerhafte Verknuepfung** (die Datei war beim letzten Scan nicht erreichbar).
+- **Abspielen**: startet den Tag wie ein Scan (ohne den Tag aufzulegen).
+- **Bearbeiten**: Name, aktiv/inaktiv, Symbol und Farbe fuer die Kinderansicht.
+- **Neu verknuepfen** (nur lokale Medien): Datei oder Ordner neu waehlen, z. B. nach einem Umzug. Name und Tag bleiben.
+- **Loeschen**: fragt nach. Der Tag selbst bleibt unveraendert und kann neu zugeordnet werden.
+
+## Verlauf und Diagnose
+- Chronologische Scans mit Badge **OK**, **Unbekannt** oder **Fehler**, Quelle (NFC, QR, Simulator, Kachel) und verstaendlicher Fehlermeldung. "Mehr laden" blaettert; "Verlauf leeren" fragt nach.
+- Bei einer nicht erreichbaren Datei gibt es **Datei neu verknuepfen** direkt in der Zeile.
+- **Tag-Inspektor**: Nummer des zuletzt gelesenen Tags (beide Byte-Reihenfolgen), Laenge, Technik und ein Hinweis, wenn es eine **Zufalls-UID** ist (z. B. Bankkarte - nicht verwendbar).
+- **Diagnoselog**: Anzahl Eintraege, Export als Datei und Leeren. Das Log enthaelt keine Namen oder Dateiinhalte.
+- **Hilfe**: Antennenposition, passende Tags, Tonie-Figuren, Bankkarten, 125-kHz-Chips, "Es passiert nichts?".
+
+## Einstellungen und Daten
+- Alle Einstellungen sind in Bereichen gruppiert (Design, NFC, Medien, Speicher, Funktionen & Diagnose, Web-App). Experten-Bereiche sind eingeklappt.
+- Aenderungen gelten **sofort** und werden gespeichert. Abweichungen vom Standard tragen die Markierung **geaendert** und zeigen den Standardwert.
+- **Zuruecksetzen**: einzelne Einstellung, ganzer Bereich oder alle Einstellungen (mit Rueckfrage). Tag-Zuordnungen und Verlauf bleiben erhalten.
+- **Ungueltige Eingaben** werden erklaert (z. B. "Erlaubt sind Werte von 500 bis 5000") und die Anzeige springt auf den gespeicherten Wert zurueck.
+- **Einstellungsprofil**: exportieren oder importieren (*Zusammenfuehren* oder *Alle Werte ersetzen*). Es enthaelt nur Einstellungen, keine Tags und Dateien. Ungueltige Werte in einer Datei werden uebersprungen und gezaehlt.
+- Darunter: **Kindersicherung** (Kindermodus starten, Elternsperre, PIN) und **Daten & Backup**.

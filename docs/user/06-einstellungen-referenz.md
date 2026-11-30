@@ -2,7 +2,7 @@
 
 Diese Seite beschreibt, wie Einstellungen in TagPlay funktionieren und welche es gibt (Diataxis: Erklaerung + Referenz).
 
-> Stand: Das Einstellungs-System laeuft bereits im Hintergrund (Task P1-01). Die grafische Einstellungs-Oberflaeche mit Schaltern und Reglern folgt in Task P1-08. Bis dahin gelten die Standardwerte unten.
+> Stand: Das Einstellungs-System laeuft bereits im Hintergrund (Task P1-01). Die grafische Einstellungs-Oberflaeche (Bereich "Einstellungen & Daten", Task P1-08) aendert alle Werte sofort; die Standardwerte stehen unten.
 
 ## So funktionieren Einstellungen
 TagPlay kombiniert drei Ebenen. Die hoehere Ebene gewinnt:
@@ -16,9 +16,9 @@ Alles bleibt auf deinem Geraet. Es gibt kein Konto und keine Cloud.
 ### Ungueltige Werte
 Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel eine NFC-Entprellzeit von 100 ms statt mindestens 500 ms), ignoriert TagPlay nur diesen einen Wert und verwendet wieder den Standard. Alle anderen Einstellungen bleiben erhalten. Die App weist auf den verworfenen Wert hin.
 
-### Zuruecksetzen, Export und Import (kommt mit der Oberflaeche in P1-08)
-- Einzelne Einstellung, ganze Kategorie oder alles auf Standard zuruecksetzen.
-- Geaenderte Einstellungen werden spaeter in der Oberflaeche markiert.
+### Zuruecksetzen, Export und Import
+- Einzelne Einstellung, ganzer Bereich oder alles auf Standard zuruecksetzen (Bereich **Einstellungen & Daten**, siehe [09-bibliothek-verlauf-und-einstellungen.md](09-bibliothek-verlauf-und-einstellungen.md)).
+- Geaenderte Einstellungen tragen die Markierung "geaendert" und zeigen den Standardwert.
 - Einstellungsprofil als Datei exportieren und auf einem anderen Geraet importieren (*Zusammenfuehren* oder *Ersetzen*). Das Profil enthaelt nur deine Abweichungen, keine Tag-Zuordnungen und keine Passwoerter.
 
 ## Referenz der Standardwerte und Grenzen

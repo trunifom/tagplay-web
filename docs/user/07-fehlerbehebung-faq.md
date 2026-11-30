@@ -1,6 +1,6 @@
 # Fehlerbehebung und FAQ
 
-> Die Meldungen erscheinen ab den UI-Tasks (P1-07/P1-08) in der App. Diese Seite erklaert schon jetzt, was sie bedeuten.
+> Die Meldungen erscheinen in der App. Diese Seite erklaert, was sie bedeuten.
 
 ## NFC
 | Meldung / Situation | Bedeutung | Was hilft |
@@ -38,6 +38,17 @@ Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie 
 | YouTube-App oeffnet sich nicht | Tippe auf den grossen Knopf der Karte (ein Scan allein darf keine App starten). Fehlt die App, nutze "Im Browser oeffnen". |
 | Geteilter Link erscheint nicht | TagPlay muss als App installiert sein (Chrome: "Zum Startbildschirm hinzufuegen"). Das Teilen muss in den Einstellungen aktiv sein. |
 | Admin- oder Steuerkarte tut nichts / Meldung zur Konfiguration | Die Funktion ist deaktiviert (Funktionsschalter "Modifikationskarten" bzw. "Admin-Tag"). |
+
+## Bibliothek, Verlauf und Einstellungen
+| Frage / Meldung | Antwort |
+| --- | --- |
+| "Jetzt zuordnen" fehlt | Die Karte erscheint nur nach einem unbekannten Tag. Den Tag erneut auflegen. |
+| "Tag bereits zugeordnet" (Meldung "Eine Einstellung oder Eingabe ist ungueltig") | Dieser Tag hat schon eine Zuordnung. In der Bibliothek bearbeiten oder loeschen. |
+| "Keine abspielbaren Dateien gefunden" | Zuerst im Medien-Bereich einen Ordner hinzufuegen und den Zugriff erlauben. |
+| Eintrag "Datei nicht erreichbar" / "Fehlerhafte Verknuepfung" | Die Datei wurde verschoben oder der Zugriff entzogen. In der Bibliothek **Neu verknuepfen**. |
+| "Erlaubt sind Werte von ... bis ..." | Der eingegebene Wert liegt ausserhalb des Bereichs; die Einstellung bleibt unveraendert. |
+| "Die Datei ist kein gueltiges Einstellungsprofil" | Nur Profile verwenden, die TagPlay exportiert hat (Dateiendung .json). |
+| Der Tag-Inspektor fehlt | In "Funktionen & Diagnose" ist "Tag-Inspektor" ausgeschaltet. |
 
 ## Kindermodus und Elternsperre
 | Frage / Meldung | Antwort |

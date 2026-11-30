@@ -109,6 +109,8 @@ export function renderKidsSettingsPanel(
   // --- gate type ---------------------------------------------------------------------------------------
   const gateLabel = el('label', 'flex flex-col gap-1 text-sm font-medium');
   const gateSelect = el('select', FIELD);
+  // An explicit name keeps the accessible name short (otherwise it would include every option text).
+  gateSelect.setAttribute('aria-label', T.gateType);
   for (const type of GATE_TYPES) {
     const option = el('option', '', T.gateTypes[type]);
     option.value = type;

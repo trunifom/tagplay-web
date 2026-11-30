@@ -21,6 +21,8 @@ async function solveMathQuestion(page: Page): Promise<string> {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
+  // The parent controls live in the settings tab of the advanced mode.
+  await page.getByRole('tab', { name: /Einstellungen/ }).click();
   await expect(page.getByRole('heading', { name: 'Kindersicherung' })).toBeVisible();
 });
 
@@ -82,8 +84,10 @@ test('a PIN gate works after setting a PIN', async ({ page }) => {
   await page.getByLabel('Neue PIN (4 Ziffern)').fill('1234');
   await page.getByRole('button', { name: 'PIN speichern' }).click();
   await expect(page.getByText('Die PIN wurde gespeichert.')).toBeVisible();
-  await page.getByLabel('Elternsperre').selectOption('pin');
-  await expect(page.getByLabel('Elternsperre')).toHaveValue('pin');
+  await page.getByRole('combobox', { name: 'Elternsperre', exact: true }).selectOption('pin');
+  await expect(page.getByRole('combobox', { name: 'Elternsperre', exact: true })).toHaveValue(
+    'pin',
+  );
 
   await startKids(page);
   await lock(page).click();
@@ -97,9 +101,11 @@ test('a PIN gate works after setting a PIN', async ({ page }) => {
 });
 
 test('the PIN gate cannot be chosen without a PIN', async ({ page }) => {
-  await page.getByLabel('Elternsperre').selectOption('pin');
+  await page.getByRole('combobox', { name: 'Elternsperre', exact: true }).selectOption('pin');
   await expect(page.getByRole('alert').filter({ hasText: 'ungültig' })).toBeVisible();
-  await expect(page.getByLabel('Elternsperre')).toHaveValue('math_challenge');
+  await expect(page.getByRole('combobox', { name: 'Elternsperre', exact: true })).toHaveValue(
+    'math_challenge',
+  );
 });
 
 test('the crawler mode locks all buttons but the parent lock', async ({ page }) => {
@@ -117,7 +123,7 @@ test('the crawler mode locks all buttons but the parent lock', async ({ page }) 
 });
 
 test('the hold gesture needs the full time', async ({ page }) => {
-  await page.getByLabel('Elternsperre').selectOption('hold_3s');
+  await page.getByRole('combobox', { name: 'Elternsperre', exact: true }).selectOption('hold_3s');
   await startKids(page);
   await lock(page).click();
   const hold = page.getByRole('dialog').getByRole('button', { name: 'Gedrückt halten' });

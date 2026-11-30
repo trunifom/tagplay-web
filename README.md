@@ -15,7 +15,8 @@ Dieser PWA-Prototyp (TypeScript / Vite) validiert das komplette UX-Konzept (Einf
 | P1-05 | Lokale Medien (File System Access read-only, OPFS-Cache), Player, Media Session | umgesetzt, Abnahme ausstehend |
 | P1-06 | YouTube/YT-Music-Karte (Intent-Link), Schlummer-Timer & Steuerkarten, Share Target | umgesetzt, Abnahme ausstehend |
 | P1-07 | Kindermodus (grosse Single-Tap-Oberflaeche, Krabblermodus) & Elternsperre (Rechnen, Halten, PIN, Admin-Tag) | umgesetzt, Abnahme ausstehend |
-| P1-08 bis P1-09 | Erweiterter Modus, Realgeräte-Abnahme | offen |
+| P1-08 | Erweiterter Modus: vier Tabs, Bibliothek mit Suche, Zuordnen, Verlauf, Tag-Inspektor, Settings-GUI | umgesetzt, Abnahme ausstehend |
+| P1-09 | Realgeräte-Abnahme, Doku-Sync, JSON-Export | offen |
 
 Der aktuelle Fortschritt steht in [docs/project-management/02-aufgabenplan-wbs.md](docs/project-management/02-aufgabenplan-wbs.md).
 
@@ -27,6 +28,7 @@ Der aktuelle Fortschritt steht in [docs/project-management/02-aufgabenplan-wbs.m
 - **Tag-Eingang:** Web NFC (Chrome Android), QR-Code-Fallback und ein Entwickler-Simulator speisen eine gemeinsame Scan-Pipeline (UID-Normalisierung, Random-UID-Block, Entprellung, Mapping-Lookup, Verlauf). Alle Fehlerpfade sind getestet; der Test auf echter Hardware folgt in P1-09.
 - **Lokale Medien:** Medienordner per File System Access (nur lesend), Audio/Video-Player mit Ordner-Playlists, Resume, Lautstaerkegrenze, Media-Session-Steuerung (Sperrbildschirm) und optionalem OPFS-Zwischenspeicher.
 - **YouTube & Steuerkarten:** YouTube-/YT-Music-Tags zeigen eine 1-Tap-Karte (Android-Intent mit Browser-Fallback, optional sichtbarer Player >= 200x200 px), Schlummer-Timer und Wiedergabe-Steuerkarten, Links aus der YouTube-App teilen (Web Share Target).
+- **Erweiterter Modus:** vier Bereiche (Start & Scan, Bibliothek, Verlauf & Diagnose, Einstellungen & Daten) mit Zuordnen-Dialog, Echtzeit-Suche, Tag-Inspektor und einer Settings-GUI mit Live-Speichern, Änderungs-Markierung, Reset und Profil-Export/-Import.
 - **Kindermodus & Elternsperre:** Eine eigene Kinderansicht (Symbole, grosse Kacheln, Scan-Ring mit Vibration/Ton, Krabblermodus) und eine Elternsperre mit Rechenaufgabe, Gedulds-Geste, PIN oder Admin-Tag inklusive Fehlversuch-Sperre.
 - **Backup:** Export/Import als JSON v1 mit Vorschau, Konfliktmodi *Zusammenführen / Überschreiben / Vollständig ersetzen*, atomarem Import und Rollback.
 

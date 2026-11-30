@@ -12,7 +12,7 @@ export interface ScanPanelDeps {
   getFeatures(): { enableQrFallback: boolean };
   /** The `<video>` element the QR camera renders into; the panel shows it while QR scanning is active. */
   qrVideo: HTMLElement;
-  /** Called when the user wants to assign an unknown tag (the assign UI itself comes with P1-08). */
+  /** Called when the user wants to assign an unknown tag (the assign dialog lives in ui/advanced/assign-dialog.ts). */
   onAssign?: (tagKey: string) => void;
 }
 
@@ -177,8 +177,11 @@ export function renderScanPanel(root: HTMLElement, deps: ScanPanelDeps): ScanPan
     result.className = `rounded-xl border-2 p-4 flex flex-col gap-2 ${TONE_CLASS[tone]}`;
     resultText.textContent = text;
     result.hidden = false;
-    assignTagKey = outcome.kind === 'unknown_tag' ? outcome.tag.tagKey : null;
-    assignButton.hidden = assignTagKey === null || deps.onAssign === undefined;
+    // Removing the tag must not take the "assign now" offer away: the user needs time to tap it.
+    if (outcome.kind !== 'tag_lost') {
+      assignTagKey = outcome.kind === 'unknown_tag' ? outcome.tag.tagKey : null;
+      assignButton.hidden = assignTagKey === null || deps.onAssign === undefined;
+    }
   });
 
   refresh();

@@ -1,6 +1,6 @@
 # Tags scannen: NFC, QR-Code und Simulator
 
-> Stand: Das Erkennen von Tags funktioniert (Task P1-04). Was nach dem Erkennen passiert (Musik abspielen, YouTube öffnen), kommt in den nächsten Tasks. Bis dahin zeigt TagPlay bei bekannten Tags „Aktion noch nicht verfügbar“. Das Zuordnen per Oberfläche folgt mit der Verwaltungs-Ansicht (P1-08).
+> Stand: Das Erkennen von Tags funktioniert (Task P1-04). Nach dem Erkennen startet die zugeordnete Aktion (Musik, YouTube, Steuerkarte). Unbekannte Tags ordnest du mit „Jetzt zuordnen“ zu (siehe 09-bibliothek-verlauf-und-einstellungen.md).
 
 Du findest alles im Bereich **Start & Scan**.
 

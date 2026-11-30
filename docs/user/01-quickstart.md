@@ -2,7 +2,7 @@
 
 (Wird waehrend der Umsetzung pro Feature-Task vervollstaendigt.)
 
-> Aktueller Stand (Task P1-04): Die App ist installierbar, erkennt Tags (NFC, QR-Code, Simulator), speichert Daten lokal und kann Backups erstellen und wiederherstellen. Medien-Wiedergabe, YouTube und die endgueltige Oberflaeche (Kindermodus, Verwaltung) folgen in den naechsten Tasks.
+> Aktueller Stand (Task P1-08): Die App ist installierbar, erkennt Tags (NFC, QR-Code, Simulator), spielt lokale Medien und oeffnet YouTube, hat Kindermodus mit Elternsperre sowie einen Erweiterten Modus mit Bibliothek, Verlauf und Einstellungen. Der Test auf echter Hardware folgt in P1-09.
 
 ## App installieren
 1. TagPlay in Chrome auf Android oeffnen.
@@ -12,10 +12,10 @@
 ## Ersten Tag scannen
 Details: [08-scannen-simulator-und-qr.md](08-scannen-simulator-und-qr.md). Kurz: im Bereich **Start & Scan** auf **NFC-Scan starten** tippen und einen NTAG-Sticker an die Rueckseite halten. Ohne NFC geht es mit QR-Code oder dem Entwickler-Simulator.
 
-## Erste Schritte (ab den naechsten Tasks)
+## Erste Schritte
 1. App oeffnen und NFC am Smartphone aktivieren.
 2. Ersten NFC-Tag an die Antenne (meist oberer Ruecken / nahe Kamera) halten.
-3. Lokale Datei, lokalen Ordner oder YouTube-/YouTube-Music-Link zuordnen.
-4. Optional in den Einfachen Modus (Kindermodus) wechseln.
+3. Auf **Jetzt zuordnen** tippen und eine lokale Datei, einen Ordner oder einen YouTube-/YouTube-Music-Link waehlen ([09-bibliothek-verlauf-und-einstellungen.md](09-bibliothek-verlauf-und-einstellungen.md)).
+4. Optional unter **Einstellungen & Daten** den Kindermodus starten ([02-kindermodus-und-elternsperre.md](02-kindermodus-und-elternsperre.md)).
 
 Alle Einstellungen und ihre Standardwerte findest du in [06-einstellungen-referenz.md](06-einstellungen-referenz.md).

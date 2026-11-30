@@ -2,6 +2,8 @@
 
 - 01-arc42-overview.md - Qualitaetsziele, Kontext, Bausteine & Laufzeitsicht
 - adr/ADR-001-two-stage-shared-contract.md - Zweistufige App-Strategie & JSON v1
+- 10-erweiterter-modus.md - Vier Tabs, Bibliothek, Zuordnen, Verlauf, Settings-GUI aus dem Katalog
+- adr/ADR-012-advanced-mode-catalog-driven-settings.md - Katalog, Eingabepruefung, Bibliothek im Speicher
 - 09-kindermodus-und-elternsperre.md - Kinderansicht, Parental Gate, Moduswechsel, Feedback
 - adr/ADR-011-parental-gate-and-kids-mode.md - Gate in der Domaene, Fehlversuch-Sperre, nie aussperren
 - 08-youtube-und-modifikationskarten.md - YouTube-Karte, Intent-Link, Embed-Policy, Sleep-Timer, Share Target

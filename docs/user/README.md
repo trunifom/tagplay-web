@@ -8,4 +8,5 @@ Aufgebaut nach dem Diataxis-Framework fuer Eltern, Kinder und Alltagsnutzer:
 - 08-scannen-simulator-und-qr.md - NFC scannen, QR-Fallback, Entwickler-Simulator, Ergebnisse nach dem Scan
 - 04-medien-und-youtube.md - Lokale Ordner und Player, Cache; YouTube-Karte, Teilen aus YouTube, Schlummer-Timer und Steuerkarten, Hintergrundwiedergabe
 - 07-fehlerbehebung-faq.md - Bedeutung der Meldungen (NFC, Random-UID, YouTube, Einstellungen) und Diagnose
+- 09-bibliothek-verlauf-und-einstellungen.md - Tag zuordnen, Bibliothek (Suche, Filter), Verlauf, Tag-Inspektor, Einstellungen zuruecksetzen/exportieren
 - 06-einstellungen-referenz.md - So funktionieren Einstellungen (Standard, Umgebung, eigene Aenderungen), alle Werte und Grenzen

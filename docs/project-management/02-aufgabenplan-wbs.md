@@ -9,5 +9,5 @@
 | P1-05 | Lokale Medien (FSA + OPFS) & Media Session API | Umgesetzt - Abnahme ausstehend | Pfad-, Permission-, AbortError- & Cleanup-Tests gruen (erreicht: 776 Tests, siehe 05-abnahmeprotokoll.md) |
 | P1-06 | YouTube/YT-Music-Karte, Mod-Karten & Share Target | Umgesetzt - Abnahme ausstehend | Intent-URI-, Sleep-Timer- & Share-Parsing-Tests gruen (erreicht: 875 Tests, siehe 05-abnahmeprotokoll.md) |
 | P1-07 | UX 1: Einfacher Modus (Kindermodus) & Parental Gate | Umgesetzt - Abnahme ausstehend | Testing-Library- & Playwright-Tests gruen (erreicht: 979 Vitest- und 8 Playwright-Tests, siehe 05-abnahmeprotokoll.md) |
-| P1-08 | UX 2: Erweiterter 4-Tab-Modus, Settings-GUI & Hilfe | Offen | Vollstaendige Playwright-E2E-Suite gruen |
+| P1-08 | UX 2: Erweiterter 4-Tab-Modus, Settings-GUI & Hilfe | Umgesetzt - Abnahme ausstehend | Vollstaendige Playwright-E2E-Suite gruen (erreicht: 1105 Vitest- und 14 Playwright-Tests, siehe 05-abnahmeprotokoll.md) |
 | P1-09 | Realgeraet-Check (adb reverse), Doku-Sync & JSON-Export | Offen | npm run verify 100 % gruen, Abnahmeprotokoll erstellt |

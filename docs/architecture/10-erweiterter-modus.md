@@ -1,0 +1,39 @@
+# Erweiterter Modus: Tabs, Bibliothek, Verlauf und Settings-GUI (TagPlay Web)
+
+## Überblick
+
+```mermaid
+flowchart TB
+  Main[main.ts] --> Tabs[Tab-Leiste]
+  Tabs --> Start[Start & Scan]
+  Tabs --> Lib[Bibliothek]
+  Tabs --> Hist[Verlauf & Diagnose]
+  Tabs --> Set[Einstellungen & Daten]
+  Lib --> LC[LibraryController]
+  Hist --> LC
+  Start --> Assign[Zuordnen-Dialog]
+  Lib --> Assign
+  Hist --> Assign
+  Assign --> MC[MediaController: browse, fileAction]
+  Assign --> LC
+  LC --> Maps[(MappingRepository)]
+  LC --> Hist2[(HistoryRepository)]
+  LC -->|run| Reg[ActionExecutorRegistry]
+  Set --> Cat[Katalog catalog.ts]
+  Set --> Store[(ConfigStore)]
+  Cat -.beschreibt.-> Store
+  Lib --> Filter[Domaene: searchLibrary, brokenMappingIds]
+  Hist --> Insp[Domaene: inspectTag]
+```
+
+## Entscheidungen im Detail
+- **Katalog statt handgebauter Formulare:** `SETTINGS_CATALOG` beschreibt Label, Hilfe, Control und Grenzen; das Panel erzeugt daraus alle Zeilen. Werte, Defaults und Validierung bleiben in der Config-Engine. Ein Test gleicht den Katalog mit der echten Engine ab, damit er nicht auseinanderlaeuft.
+- **Eingabepruefung zweistufig:** Das Panel prueft Zahlen/Listen (verstaendliche Meldung), die Engine prueft nochmals (Defense in Depth). Nach jeder Aenderung liest das Panel alle Controls neu, sodass abgelehnte Werte zurueckspringen.
+- **Live-Update ohne Eingabeverlust:** `store.subscribe` aktualisiert Controls; das fokussierte Feld bleibt unangetastet.
+- **Bibliothek im Speicher gefiltert:** Alle Mappings werden einmal geladen, Suche/Filter laufen synchron (2000 Tags in Millisekunden). Der "kaputte Verknuepfung"-Status kommt aus dem Verlauf (letzter Scan je Mapping), nicht aus einer Dateipruefung beim Laden: das braucht keine Berechtigung und keine Geste.
+- **Ein Zuordnen-Dialog fuer Neu und Re-Link:** gleicher Code, im Re-Link-Modus nur lokale Medien. Die Aktion wird ueber bestehende Bausteine gebaut (`parseYouTubeUrl`, `MediaController.fileAction`), die Validierung bleibt in `validateMapping`.
+- **`LibraryController.subscribe`:** jede Aenderung (auch Import, Teilen) benachrichtigt alle Ansichten; Scans aktualisieren Verlauf, "Zuletzt" und Defekt-Markierungen.
+- **Tab-Leiste unten** (Daumenreichweite), WAI-ARIA-Tabs mit Roving-Tabindex; Panels behalten ihren Zustand, weil sie nur versteckt werden.
+
+## Grenzen
+Cover-Bilder, Aufteilen des Medien-Panels (Ordner im Settings-Tab) und Mehrfachauswahl/Sammelaktionen sind nicht Teil von P1-08.

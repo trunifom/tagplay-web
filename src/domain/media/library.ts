@@ -49,3 +49,29 @@ export function shuffled<T>(items: readonly T[], random: () => number): T[] {
   }
   return copy;
 }
+
+/** MIME types for the configured extensions; only used when the browser reports an empty type. */
+const MIME_BY_EXTENSION: Readonly<Record<string, string>> = {
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  aac: 'audio/aac',
+  ogg: 'audio/ogg',
+  oga: 'audio/ogg',
+  opus: 'audio/ogg',
+  wav: 'audio/wav',
+  flac: 'audio/flac',
+  mp4: 'video/mp4',
+  m4v: 'video/mp4',
+  webm: 'video/webm',
+  mov: 'video/quicktime',
+  ogv: 'video/ogg',
+};
+
+/**
+ * The MIME type to store in an action: the browser-reported one, or (when it is empty, which happens for some
+ * extensions on Android) a type derived from the extension, or a generic wildcard such as `audio/*`.
+ */
+export function mimeTypeFor(fileName: string, reportedType: string, kind: MediaKind): string {
+  if (reportedType !== '') return reportedType;
+  return MIME_BY_EXTENSION[extensionOf(fileName)] ?? `${kind}/*`;
+}
