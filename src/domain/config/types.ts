@@ -160,6 +160,27 @@ export interface EffectiveConfig {
       /** Accept links shared to the installed PWA (Web Share Target). */
       enabled: boolean;
     };
+    parental: {
+      /** hold_3s gate: how long the button must be held. */
+      holdDurationMs: number;
+      /** After this many wrong answers in a row the gate locks for lockoutSeconds. */
+      maxFailedAttempts: number;
+      lockoutSeconds: number;
+      /** math_challenge: largest operand. */
+      mathMaxOperand: number;
+      /** After a successful gate the advanced mode stays unlocked this long (0 = always ask). */
+      unlockSessionMinutes: number;
+      /** PBKDF2 iterations for new PIN hashes (stored in the hash, so changing it keeps old PINs valid). */
+      pinHashIterations: number;
+    };
+    simple: {
+      /** How long the scan feedback ring and icon stay visible. */
+      feedbackDurationMs: number;
+      /** Length of the haptic pulse (only with nfc.vibrateOnScan). */
+      vibrationMs: number;
+      /** Maximum number of quick tiles shown. */
+      maxTiles: number;
+    };
   };
 }
 

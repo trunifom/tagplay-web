@@ -47,6 +47,8 @@ export default defineConfig({
         'src/domain/**': { lines: 95, branches: 95, functions: 95, statements: 95 },
         'src/storage/**': { lines: 100, branches: 100, functions: 100, statements: 100 },
         'src/ui/shared/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
+        'src/ui/simple/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
+        'src/ui/advanced/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
         // Browser adapters and the app layer (player, media controller): measured against fakes of the browser APIs.
         'src/adapters/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
         'src/app/**': { lines: 90, branches: 90, functions: 90, statements: 90 },

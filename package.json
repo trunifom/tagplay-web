@@ -17,7 +17,7 @@
     "format:check": "prettier --check .",
     "pretest:unit": "npm run sync:config",
     "test:unit": "vitest run --coverage",
-    "test:e2e": "echo \"E2E-Suite folgt ab P1-07\" && exit 0",
+    "test:e2e": "playwright test",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test:unit && npm run build"
   },
   "engines": {
@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",

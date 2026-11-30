@@ -1,0 +1,53 @@
+# Kindermodus und Elternsperre (TagPlay Web)
+
+## Überblick
+
+```mermaid
+flowchart LR
+  subgraph Domaene
+    Gate[ParentalGate] --> Lim[AttemptLimiter]
+    Gate --> Math[MathChallenge]
+    Gate --> PinI[PinHasher Schnittstelle]
+  end
+  PinA[Pbkdf2PinHasher WebCrypto] -.implementiert.-> PinI
+  Ctrl[ParentalController] --> Gate
+  Ctrl -->|setOverride ui.mode / kids.*| Cfg[(ConfigStore)]
+  Admin[ModifierController: Admin-Tag] --> Ctrl
+  Dialog[Gate-Dialog] --> Ctrl
+  Lock[Schloss in der Kinderansicht] --> Dialog
+  Cfg -->|subscribe| Main[main.ts: Moduswechsel]
+  Main --> Simple[Kinderansicht]
+  Main --> Adv[Erweiterter Modus + Karte Kindersicherung]
+  Pipe[ScanPipeline] -->|Outcome| Fb[ScanFeedback]
+  Fb --> Simple
+```
+
+## Sequenz: Eltern verlassen den Kindermodus
+```mermaid
+sequenceDiagram
+  participant K as Kinderansicht
+  participant D as Gate-Dialog
+  participant C as ParentalController
+  participant G as ParentalGate
+  participant S as ConfigStore
+  K->>C: Schloss getippt: needsChallenge()
+  C-->>K: ja
+  K->>D: oeffnen (challenge())
+  D->>C: unlock(challenge, antwort)
+  C->>G: verify()
+  G-->>C: ok (Entsperr-Sitzung startet)
+  C->>S: setOverride('ui.mode','advanced')
+  S-->>K: subscribe: simpleRoot ausblenden, advancedRoot zeigen
+```
+
+## Entscheidungen im Detail
+- **Gate in der Domaene:** `ParentalGate` ist browserfrei (Uhr, Zufall und Hasher sind injiziert) und deshalb vollstaendig testbar; WebCrypto steckt im Adapter.
+- **Nie aussperren:** Sperrtyp `pin` ohne Hash wirkt wie die Rechenaufgabe; die UI kann `pin` ohne PIN gar nicht erst waehlen.
+- **Fehlversuche:** Zaehler und Sperre liegen im Speicher (Neuladen setzt sie zurueck). Das ist bewusst einfach: der Schutz richtet sich gegen Kinder, nicht gegen Angreifer mit Zugriff auf den Browser (siehe R-14).
+- **Moduswechsel ueber den ConfigStore:** `ui.mode` ist ein normaler Override; dadurch ist der Modus live, persistent und Teil des Einstellungsprofils.
+- **Zwei Wurzeln, ein Videoelement:** `main.ts` blendet je Modus eine Wurzel aus; das `<video>`-Element zieht zwischen Medien-Panel und Kinderansicht um, die YouTube-Karte liegt ausserhalb beider.
+- **Feedback getrennt von der Pipeline:** `feedbackFor(outcome)` ist eine reine Funktion; Vibration und Ton laufen ueber Adapter-Schnittstellen und duerfen nie einen Scan stoeren.
+- **Texte zentral** (`src/ui/simple/texts.ts`) fuer spaetere Uebersetzung.
+
+## Grenzen
+Web NFC braucht einen ersten Tipp (R-15). Echtes Bildschirm-Pinning/Kiosk gibt es nur in der Android-App (`startLockTask()`). Cover-Bilder der Kacheln folgen (`visual.coverImageRef`).

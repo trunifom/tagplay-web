@@ -1,5 +1,37 @@
 # Abnahmeprotokoll (TagPlay Web - Phase 1)
 
+## P1-07 - UX 1: Einfacher Modus (Kindermodus) & Parental Gate
+
+- Datum: 2026-11-30
+- Status: Umgesetzt, Abnahme durch Projektleitung ausstehend
+
+### Abnahmekriterium (WBS)
+"Testing-Library- & Playwright-Tests gruen" - erfuellt (jsdom-Komponententests mit echtem DOM sowie Playwright in Chromium mit Pixel-7-Profil).
+
+### Pruefergebnisse (`npm run verify` und `npm run test:e2e`)
+| Pruefung | Ergebnis |
+| --- | --- |
+| tsc, ESLint, Prettier | 0 Fehler |
+| Vitest | 979 Tests, alle bestanden |
+| Coverage | Lines 99,8 %, Branches 98,6 %; neue Gates: src/ui/simple und src/ui/advanced >= 90 % |
+| Playwright | 8 Tests in Chromium (Edge-Kanal), alle bestanden, 3 Läufe in Folge stabil |
+| Build | erfolgreich |
+
+### Nachweise
+- Gate-Logik: Rechenaufgabe, Fehlversuch-Sperre (auch richtige Antwort gesperrt), Entsperr-Sitzung, Rueckfall ohne PIN, nicht passende Antworttypen (parental-gate.test.ts)
+- PIN: PBKDF2 mit echter WebCrypto, Salt, alte Hashes bleiben bei geaenderter Iterationszahl gueltig, beschaedigte Werte passen nie (parental-gate.test.ts)
+- Controller: Moduswechsel, Admin-Tag, kein Aussperren (PIN-Gate ohne PIN, PIN entfernen), Speicherfehler (parental-controller.test.ts)
+- Kinderansicht: Kacheln ohne Admin-/Netzwerkkarten, Single-Tap, Touch-Target-Token, Krabblermodus, Feedback je Ergebnis, Scan-Start (simple-mode.test.ts)
+- Dialog: Rechnen, PIN (maskiert), Halten per Zeiger und Tastatur, Abbrechen/Escape, spaete Ergebnisse (gate-dialog.test.ts)
+- End-to-End mit echtem ConfigStore: PIN setzen, Neustart, Sperre, Admin-Tag, YouTube-Block im Kindermodus (p107-integration.test.ts)
+- Browser: Kinderansicht ohne Verwaltung, Tippflaechen >= 64 px, Gate falsch/richtig/abbrechen, Neustart, PIN-Gate, Krabblermodus, Halte-Geste (tests/e2e/kids-mode.spec.ts)
+
+### Nicht Teil dieses Tasks
+Echter Geraetetest mit NFC (P1-09), Erweiterter 4-Tab-Modus und Zuordnungs-GUI (P1-08), Cover-Bilder (coverImageRef, spaeter), Bildschirm-Pinning (nur Android-App).
+
+### Offene Entscheidungen
+R-14 (PIN-Staerke), R-15 (Web-NFC-Start braucht eine Beruehrung). Bekannt: In der Kinderansicht wird bei Fehlern kein technischer Text gezeigt; die Ursache steht im Diagnoselog.
+
 ## P1-06 - YouTube/YT-Music-Karte, Mod-Karten & Share Target
 
 - Datum: 2026-11-30

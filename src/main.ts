@@ -6,26 +6,33 @@ import type { VideoLike } from './adapters/camera';
 import { saveTextFile } from './adapters/file-saver';
 import type { SaveFileEnv } from './adapters/file-saver';
 import type { DirectoryPicker } from './adapters/fsa-adapter';
+import { createToneSynth } from './adapters/feedback-sound';
+import type { AudioContextLike } from './adapters/feedback-sound';
 import { MediaPlayer } from './adapters/media-player';
 import { MediaSessionAdapter } from './adapters/media-session-adapter';
 import type { MediaSessionLike } from './adapters/media-session-adapter';
 import { OpfsCache } from './adapters/opfs-cache';
+import { Pbkdf2PinHasher } from './adapters/pin-hasher';
+import type { CryptoLike } from './adapters/pin-hasher';
 import { QrBarcodeAdapter } from './adapters/qr-barcode-adapter';
 import { SIMULATOR_PROFILES, TagSimulatorAdapter } from './adapters/tag-simulator-adapter';
 import { WebNfcAdapter } from './adapters/web-nfc-adapter';
 import { MediaController } from './app/media-controller';
 import { ModifierController } from './app/modifier-controller';
+import { ParentalController } from './app/parental-controller';
 import { ShareController } from './app/share-controller';
 import { YouTubeController } from './app/youtube-controller';
 import { ActionExecutorRegistry } from './domain/actions/registry';
 import { createConfigStore } from './domain/config/config-store';
 import type { ConfigStore } from './domain/config/config-store';
 import { DEFAULT_LOG_CAPACITY, DiagnosticLogger } from './domain/diagnostics/logger';
+import { ParentalGate } from './domain/parental/gate';
 import { ScanPipeline } from './domain/scan/pipeline';
 import { TagPlayDb } from './storage/db';
 import { currentEnvironment, projectConfig } from './storage/project-config';
 import { DexieOverrideRepository } from './storage/settings-repository';
 import { createStorageServices } from './storage/services';
+import { renderKidsSettingsPanel } from './ui/advanced/kids-settings-panel';
 import { renderBackupPanel } from './ui/shared/backup-panel';
 import { renderMediaPanel } from './ui/shared/media-panel';
 import { renderScanPanel } from './ui/shared/scan-panel';
@@ -36,6 +43,9 @@ import { renderStatus } from './ui/shared/status-view';
 import { messageForError, SHARE_TEXT } from './ui/shared/strings';
 import { applyTheme } from './ui/shared/theme';
 import { renderYouTubeCard } from './ui/shared/youtube-card';
+import { openParentalGateDialog } from './ui/simple/parental-gate-dialog';
+import { ScanFeedback } from './ui/simple/scan-feedback';
+import { renderSimpleView } from './ui/simple/simple-view';
 
 /** MIME type of the JSON v1 backup file. */
 const BACKUP_MIME_TYPE = 'application/json';
@@ -202,13 +212,37 @@ async function main(): Promise<void> {
     },
     isAndroid: () => /android/i.test(navigator.userAgent),
   });
+  // Parental gate (kids mode <-> advanced mode). The admin NFC tag bypasses the challenge.
+  const pinHasher = new Pbkdf2PinHasher(
+    globalThis.crypto as unknown as CryptoLike,
+    () => config().pwa.parental.pinHashIterations,
+  );
+  const parentalGate = new ParentalGate({
+    getSettings: () => ({
+      parentalGateType: config().kids.parentalGateType,
+      pinHash: config().kids.pinHash,
+      ...config().pwa.parental,
+    }),
+    nowMs: () => performance.now(),
+    random: () => Math.random(),
+    hasher: pinHasher,
+  });
+  const parental = new ParentalController({
+    gate: parentalGate,
+    hasher: pinHasher,
+    getSettings: () => ({ kids: config().kids }),
+    setUiMode: (mode) => configStore.setOverride('ui.mode', mode),
+    setKidsSetting: (key, value) => configStore.setOverride(`kids.${key}`, value),
+  });
+
   const modifierController = new ModifierController({
     player: mediaPlayer,
     getSettings: () => {
       const { features, media, ui } = config();
       return { features, media, ui };
     },
-    setUiMode: (mode) => configStore.setOverride('ui.mode', mode),
+    setUiMode: (mode) =>
+      mode === 'advanced' ? parental.unlockWithAdminTag() : parental.enterKidsMode(),
     nowMs: () => performance.now(),
     schedule: (task, delayMs) => {
       const handle = setTimeout(task, delayMs);
@@ -250,24 +284,24 @@ async function main(): Promise<void> {
   const statusRoot = document.createElement('div');
   const panelsRoot = document.createElement('div');
   panelsRoot.className = 'mx-auto flex max-w-md flex-col gap-6 px-6 pb-10';
-  root.append(statusRoot, panelsRoot);
+  // Two exclusive views: the kids mode (simple) and the administration (advanced). The YouTube card is
+  // shared, because a quick tile may open it in the kids mode as well.
+  const youtubeRoot = document.createElement('div');
+  youtubeRoot.className = 'mx-auto max-w-md px-4';
+  const simpleRoot = document.createElement('div');
+  const advancedRoot = document.createElement('div');
+  const gateRoot = document.createElement('div');
+  advancedRoot.append(statusRoot, panelsRoot);
+  root.append(youtubeRoot, simpleRoot, advancedRoot, gateRoot);
 
   const shareRoot = document.createElement('div');
   const scanRoot = document.createElement('div');
-  const youtubeRoot = document.createElement('div');
+  const kidsRoot = document.createElement('div');
   const mediaRoot = document.createElement('div');
   const sleepRoot = document.createElement('div');
   const simulatorRoot = document.createElement('div');
   const backupRoot = document.createElement('div');
-  panelsRoot.append(
-    shareRoot,
-    scanRoot,
-    youtubeRoot,
-    mediaRoot,
-    sleepRoot,
-    simulatorRoot,
-    backupRoot,
-  );
+  panelsRoot.append(shareRoot, kidsRoot, scanRoot, mediaRoot, sleepRoot, simulatorRoot, backupRoot);
 
   // Shared links: banner + feedback line (assignment result or error).
   renderSharePanel(shareRoot, shareController);
@@ -328,6 +362,69 @@ async function main(): Promise<void> {
     profiles: SIMULATOR_PROFILES,
   });
 
+  const kidsPanel = renderKidsSettingsPanel(kidsRoot, {
+    controller: parental,
+    getKids: () => config().kids,
+    setKids: (key, value) => configStore.setOverride(`kids.${key}`, value),
+  });
+
+  // Kids mode: quick tiles run through the same registry as scanned tags.
+  const AudioContextCtor = (window as unknown as { AudioContext?: new () => AudioContextLike })
+    .AudioContext;
+  const feedback = new ScanFeedback(
+    {
+      vibrate: typeof navigator.vibrate === 'function' ? (ms) => navigator.vibrate(ms) : undefined,
+      playTone: createToneSynth(AudioContextCtor ? () => new AudioContextCtor() : undefined),
+    },
+    () => ({
+      vibrateOnScan: config().nfc.vibrateOnScan,
+      feedbackSoundProfile: config().nfc.feedbackSoundProfile,
+      vibrationMs: config().pwa.simple.vibrationMs,
+    }),
+  );
+  const simpleVideoSlot = document.createElement('div');
+  const simpleView = renderSimpleView(simpleRoot, {
+    player: mediaPlayer,
+    mappings: services.mappings,
+    runTile: (mapping) =>
+      registry.execute(mapping.action, { tagKey: mapping.tagKey, triggeredBy: 'quick_tile' }),
+    nfc,
+    onOutcome: (listener) => pipeline.onOutcome(listener),
+    feedback,
+    getSettings: () => ({
+      showTrackTitles: config().ui.simple.showTrackTitles,
+      gridColumns: config().ui.simple.gridColumns,
+      allowQuickTilesWithoutTag: config().kids.allowQuickTilesWithoutTag,
+      lockButtonsMode: config().kids.lockButtonsMode,
+      blockExternalLinks: config().kids.blockExternalLinks,
+      maxTiles: config().pwa.simple.maxTiles,
+      feedbackDurationMs: config().pwa.simple.feedbackDurationMs,
+    }),
+    videoSlot: simpleVideoSlot,
+    onParentRequest: () => {
+      // Remembered unlock or no gate: open directly; otherwise ask.
+      if (!parental.needsChallenge()) {
+        void parental.openAdvanced().then((opened) => {
+          if (!opened.ok) reportIssue(opened.error);
+        });
+        return;
+      }
+      openParentalGateDialog(gateRoot, {
+        challenge: () => parental.challenge(),
+        unlock: async (challenge, response) => {
+          const result = await parental.unlock(challenge, response);
+          if (!result.ok) reportIssue(result.error);
+          return result;
+        },
+        lockedForMs: () => parental.lockedForMs(),
+        attemptsLeft: () => parental.attemptsLeft(),
+        onUnlocked: () => undefined, // the mode switch itself re-renders through the config subscription
+      });
+    },
+  });
+  // The single <video> element lives in the media panel (advanced) or in the kids view, depending on the mode.
+  const videoHome = { parent: video.parentElement, next: video.nextSibling };
+
   const saveEnv: SaveFileEnv = {
     // `showSaveFilePicker` exists on Chromium only; the saver falls back to a download link otherwise.
     showSaveFilePicker: (
@@ -353,6 +450,16 @@ async function main(): Promise<void> {
     void simulatorDrawer.refresh(); // simulator follows features.enableTagSimulator
     mediaPlayer.applyVolume(); // kids.maxVolumePercent applies to the running playback at once
     sleepPanel.refresh(); // preset buttons follow pwa.modifiers.sleepTimerPresetsMin
+    kidsPanel.refresh();
+    const simple = snapshot.effective.ui.mode === 'simple';
+    simpleRoot.hidden = !simple;
+    advancedRoot.hidden = simple;
+    if (simple) {
+      if (video.parentElement !== simpleVideoSlot) simpleVideoSlot.append(video);
+    } else if (videoHome.parent !== null && video.parentElement !== videoHome.parent) {
+      videoHome.parent.insertBefore(video, videoHome.next);
+    }
+    void simpleView.refresh(); // tiles and the crawler mode follow the settings
   };
   configStore.subscribe(refresh); // live update without a restart
   colorScheme.addEventListener('change', refresh);

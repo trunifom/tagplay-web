@@ -46,6 +46,19 @@
     },
     "share": {
       "enabled": true
+    },
+    "parental": {
+      "holdDurationMs": 3000,
+      "maxFailedAttempts": 5,
+      "lockoutSeconds": 30,
+      "mathMaxOperand": 20,
+      "unlockSessionMinutes": 10,
+      "pinHashIterations": 100000
+    },
+    "simple": {
+      "feedbackDurationMs": 700,
+      "vibrationMs": 60,
+      "maxTiles": 24
     }
   }
 }

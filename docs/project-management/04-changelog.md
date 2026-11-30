@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 ### Added
+- P1-07: Parental Gate: Rechenaufgabe, Gedulds-Geste, 4-stellige PIN (PBKDF2-SHA256, nur Hash gespeichert), Admin-Tag; Fehlversuch-Sperre, Entsperr-Sitzung, Rueckfall auf Rechenaufgabe ohne PIN (kein Aussperren).
+- P1-07: Kinderansicht (src/ui/simple): grosse Single-Tap-Kacheln, Symbole statt Text, Player mit Fortschrittsbalken, Scan-Ring mit Vibration und optionalem Ton, Krabblermodus, freundliche Fehler (Antenne/Schloss), Video im Kindermodus.
+- P1-07: Karte "Kindersicherung" im Erweiterten Modus (Kindermodus starten, Sperrtyp, PIN, Link-Sperre, Kacheln, Krabblermodus, Lautstaerke); Moduswechsel live und dauerhaft (`ui.mode`).
+- P1-07: Settings: pwa.parental.* und pwa.simple.* (Typen, Constraints, Tests); Coverage-Gates fuer src/ui/simple und src/ui/advanced.
+- P1-07: Playwright-Suite (tests/e2e/kids-mode.spec.ts, `npm run test:e2e`) statt Platzhalter.
+- P1-07: Doku: docs/ai-agents/10-kids-mode-and-parental-gate.md, docs/architecture/09-kindermodus-und-elternsperre.md, ADR-011, Nutzerdoku (Kindermodus, Einstellungen, FAQ).
+### Changed
+- P1-07: Admin-Karte (`modifier_admin_mode`) laeuft ueber den ParentalController (entsperrt ohne Frage, sperrt beim Zurueckwechseln das Gate wieder). Die YouTube-Karte erscheint in beiden Modi.
 - P1-06: YouTube/YT-Music: Intent-URI-Builder (Paket je Dienst, Browser-Fallback, Playlist), Embed-Policy (>= 200x200 px, nocookie), YouTubeController mit 1-Tap-Karte, pausiert lokale Wiedergabe, Sperre im Kindermodus (ERR_YT_BLOCKED_IN_KIDS_MODE).
 - P1-06: Modifikationskarten: SleepTimer (idle/running/finishing, Resume-sicher), ModifierController (Sleep-Timer, Wiedergabesteuerung, Admin-Modus-Umschaltung, Feature-Flags), Player: stopAfterCurrentTrack und Lautstaerkegrenze schaltbar.
 - P1-06: Share Target: Manifest-share_target (GET /share-target), ShareController (Link wartet, "Jetzt zuordnen" legt Mapping an), Manifest als eigenes Modul (src/pwa/manifest.ts) mit Test.

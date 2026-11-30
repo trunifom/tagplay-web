@@ -12,4 +12,5 @@ Ergaenzung zu AGENTS.md fuer die Umsetzung von TagPlay Web - PWA-Prototyp (Phase
 - 07-tag-input-and-scan-pipeline.md - TagInputSource, Web NFC, Simulator, QR, ScanPipeline-Reihenfolge und Regeln (ab P1-04)
 - 08-local-media.md - FSA (read-only), OPFS-Cache, Player, Media Session, Resume, Berechtigungen (ab P1-05)
 - 09-youtube-and-modifiers.md - YouTube-Karte (Intent-Link, Embed-Policy), Modifikationskarten, Sleep-Timer, Share Target (ab P1-06)
+- 10-kids-mode-and-parental-gate.md - Kinderansicht, Parental Gate (Rechnen/Halten/PIN/Admin-Tag), Krabblermodus, Feedback, Playwright (ab P1-07)
 - ../PFLICHTENHEFT.md - Verbindliche Gesamtspezifikation

@@ -39,6 +39,19 @@ Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie 
 | Geteilter Link erscheint nicht | TagPlay muss als App installiert sein (Chrome: "Zum Startbildschirm hinzufuegen"). Das Teilen muss in den Einstellungen aktiv sein. |
 | Admin- oder Steuerkarte tut nichts / Meldung zur Konfiguration | Die Funktion ist deaktiviert (Funktionsschalter "Modifikationskarten" bzw. "Admin-Tag"). |
 
+## Kindermodus und Elternsperre
+| Frage / Meldung | Antwort |
+| --- | --- |
+| "Leider falsch. Noch 2 Versuche." | Die Elternsperre wurde nicht bestanden; eine neue Aufgabe erscheint. |
+| "Zu viele Versuche. Bitte 30 Sekunden warten." | Die Fehlversuch-Sperre ist aktiv. Warten, dann erneut versuchen. |
+| "Zu kurz. Bitte laenger halten." | Beim Gedulds-Knopf die ganze Zeit gedrueckt halten (Standard 3 Sekunden). Zaehlt nicht als Fehlversuch. |
+| Ich komme nicht mehr aus dem Kindermodus | Schloss oben rechts antippen. Mit Admin-Tag geht es sofort. Ohne PIN faellt die Sperre auf die Rechenaufgabe zurueck. |
+| Die PIN-Sperre laesst sich nicht auswaehlen | Zuerst eine 4-stellige PIN speichern. |
+| Das Kind sieht eine Antenne | Der Tag konnte nicht gelesen werden. Tag ruhig an die Geraeterueckseite halten und erneut versuchen. |
+| Das Kind sieht ein Schloss | Die Aktion ist gesperrt (z. B. YouTube-Link bei aktiver Link-Sperre). |
+| Tasten reagieren nicht | Der Krabblermodus ist an (Hinweis in der Kinderansicht). Ueber das Schloss in den Erweiterten Modus wechseln und ihn dort ausschalten. |
+| Tags werden im Kindermodus nicht gelesen | Einmal "Tag scannen starten" tippen; Android verlangt dafuer eine Beruehrung. |
+
 ## Einstellungen
 Wird ein gespeicherter Wert ungueltig (zum Beispiel ausserhalb des erlaubten Bereichs), nutzt TagPlay fuer diesen einen Wert wieder den Standard und zeigt einen Hinweis. Alles andere bleibt unveraendert.
 

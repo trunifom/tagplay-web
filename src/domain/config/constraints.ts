@@ -166,6 +166,15 @@ export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   // YouTube policy: an embedded player must be visible and at least 200x200 px.
   'pwa.youtube.embedWidthPx': { type: 'integer', minimum: 200, maximum: 1920 },
   'pwa.youtube.embedHeightPx': { type: 'integer', minimum: 200, maximum: 1080 },
+  'pwa.parental.holdDurationMs': { type: 'integer', minimum: 500, maximum: 10000 },
+  'pwa.parental.maxFailedAttempts': { type: 'integer', minimum: 1, maximum: 20 },
+  'pwa.parental.lockoutSeconds': { type: 'integer', minimum: 5, maximum: 3600 },
+  'pwa.parental.mathMaxOperand': { type: 'integer', minimum: 5, maximum: 100 },
+  'pwa.parental.unlockSessionMinutes': { type: 'integer', minimum: 0, maximum: 120 },
+  'pwa.parental.pinHashIterations': { type: 'integer', minimum: 1000, maximum: 1000000 },
+  'pwa.simple.feedbackDurationMs': { type: 'integer', minimum: 100, maximum: 3000 },
+  'pwa.simple.vibrationMs': { type: 'integer', minimum: 10, maximum: 500 },
+  'pwa.simple.maxTiles': { type: 'integer', minimum: 4, maximum: 100 },
   'pwa.modifiers.sleepTimerPresetsMin': {
     type: 'array',
     minItems: 1,

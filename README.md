@@ -14,7 +14,8 @@ Dieser PWA-Prototyp (TypeScript / Vite) validiert das komplette UX-Konzept (Einf
 | P1-04 | Tag-Eingang (Web NFC, Simulator, QR), Scan-Pipeline | umgesetzt, Abnahme ausstehend |
 | P1-05 | Lokale Medien (File System Access read-only, OPFS-Cache), Player, Media Session | umgesetzt, Abnahme ausstehend |
 | P1-06 | YouTube/YT-Music-Karte (Intent-Link), Schlummer-Timer & Steuerkarten, Share Target | umgesetzt, Abnahme ausstehend |
-| P1-07 bis P1-09 | Kindermodus, Erweiterter Modus, Realgeräte-Abnahme | offen |
+| P1-07 | Kindermodus (grosse Single-Tap-Oberflaeche, Krabblermodus) & Elternsperre (Rechnen, Halten, PIN, Admin-Tag) | umgesetzt, Abnahme ausstehend |
+| P1-08 bis P1-09 | Erweiterter Modus, Realgeräte-Abnahme | offen |
 
 Der aktuelle Fortschritt steht in [docs/project-management/02-aufgabenplan-wbs.md](docs/project-management/02-aufgabenplan-wbs.md).
 
@@ -26,6 +27,7 @@ Der aktuelle Fortschritt steht in [docs/project-management/02-aufgabenplan-wbs.m
 - **Tag-Eingang:** Web NFC (Chrome Android), QR-Code-Fallback und ein Entwickler-Simulator speisen eine gemeinsame Scan-Pipeline (UID-Normalisierung, Random-UID-Block, Entprellung, Mapping-Lookup, Verlauf). Alle Fehlerpfade sind getestet; der Test auf echter Hardware folgt in P1-09.
 - **Lokale Medien:** Medienordner per File System Access (nur lesend), Audio/Video-Player mit Ordner-Playlists, Resume, Lautstaerkegrenze, Media-Session-Steuerung (Sperrbildschirm) und optionalem OPFS-Zwischenspeicher.
 - **YouTube & Steuerkarten:** YouTube-/YT-Music-Tags zeigen eine 1-Tap-Karte (Android-Intent mit Browser-Fallback, optional sichtbarer Player >= 200x200 px), Schlummer-Timer und Wiedergabe-Steuerkarten, Links aus der YouTube-App teilen (Web Share Target).
+- **Kindermodus & Elternsperre:** Eine eigene Kinderansicht (Symbole, grosse Kacheln, Scan-Ring mit Vibration/Ton, Krabblermodus) und eine Elternsperre mit Rechenaufgabe, Gedulds-Geste, PIN oder Admin-Tag inklusive Fehlversuch-Sperre.
 - **Backup:** Export/Import als JSON v1 mit Vorschau, Konfliktmodi *Zusammenführen / Überschreiben / Vollständig ersetzen*, atomarem Import und Rollback.
 
 ## Schnellstart
@@ -56,6 +58,7 @@ Danach `http://localhost:5173` im Chrome des Smartphones öffnen (Debugging übe
 | `npm run lint` / `npm run format:check` | ESLint (typed) / Prettier |
 | `npm run test:unit` | Vitest mit Coverage (Gates: Domäne >= 95 %, Storage 100 %) |
 | `npm run sync:config` | validiert `config/*.json` und erzeugt das Bundle |
+| `npm run test:e2e` | Playwright-Browsertests (einmalig `npx playwright install chromium`) |
 | `npm run verify` | alles zusammen - muss immer 100 % grün sein |
 
 ## Konfiguration: Code und GUI

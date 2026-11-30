@@ -125,3 +125,18 @@ Hinweis: Die Entprell-Grenzen (500 bis 5000 ms) stammen aus den NFC-Profilen der
 | Teilen aus anderen Apps annehmen (`pwa.share.enabled`) | an | an/aus |
 
 Der eingebettete Player ist nur sichtbar und nie kleiner als 200 x 200 Pixel. Er erscheint ausserdem nur, wenn "Eingebetteter YouTube-Player" (Funktionsschalter) aktiv ist. Auch diese Werte sind nur in der Web-App gueltig und nicht im Android-Backup enthalten.
+
+### Elternsperre und Kinderansicht (nur Web-App)
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Haltedauer der Gedulds-Geste (`pwa.parental.holdDurationMs`) | 3000 ms | 500 bis 10000 |
+| Fehlversuche bis zur Sperre (`maxFailedAttempts`) | 5 | 1 bis 20 |
+| Dauer der Sperre (`lockoutSeconds`) | 30 s | 5 bis 3600 |
+| Groesster Wert der Rechenaufgabe (`mathMaxOperand`) | 20 | 5 bis 100 |
+| Entsperrt bleiben (`unlockSessionMinutes`) | 10 min | 0 bis 120 (0 = immer fragen) |
+| PIN-Hash: Rechenschritte (`pinHashIterations`) | 100000 | 1000 bis 1000000 (nur fuer neue PINs) |
+| Scan-Ring sichtbar fuer (`pwa.simple.feedbackDurationMs`) | 700 ms | 100 bis 3000 |
+| Vibrationsdauer (`vibrationMs`, nur mit "Vibration beim Scan") | 60 ms | 10 bis 500 |
+| Maximale Zahl Kacheln (`maxTiles`) | 24 | 4 bis 100 |
+
+Der Kindermodus nutzt ausserdem die Werte aus "Design und Bedienung" (Tippflaeche, Abstand, Spalten, Titel anzeigen) und "NFC" (Vibration, Ton-Profil gentle/playful/off). Aenderungen gelten sofort.

@@ -1,8 +1,46 @@
 # Kindermodus und Elternsperre (Parental Gate)
 
-Der Einfache Modus blendet Einstellungen, technische IDs und Loeschfunktionen aus, vergroessert alle Schaltflaechen auf 64-80 dp und unterstuetzt Schutzfunktionen (Krabblermodus, Lautstaerke-Obergrenze, Sperre externer Links).
+Der **Einfache Modus (Kindermodus)** ist fuer Kinder von etwa 3 bis 10 Jahren gemacht: grosse bunte Kacheln, Symbole statt Text, jede Funktion mit **einem einzigen Tipp**. Einstellungen, technische Nummern und Loeschfunktionen sind ausgeblendet.
 
-Der Wechsel zurueck in den Erweiterten Modus erfolgt ueber das konfigurierbare Parental Gate (Rechenaufgabe, 3-Sekunden-Gedrueckthalten, 4-stellige Eltern-PIN oder eine registrierte Admin-NFC-Karte).
+> Stand: Kindermodus und Elternsperre sind umgesetzt (Task P1-07). Der Erweiterte Modus mit Bibliothek und Verlauf folgt in P1-08.
+
+## Tutorial: Kindermodus einrichten (2 Minuten)
+1. Oeffne TagPlay (Erweiterter Modus). Die Karte **Kindersicherung** steht oben.
+2. Waehle bei **Elternsperre**, wie du den Kindermodus wieder verlassen willst (siehe unten). Standard ist eine Rechenaufgabe.
+3. Optional: setze eine **4-stellige PIN** und waehle dann die Elternsperre "4-stellige PIN".
+4. Tippe auf **Kindermodus starten**. Das Kind sieht nur noch die grosse Kinderansicht.
+5. Ab jetzt merkt sich TagPlay den Modus: auch nach einem Neustart startet die App im Kindermodus.
+
+## Was das Kind sieht und kann
+- **Scan-Ring:** Beim Auflegen eines Tags leuchtet ein Ring mit Symbol: gruen mit Abspielen-Symbol = los geht's, Pause-Symbol = pausiert, Fragezeichen = Tag noch nicht zugeordnet, **Antenne = bitte nochmal versuchen**, Schloss = gesperrt. Dazu gibt es eine kurze Vibration und (optional) einen sanften Ton.
+- **Tag scannen starten:** Android verlangt einmal einen Tipp, bevor die App Tags lesen darf. Danach reicht das Auflegen.
+- **Player:** Zurueck, Abspielen/Pause, Stopp, Weiter und ein dicker Fortschrittsbalken.
+- **Meine Lieblinge:** grosse Kacheln fuer jeden aktiven Tag - antippen startet ihn auch ohne Tag (abschaltbar). Administrations- und Netzwerkkarten werden nie angezeigt.
+- Kein Doppel-Tippen, kein Ziehen, keine versteckten Wischgesten.
+- Das kleine **Schloss** oben rechts oeffnet den Eltern-Bereich.
+
+## So kommen Eltern zurueck
+Tippe auf das Schloss. Je nach Einstellung:
+| Elternsperre | Ablauf |
+| --- | --- |
+| **Rechenaufgabe** (Standard) | Eine Aufgabe wie "14 + 7" loesen. Bei jedem Fehler kommt eine neue Aufgabe. |
+| **Knopf gedrueckt halten** | 3 Sekunden gedrueckt halten (Fortschrittsbalken). Zu kurz zaehlt nicht als Fehlversuch. Mit der Tastatur: Leertaste halten. |
+| **4-stellige PIN** | PIN eingeben. Die PIN wird nur als Pruefwert gespeichert. |
+| **Keine** | Der Wechsel erfolgt sofort (nur fuer eigene Geraete ohne Kinderzugriff). |
+| **Admin-Tag** | Ein als Admin-Karte eingerichteter Tag entsperrt sofort, ohne Frage. Der gleiche Tag wechselt auch wieder zurueck in den Kindermodus. |
+
+- **Zu viele Fehlversuche:** Nach 5 falschen Antworten ist die Sperre 30 Sekunden zu (einstellbar). Auch die richtige Antwort gilt dann nicht.
+- **Entsperrt bleiben:** Nach erfolgreichem Entsperren fragt TagPlay 10 Minuten lang nicht erneut (einstellbar, 0 = immer fragen). "Kindermodus starten" sperrt wieder.
+- **PIN vergessen?** Wechsle die Elternsperre ueber einen Admin-Tag oder oeffne TagPlay-Einstellungen im Browser (App-Daten). Ohne gesetzte PIN faellt die Sperre automatisch auf die Rechenaufgabe zurueck.
+
+## Schutzfunktionen (Karte "Kindersicherung")
+- **Maximale Lautstaerke** (10 bis 100 %, Standard 75 %).
+- **Externe Links (YouTube) sperren** (Standard: an). Die Kinderansicht zeigt dann keine YouTube-Kacheln, und ein YouTube-Tag zeigt ein Schloss.
+- **Kacheln auch ohne Tag antippen.**
+- **Krabblermodus:** alle Tasten sind gesperrt, nur das Schloss bleibt. Tags funktionieren weiter. Gut fuer Babys, die auf dem Display herumtippen.
+
+## Erklaerung: Warum so?
+Kinder bekommen kurze, eindeutige Rueckmeldungen statt technischer Meldungen, und die Eltern-Sperre sitzt bewusst oben in der Ecke. Eine 4-stellige PIN ist nur ein Sichtschutz; den eigentlichen Schutz vor Raten bietet die Fehlversuch-Sperre.
 
 ## YouTube im Kindermodus (ab P1-06)
 Im Einfachen Modus werden YouTube-Links gesperrt, solange "Externe Links blockieren" aktiv ist (Standard). Der Tag zeigt dann eine freundliche Meldung statt einer YouTube-Karte. Details: [04-medien-und-youtube.md](04-medien-und-youtube.md).

@@ -2,6 +2,8 @@
 
 - 01-arc42-overview.md - Qualitaetsziele, Kontext, Bausteine & Laufzeitsicht
 - adr/ADR-001-two-stage-shared-contract.md - Zweistufige App-Strategie & JSON v1
+- 09-kindermodus-und-elternsperre.md - Kinderansicht, Parental Gate, Moduswechsel, Feedback
+- adr/ADR-011-parental-gate-and-kids-mode.md - Gate in der Domaene, Fehlversuch-Sperre, nie aussperren
 - 08-youtube-und-modifikationskarten.md - YouTube-Karte, Intent-Link, Embed-Policy, Sleep-Timer, Share Target
 - adr/ADR-010-youtube-card-modifiers-share-target.md - 1-Tap-Karte, Modifikationskarten, Share Target
 - 07-lokale-medien.md - FSA, OPFS, Player, Media Session, Berechtigungen, Grenzen

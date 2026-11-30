@@ -2,7 +2,7 @@
 
 Aufgebaut nach dem Diataxis-Framework fuer Eltern, Kinder und Alltagsnutzer:
 - 01-quickstart.md - Einstieg & erster NFC-Tag in 3 Minuten
-- 02-kindermodus-und-elternsperre.md - Einfacher Modus, Krabblermodus & Parental Gate
+- 02-kindermodus-und-elternsperre.md - Kindermodus einrichten, Kinderansicht, Elternsperre (Rechnen, Halten, PIN, Admin-Tag), Krabblermodus
 - 03-nfc-tags-und-tonie-hilfe.md - Antennenposition, Hotelkarten, Tonie-Klopfmethode, Kreditkarten-Hinweis
 - 05-backup-und-migration.md - Backup erstellen, wiederherstellen, Importmodi, Gerätewechsel
 - 08-scannen-simulator-und-qr.md - NFC scannen, QR-Fallback, Entwickler-Simulator, Ergebnisse nach dem Scan
