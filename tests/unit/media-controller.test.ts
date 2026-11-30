@@ -832,3 +832,60 @@ describe('MediaController: browsing and building actions (assign dialog)', () =>
     });
   });
 });
+
+describe('MediaController.findCover (cover image next to the media)', () => {
+  const album: Tree = {
+    Hoerspiele: { 'a.mp3': 'x', 'Cover.JPG': 'img', 'notes.txt': 't' },
+    Leer: { 'b.mp3': 'x' },
+  };
+
+  it('returns the cover file of a folder', async () => {
+    const h = build({ roots: [rootHandle(album)] });
+    const file = await h.controller.findCover('Hoerspiele');
+    expect(file?.name).toBe('Cover.JPG');
+  });
+
+  it('returns null when there is no cover, the folder is missing or nothing is remembered', async () => {
+    const h = build({ roots: [rootHandle(album)] });
+    expect(await h.controller.findCover('Leer')).toBeNull();
+    expect(await h.controller.findCover('Gibts/nicht')).toBeNull();
+    expect(await build({ roots: [] }).controller.findCover('Hoerspiele')).toBeNull();
+  });
+
+  it('never asks for permission: folders without access are skipped', async () => {
+    const prompting = rootHandle(album, 'Medien', 'prompt');
+    const h = build({ roots: [prompting] });
+    expect(await h.controller.findCover('Hoerspiele')).toBeNull();
+    expect(prompting.requests).toBe(0);
+  });
+
+  it('reports unreadable files and failing listings to the diagnostic hook and carries on', async () => {
+    const broken = rootHandle({ Hoerspiele: { 'cover.jpg': 'x' } });
+    const original = broken.getDirectoryHandle.bind(broken);
+    broken.getDirectoryHandle = async (name) => {
+      const dir = await original(name);
+      dir.values = () => {
+        throw new Error('listing failed');
+      };
+      return dir;
+    };
+    const h = build({ roots: [rootHandle(album), broken] });
+    // newest folder first: the broken one fails, the older one still delivers
+    expect((await h.controller.findCover('Hoerspiele'))?.name).toBe('Cover.JPG');
+    expect(h.issues.length).toBeGreaterThan(0);
+  });
+
+  it('reports a failing folder list', async () => {
+    const h = build({ roots: [] });
+    const deps = (h.controller as unknown as { deps: MediaControllerDeps }).deps;
+    const failing = new MediaController({
+      ...deps,
+      roots: {
+        ...deps.roots,
+        list: async () => err(createError('ERR_STORAGE_UNAVAILABLE')),
+      },
+    });
+    expect(await failing.findCover('x')).toBeNull();
+    expect(h.issues.map((issue) => issue.code)).toEqual(['ERR_STORAGE_UNAVAILABLE']); // reported, not thrown
+  });
+});

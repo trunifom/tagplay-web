@@ -32,6 +32,20 @@ export const STYLE = {
     'flex max-h-[90vh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-3xl bg-[var(--tp-surface)] p-6 text-[var(--tp-text-primary)] shadow-xl',
 } as const;
 
+/**
+ * A decorative cover image (the name of the tag is always shown as text next to it, so `alt` stays empty).
+ * Lazy and without referrer: YouTube thumbnails are loaded from i.ytimg.com only while they are visible.
+ */
+export function coverImage(src: string, className: string): HTMLImageElement {
+  const image = el('img', className);
+  image.alt = '';
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  image.referrerPolicy = 'no-referrer';
+  image.src = src;
+  return image;
+}
+
 /** Formats an ISO date-time for the user's locale; falls back to the raw text when it is not a date. */
 export function formatDateTime(iso: string, locale = 'de-CH'): string {
   const date = new Date(iso);

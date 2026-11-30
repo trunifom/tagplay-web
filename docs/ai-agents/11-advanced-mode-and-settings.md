@@ -18,6 +18,13 @@ Neue Panels und Controller werden in src/app/composition angeschlossen (nicht in
 ## Hinweise (Notices)
 `createNoticeStack` (src/app/composition/notice-stack.ts) verbindet `BackupReminderController` (reine Regel in domain/backup/reminder.ts) und `MediaAccessMonitor` mit den Bannern aus ui/shared/notices.ts (gemeinsame Basis: ui/shared/banner.ts). Pruefungen laufen beim Start, bei Tabwechsel, wenn die Seite wieder sichtbar wird und nach einem Scan-Fehler ERR_MEDIA_PERMISSION_REVOKED. Berechtigungen duerfen nur innerhalb eines Klicks erneuert werden (`renewAll`).
 
+## Cover und Titel
+- Domaene: `domain/covers/cover.ts` (`parseCoverRef`: `cover:<id>` | `yt:<videoId>`, `validateCoverDataUri`, `fitWithin`, `pickCoverFileName`, `usedCoverIds`); `domain/youtube/oembed.ts`.
+- Adapter: `adapters/image-resize.ts` (`resizeToCoverDataUri` mit austauschbarer `ImageEnv`, Qualitaet sinkt schrittweise bis <= 200.000 Zeichen), `adapters/oembed-client.ts` (Timeout, `credentials: omit`, `referrerPolicy: no-referrer`).
+- App: `CoverService` (`addFromFile`, `resolve` mit Cache, `collectGarbage`), `MediaController.findCover` (nie ein Berechtigungsdialog), `createCoverStack` entscheidet beim Zuordnen ueber die Cover-Referenz.
+- Regeln: Cover nur als jpeg/png/webp-Data-URI (kein SVG); `yt:`-Referenz wird immer gespeichert, angezeigt nur bei `pwa.covers.youtubeThumbnails && media.fetchOEmbedMetadata`; Backup-Feld `covers` ist eine optionale Erweiterung von JSON v1 (ungueltige Eintraege werden uebersprungen); nicht mehr genutzte Bilder raeumt `collectGarbage` nach jeder Bibliotheksaenderung auf.
+- CSP: `img-src` erlaubt `data:`, `blob:` und `i.ytimg.com`; `connect-src` `www.youtube.com` (oEmbed).
+
 ## Bausteine
 - **Domaene** `src/domain/library/filter.ts`: `searchLibrary` (alle Woerter muessen in Name, Tag-Schluessel, Aktionstyp oder Aktionstext vorkommen), `matchesFilter`, `brokenMappingIds` (letzter Scan je Mapping war ERR_MEDIA_FILE_NOT_FOUND/PERMISSION_REVOKED), `ACTION_BADGES`, `actionSummary`, `defaultLabel`. `inspector.ts`: `inspectTag` (MSB/LSB, Laenge, Zufalls-UID-Hinweis).
 - **Katalog** `src/domain/config/catalog.ts`: beschreibt, wie jede Einstellung im GUI bearbeitet wird (Label, Hilfe, Control, Grenzen) und welche Pfade "Bereich zuruecksetzen" loescht. Der Test catalog.test.ts prueft gegen die echte Config-Engine: Pfad existiert, Typ passt, Grenzen/Optionen werden akzeptiert, jeder Eintrag gehoert genau einem Reset-Bereich.

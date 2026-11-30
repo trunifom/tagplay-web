@@ -270,6 +270,7 @@ describe('renderSimpleView', () => {
     root = document.createElement('div');
     settings = {
       showTrackTitles: true,
+      showCoverArt: true,
       gridColumns: 2,
       allowQuickTilesWithoutTag: true,
       lockButtonsMode: false,

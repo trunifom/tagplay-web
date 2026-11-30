@@ -1,13 +1,15 @@
 import type { TagMapping } from '../../domain/backup/types';
 import { ACTION_BADGES } from '../../domain/library/filter';
 import type { Result } from '../../domain/result';
-import { STYLE, el } from '../shared/dom';
+import { STYLE, coverImage, el } from '../shared/dom';
 import { messageForError } from '../shared/strings';
 
 export interface RecentPanelDeps {
   /** The most recently used mappings (newest first); the app derives them from the scan history. */
   recent(limit: number): Promise<TagMapping[]>;
   play(mapping: TagMapping): Promise<Result<void>>;
+  /** Cover images (optional): resolves a `coverImageRef` to an image source. */
+  resolveCover?: (ref: string | null | undefined) => Promise<string | null>;
   /** Maximum number of tiles. */
   limit?: number;
 }
@@ -49,10 +51,19 @@ export function renderRecentPanel(root: HTMLElement, deps: RecentPanelDeps): Rec
         );
         button.type = 'button';
         button.setAttribute('aria-label', `${TEXT.play}: ${mapping.label}`);
-        button.append(
-          el('span', 'text-3xl', mapping.visual?.icon || ACTION_BADGES[mapping.action.type].icon),
-          el('span', 'w-full truncate text-center text-sm', mapping.label),
+        const symbol = el(
+          'span',
+          'flex h-12 w-12 items-center justify-center text-3xl',
+          mapping.visual?.icon || ACTION_BADGES[mapping.action.type].icon,
         );
+        const coverRef = mapping.visual?.coverImageRef ?? null;
+        if (coverRef !== null && deps.resolveCover !== undefined) {
+          void deps.resolveCover(coverRef).then((src) => {
+            if (src !== null)
+              symbol.replaceChildren(coverImage(src, 'h-12 w-12 rounded-lg object-cover'));
+          });
+        }
+        button.append(symbol, el('span', 'w-full truncate text-center text-sm', mapping.label));
         button.addEventListener('click', () => {
           void deps.play(mapping).then((result) => {
             if (result.ok) {

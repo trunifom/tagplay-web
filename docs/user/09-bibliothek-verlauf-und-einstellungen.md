@@ -13,6 +13,12 @@ Der Erweiterte Modus hat vier Bereiche in der Leiste am unteren Rand. Die Wahl w
 4. Optional einen Namen eingeben (sonst wird einer aus Datei oder Link gebildet) und **Zuordnen** tippen.
 Ein geteilter YouTube-Link (Teilen-Funktion) wird beim Tippen auf "Jetzt zuordnen" sofort zugeordnet.
 
+## Cover-Bilder und YouTube-Titel
+- **Eigenes Bild:** Bibliothek -> **Bearbeiten** -> **Bild waehlen**. Das Bild wird verkleinert (Standard 256 px) und nur auf deinem Geraet gespeichert; es ist auch im Backup enthalten.
+- **Automatisch:** Fuer YouTube-Tags wird das Vorschaubild genutzt (wird von YouTube geladen, nur wenn "YouTube-Titel nachladen" an ist). Bei lokalen Dateien und Ordnern uebernimmt TagPlay beim Zuordnen ein Bild namens *cover*, *folder*, *front* oder *album* (jpg, png, webp) aus dem Ordner.
+- **Wo:** Bibliothek, "Zuletzt verwendet" und die Kacheln im Kindermodus (abschaltbar: "Cover im Kindermodus anzeigen").
+- **Titel nachladen:** Fuegst du einen YouTube-Link ein, schlaegt TagPlay den Titel als Namen vor. Dabei wird **nur die Video-Nummer** an YouTube gesendet (ohne Cookies und ohne Herkunft). Ausschalten: Einstellungen -> Medien -> "YouTube-Titel nachladen". Ohne Internet traegst du den Namen selbst ein.
+
 ## Bibliothek
 - **Suche** (waehrend du tippst): Name, Dateiname, Link-ID oder Tag-Nummer. Mehrere Woerter muessen alle vorkommen.
 - **Filter**: Alle, Audio lokal, Video lokal, YouTube Music, YouTube, Steuerkarten, **Fehlerhafte Verknuepfung** (die Datei war beim letzten Scan nicht erreichbar).

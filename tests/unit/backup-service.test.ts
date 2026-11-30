@@ -537,3 +537,80 @@ describe('BackupService.previewImport', () => {
     );
   });
 });
+
+describe('BackupService: embedded cover images', () => {
+  const PNG = 'data:image/png;base64,iVBORw0KGgo=';
+  const withCover = (id: string, ref: string | null) =>
+    makeMapping({ visual: { icon: '', colorToken: '', coverImageRef: ref ?? null }, label: id });
+
+  it('exports only the covers that mappings use, as a self-contained backup', async () => {
+    await ctx.db.covers.bulkPut([
+      { id: 'used-cover-1', dataUri: PNG, createdAt: '2026-11-30T09:00:00Z' },
+      { id: 'unused-cover', dataUri: PNG, createdAt: '2026-11-30T09:00:00Z' },
+    ]);
+    await seed(
+      [
+        withCover('a', 'cover:used-cover-1'),
+        withCover('b', 'yt:dQw4w9WgXcQ'),
+        withCover('c', 'cover:missing-cover'),
+      ],
+      [],
+    );
+    const envelope = unwrap(await service.exportBackup());
+    expect(envelope.covers).toEqual({ 'used-cover-1': PNG });
+  });
+
+  it('leaves the covers field out when no mapping has a stored cover', async () => {
+    await seed([withCover('a', null)], []);
+    expect(unwrap(await service.exportBackup()).covers).toBeUndefined();
+  });
+
+  it('imports valid covers, skips invalid ones and reports how many were stored', async () => {
+    const envelope = makeEnvelope({
+      mappings: [withCover('a', 'cover:good-cover-1')],
+      covers: { 'good-cover-1': PNG },
+    });
+    const payload = {
+      ...envelope,
+      covers: {
+        'good-cover-1': PNG,
+        'bad-svg-001': 'data:image/svg+xml;base64,PHN2Zz4=',
+        x: PNG, // id too short
+        'not-a-uri-01': 'https://example.org/a.png',
+      },
+    };
+    const report = unwrap(await service.importBackup(text(payload), 'merge'));
+    expect(report.coversApplied).toBe(1);
+    expect(await ctx.db.covers.count()).toBe(1);
+    expect((await ctx.db.covers.get('good-cover-1'))?.dataUri).toBe(PNG);
+  });
+
+  it('survives a roundtrip: export, wipe, import', async () => {
+    await ctx.db.covers.put({
+      id: 'round-trip-1',
+      dataUri: PNG,
+      createdAt: '2026-11-30T09:00:00Z',
+    });
+    await seed([withCover('a', 'cover:round-trip-1')], []);
+    const exported = unwrap(await service.exportFile()).content;
+    await ctx.db.covers.clear();
+    await ctx.db.mappings.clear();
+    unwrap(await service.importBackup(exported, 'replace'));
+    expect((await ctx.db.covers.get('round-trip-1'))?.dataUri).toBe(PNG);
+  });
+
+  it('ignores a covers field that is not an object', () => {
+    const envelope = makeEnvelope();
+    const result = validateBackup({ ...envelope, covers: ['a'] });
+    expect(result.ok && result.value.covers).toBeUndefined();
+  });
+});
+
+describe('BackupService: covers that are referenced but missing', () => {
+  it('omits the covers field when no referenced image exists in the database', async () => {
+    await ctx.db.mappings.put(
+      makeMapping({ visual: { icon: '', colorToken: '', coverImageRef: 'cover:vanished-cover' } }),
+    );
+    expect(unwrap(await service.exportBackup()).covers).toBeUndefined();
+  });
+});

@@ -122,6 +122,8 @@ const BOOLEAN_SETTINGS: readonly string[] = [
   'pwa.youtube.openInBrowserFallback',
   'pwa.youtube.embedAutoplay',
   'pwa.youtube.embedPrivacyMode',
+  'pwa.covers.autoFromFolder',
+  'pwa.covers.youtubeThumbnails',
   'pwa.share.enabled',
 ];
 
@@ -166,6 +168,9 @@ export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   // YouTube policy: an embedded player must be visible and at least 200x200 px.
   'pwa.youtube.embedWidthPx': { type: 'integer', minimum: 200, maximum: 1920 },
   'pwa.youtube.embedHeightPx': { type: 'integer', minimum: 200, maximum: 1080 },
+  'pwa.youtube.oembedTimeoutMs': { type: 'integer', minimum: 1000, maximum: 30000 },
+  'pwa.covers.maxEdgePx': { type: 'integer', minimum: 64, maximum: 512 },
+  'pwa.covers.jpegQuality': { type: 'number', minimum: 0.3, maximum: 0.95 },
   'pwa.parental.holdDurationMs': { type: 'integer', minimum: 500, maximum: 10000 },
   'pwa.parental.maxFailedAttempts': { type: 'integer', minimum: 1, maximum: 20 },
   'pwa.parental.lockoutSeconds': { type: 'integer', minimum: 5, maximum: 3600 },

@@ -7,7 +7,7 @@ import {
   resolveFileHandle,
   scanDirectory,
 } from '../adapters/fsa-adapter';
-import type { DirectoryHandleLike, DirectoryPicker } from '../adapters/fsa-adapter';
+import type { DirectoryHandleLike, DirectoryPicker, FileHandleLike } from '../adapters/fsa-adapter';
 import type { PlayerTrack, PositionReport } from '../adapters/media-player';
 import type { ActionExecutorRegistry, ExecutionContext } from '../domain/actions/registry';
 import type {
@@ -17,9 +17,11 @@ import type {
 } from '../domain/actions/tag-action';
 import type { PlaybackState, TagMapping } from '../domain/backup/types';
 import type { EffectiveConfig } from '../domain/config/types';
+import { mapDomError } from '../domain/error-mapper';
 import { createError } from '../domain/errors';
 import type { TagPlayError } from '../domain/errors';
 import { mimeTypeFor, shuffled, sortByName } from '../domain/media/library';
+import { pickCoverFileName } from '../domain/covers/cover';
 import { baseName } from '../domain/media/path';
 import { ensureAccess, queryAccess } from '../domain/media/permission';
 import type { AccessState } from '../domain/media/permission';
@@ -246,6 +248,41 @@ export class MediaController {
       resumeTrackIndex: 0,
       resumePositionMs: 0,
     };
+  }
+
+  /**
+   * Looks for a cover image next to the media ("cover.jpg", "folder.png", ...) in a folder of the remembered
+   * media folders. Best effort and silent for the user: no permission prompt (folders without permission are
+   * skipped), unreadable folders are skipped, and unexpected failures only go to the diagnostic hook.
+   */
+  async findCover(relativeFolderPath: string): Promise<File | null> {
+    const rows = await this.deps.roots.list();
+    if (!rows.ok) {
+      this.deps.onIssue?.(rows.error);
+      return null;
+    }
+    for (const row of [...rows.value].reverse()) {
+      const root = row.handle as DirectoryHandleLike;
+      const access = await queryAccess(root);
+      if (!access.ok || access.value !== 'granted') continue;
+      const directory = await resolveDirectory(root, relativeFolderPath);
+      if (!directory.ok) continue;
+      try {
+        const files = new Map<string, FileHandleLike>();
+        for await (const entry of directory.value.values()) {
+          if (entry.kind === 'file') files.set(entry.name, entry);
+        }
+        const name = pickCoverFileName([...files.keys()]);
+        const handle = name === null ? undefined : files.get(name);
+        if (handle === undefined) continue;
+        const file = await readFile(handle);
+        if (file.ok) return file.value;
+        this.deps.onIssue?.(file.error);
+      } catch (error) {
+        this.deps.onIssue?.(mapDomError(error, 'media'));
+      }
+    }
+    return null;
   }
 
   // --- playback ------------------------------------------------------------------------------------

@@ -39,7 +39,14 @@
       "embedWidthPx": 320,
       "embedHeightPx": 240,
       "embedAutoplay": true,
-      "embedPrivacyMode": true
+      "embedPrivacyMode": true,
+      "oembedTimeoutMs": 6000
+    },
+    "covers": {
+      "maxEdgePx": 256,
+      "jpegQuality": 0.82,
+      "autoFromFolder": true,
+      "youtubeThumbnails": true
     },
     "modifiers": {
       "sleepTimerPresetsMin": [15, 30, 45, 60]

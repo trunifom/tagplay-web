@@ -5,6 +5,7 @@ import type { SaveFileEnv } from './adapters/file-saver';
 import { createActionStack } from './app/composition/action-stack';
 import { mountAdvancedView } from './app/composition/advanced-view';
 import type { AppContext } from './app/composition/context';
+import { createCoverStack } from './app/composition/cover-stack';
 import { createInputStack } from './app/composition/input-stack';
 import { mountKidsView } from './app/composition/kids-view';
 import { createLayout } from './app/composition/layout';
@@ -99,11 +100,12 @@ async function main(): Promise<void> {
   const layout = createLayout(ctx);
 
   renderYouTubeCard(layout.youtubeRoot, actions.youtubeController);
-  const libraryViews = createLibraryViews(ctx, layout, media, actions);
+  const covers = createCoverStack(ctx, media);
+  const libraryViews = createLibraryViews(ctx, layout, media, actions, covers);
   const notices = createNoticeStack(ctx, layout, media, actions);
   const advanced = mountAdvancedView(ctx, layout, media, input, actions, libraryViews, notices);
   // The kids view must be mounted after the advanced one: it remembers where the video element lives there.
-  const kids = mountKidsView(ctx, layout, media, input, actions);
+  const kids = mountKidsView(ctx, layout, media, input, actions, covers);
 
   const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
   let previousMode = ctx.config().ui.mode;

@@ -5,6 +5,7 @@ import { ScanFeedback } from '../../ui/simple/scan-feedback';
 import { renderSimpleView } from '../../ui/simple/simple-view';
 import type { ActionStack } from './action-stack';
 import type { AppContext } from './context';
+import type { CoverStack } from './cover-stack';
 import type { InputStack } from './input-stack';
 import type { Layout } from './layout';
 import type { MediaStack } from './media-stack';
@@ -19,6 +20,7 @@ export function mountKidsView(
   media: MediaStack,
   input: InputStack,
   actions: ActionStack,
+  covers: CoverStack,
 ) {
   const { config, services, reportIssue } = ctx;
   const { parental } = actions;
@@ -54,6 +56,7 @@ export function mountKidsView(
     feedback,
     getSettings: () => ({
       showTrackTitles: config().ui.simple.showTrackTitles,
+      showCoverArt: config().ui.simple.showCoverArt,
       gridColumns: config().ui.simple.gridColumns,
       allowQuickTilesWithoutTag: config().kids.allowQuickTilesWithoutTag,
       lockButtonsMode: config().kids.lockButtonsMode,
@@ -62,6 +65,7 @@ export function mountKidsView(
       feedbackDurationMs: config().pwa.simple.feedbackDurationMs,
     }),
     videoSlot,
+    resolveCover: (ref) => covers.service.resolve(ref),
     onParentRequest: () => {
       // Remembered unlock or no gate: open directly; otherwise ask.
       if (!parental.needsChallenge()) {

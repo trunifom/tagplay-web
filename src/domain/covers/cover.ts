@@ -63,3 +63,50 @@ export function validateCoverDataUri(value: unknown): Result<string> {
 
 /** True for ids the repository may hand out / accept (also used when importing a backup). */
 export const isValidCoverId = (id: string): boolean => ID_PATTERN.test(id);
+
+/**
+ * Scaled size that fits inside a `maxEdge` x `maxEdge` square, keeping the aspect ratio. Images that are
+ * already small are never enlarged. Returns whole pixels of at least 1.
+ */
+export function fitWithin(
+  width: number,
+  height: number,
+  maxEdge: number,
+): { width: number; height: number } {
+  const w = Math.max(1, Math.round(width));
+  const h = Math.max(1, Math.round(height));
+  const longest = Math.max(w, h);
+  if (longest <= maxEdge) return { width: w, height: h };
+  const scale = maxEdge / longest;
+  return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)) };
+}
+
+/** File names that count as the cover of a folder (case-insensitive), in order of preference. */
+const COVER_FILE_PATTERN = /^(cover|folder|front|album|albumart(small|large)?)\.(jpe?g|png|webp)$/i;
+const COVER_PRIORITY = ['cover', 'folder', 'front', 'album', 'albumart'];
+
+/**
+ * Picks the file that most likely is the album cover from the names of a folder (e.g. `Cover.JPG`, `folder.png`).
+ * Returns `null` when none matches. Pure: the caller reads the chosen file.
+ */
+export function pickCoverFileName(names: readonly string[]): string | null {
+  const matches = names.filter((name) => COVER_FILE_PATTERN.test(name));
+  if (matches.length === 0) return null;
+  const rank = (name: string): number => {
+    const index = COVER_PRIORITY.findIndex((prefix) => name.toLowerCase().startsWith(prefix));
+    return index === -1 ? COVER_PRIORITY.length : index;
+  };
+  return [...matches].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))[0] ?? null;
+}
+
+/** Every cover id that mappings point to (stored covers only); used to clean up unused images and for backups. */
+export function usedCoverIds(
+  visuals: ReadonlyArray<{ coverImageRef?: string | null } | null | undefined>,
+): Set<string> {
+  const ids = new Set<string>();
+  for (const visual of visuals) {
+    const ref = parseCoverRef(visual?.coverImageRef);
+    if (ref?.kind === 'stored') ids.add(ref.id);
+  }
+  return ids;
+}

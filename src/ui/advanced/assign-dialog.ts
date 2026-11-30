@@ -20,6 +20,14 @@ export interface AssignDialogDeps {
   folderAction(relativeFolderPath: string): TagAction;
   /** Turns a pasted YouTube / YouTube Music link into an action (or a friendly error). */
   youtubeAction(url: string): Result<TagAction>;
+  /**
+   * Optional title lookup for a pasted YouTube link (oEmbed). Only passed when the user switched
+   * "YouTube-Titel nachladen" on. A failure is shown as a hint, never as a blocking error.
+   */
+  youtubeMeta?: (url: string) => Promise<Result<{ title: string }>>;
+  /** Debounce timers for the lookup (defaults to window timers; injectable for tests). */
+  setTimeoutFn?: (task: () => void, ms: number) => unknown;
+  clearTimeoutFn?: (handle: unknown) => void;
   /** Stores the result: creates the mapping (assign) or replaces its action (relink). */
   submit(action: TagAction, label: string): Promise<Result<{ label: string }>>;
   onDone(message: string): void;
@@ -30,6 +38,8 @@ export interface AssignDialogDeps {
 export interface AssignDialogHandle {
   close(): void;
 }
+
+const TITLE_DEBOUNCE_MS = 600;
 
 const COMMANDS: readonly PlaybackCommand[] = [
   'toggle_pause',
@@ -187,7 +197,60 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
     });
   }
 
+  // --- title lookup for YouTube links ---------------------------------------------------------------------
+  let suggestedTitle = '';
+  let lookupToken = 0;
+  /** The link a lookup is running or succeeded for (typing + leaving the field must not ask twice). */
+  let lookedUpUrl = '';
+  let debounce: unknown = null;
+  const setTimer = deps.setTimeoutFn ?? ((task, ms) => globalThis.setTimeout(task, ms));
+  const clearTimer = deps.clearTimeoutFn ?? ((handle) => globalThis.clearTimeout(handle as number));
+
+  /** Looks up the title while the user types or pastes a link; stale answers are ignored. */
+  function watchYoutubeUrl(input: HTMLInputElement, status: HTMLElement): void {
+    const meta = deps.youtubeMeta;
+    if (meta === undefined) return;
+    const run = (): void => {
+      const url = input.value.trim();
+      if (url !== '' && url === lookedUpUrl) return;
+      lookedUpUrl = url;
+      lookupToken += 1;
+      const mine = lookupToken;
+      suggestedTitle = '';
+      labelInput.placeholder = '';
+      if (url === '') {
+        status.textContent = '';
+        return;
+      }
+      status.textContent = T.titleLoading;
+      void meta(url).then((result) => {
+        if (mine !== lookupToken) return; // the link changed meanwhile
+        if (result.ok) {
+          suggestedTitle = result.value.title;
+          labelInput.placeholder = suggestedTitle;
+          status.textContent = T.titleFound(suggestedTitle);
+        } else {
+          lookedUpUrl = ''; // a failed lookup may be retried (e.g. when the network is back)
+          status.textContent =
+            result.error.code === 'ERR_YT_OFFLINE' ? T.titleOffline : T.titleFailed;
+        }
+      });
+    };
+    input.addEventListener('input', () => {
+      if (debounce !== null) clearTimer(debounce);
+      debounce = setTimer(run, TITLE_DEBOUNCE_MS);
+    });
+    input.addEventListener('change', () => {
+      if (debounce !== null) clearTimer(debounce);
+      run();
+    });
+  }
+
   function renderType(): void {
+    lookupToken += 1; // a lookup of the previous form must not write into the new one
+    lookedUpUrl = '';
+    suggestedTitle = '';
+    labelInput.placeholder = '';
     form.replaceChildren();
     message.hidden = true;
     urlInput = minutesInput = finishBox = null;
@@ -199,8 +262,12 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
       urlInput.type = 'url';
       urlInput.placeholder = 'https://…';
       urlInput.autocomplete = 'off';
-      field.append(T.youtubeUrl, urlInput, el('span', STYLE.subtle, T.youtubeHint));
+      const metaStatus = el('span', STYLE.subtle);
+      metaStatus.setAttribute('role', 'status');
+      metaStatus.setAttribute('aria-live', 'polite');
+      field.append(T.youtubeUrl, urlInput, el('span', STYLE.subtle, T.youtubeHint), metaStatus);
       form.append(field);
+      watchYoutubeUrl(urlInput, metaStatus);
     } else if (type === 'file' || type === 'folder') {
       renderMediaPicker(type);
     } else if (type === 'sleep') {
@@ -293,7 +360,8 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
           showFailure(built.error);
           return;
         }
-        const label = labelInput.value.trim();
+        // The typed name wins; without one the looked-up YouTube title is used.
+        const label = labelInput.value.trim() || suggestedTitle;
         const stored = await deps.submit(built.value, label);
         if (!stored.ok) {
           showFailure(stored.error);

@@ -9,7 +9,7 @@ import {
 } from '../../domain/library/filter';
 import type { LibraryFilter } from '../../domain/library/filter';
 import type { Result } from '../../domain/result';
-import { STYLE, el, shortTagKey } from '../shared/dom';
+import { STYLE, coverImage, el, shortTagKey } from '../shared/dom';
 import { messageForError } from '../shared/strings';
 import { EDIT_TEXT as E, LIBRARY_TEXT as T } from './texts';
 
@@ -23,6 +23,11 @@ export interface LibraryPanelDeps {
   remove(id: string): Promise<Result<void>>;
   /** Opens the assign dialog in re-link mode for this mapping. */
   relink(mapping: TagMapping): void;
+  /** Cover images: resolves a reference to something an <img> can show; stores a chosen image file. */
+  covers?: {
+    resolve(ref: string | null | undefined): Promise<string | null>;
+    add(file: Blob): Promise<Result<string>>;
+  };
   /** Where the edit/confirm dialogs are mounted (the page root, so they cover the whole screen). */
   dialogRoot: HTMLElement;
 }
@@ -199,40 +204,120 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
     cancel.type = 'button';
     const row = el('div', 'flex flex-wrap justify-end gap-2');
     row.append(cancel, save);
-    form.append(heading, labelField, enabledLabel, iconField, colorField, message, row);
+    // --- cover image: choose, preview, remove ----------------------------------------------------------
+    let coverRef = mapping.visual?.coverImageRef ?? null;
+    let pendingCover: Blob | null = null;
+    let previewUrl: string | null = null;
+    const coverBox = el('div', 'flex flex-col gap-2');
+    const preview = el(
+      'div',
+      'flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl border border-[var(--tp-text-secondary)]/40 text-sm',
+    );
+    const coverFile = el('input');
+    coverFile.type = 'file';
+    coverFile.accept = 'image/png,image/jpeg,image/webp';
+    coverFile.setAttribute('aria-label', E.coverChoose);
+    const coverRemove = el('button', STYLE.buttonSecondary, E.coverRemove);
+    coverRemove.type = 'button';
+    const showPreview = (src: string | null): void => {
+      preview.replaceChildren(
+        src === null
+          ? el('span', STYLE.subtle, E.coverNone)
+          : coverImage(src, 'h-24 w-24 object-cover'),
+      );
+      coverRemove.hidden = src === null;
+    };
+    const releasePreview = (): void => {
+      if (previewUrl !== null) URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+    };
+    showPreview(null);
+    if (coverRef !== null && deps.covers !== undefined) {
+      void deps.covers.resolve(coverRef).then((src) => {
+        if (pendingCover === null) showPreview(src);
+      });
+    }
+    coverFile.addEventListener('change', () => {
+      const chosen = coverFile.files?.[0];
+      if (chosen === undefined) return;
+      pendingCover = chosen;
+      releasePreview();
+      previewUrl = URL.createObjectURL(chosen);
+      showPreview(previewUrl);
+    });
+    coverRemove.addEventListener('click', () => {
+      pendingCover = null;
+      coverRef = null;
+      coverFile.value = '';
+      releasePreview();
+      showPreview(null);
+    });
+    coverBox.append(
+      el('span', 'text-sm font-medium', E.cover),
+      preview,
+      coverFile,
+      coverRemove,
+      el('span', STYLE.subtle, E.coverHint),
+    );
+    form.append(
+      heading,
+      labelField,
+      enabledLabel,
+      iconField,
+      colorField,
+      ...(deps.covers === undefined ? [] : [coverBox]),
+      message,
+      row,
+    );
     overlay.append(form);
     deps.dialogRoot.append(overlay);
     labelInput.focus();
 
-    const close = (): void => overlay.remove();
+    const close = (): void => {
+      releasePreview();
+      overlay.remove();
+    };
     cancel.addEventListener('click', close);
     overlay.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') close();
     });
+    const fail = (error: TagPlayError): void => {
+      save.disabled = false;
+      message.hidden = false;
+      message.textContent = messageForError(error);
+    };
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       save.disabled = true;
-      // Icon and colour both empty = "automatic" (no stored look).
-      const visual: TagVisual | null =
-        iconSelect.value === '' && colorSelect.value === ''
-          ? null
-          : {
-              icon: iconSelect.value,
-              colorToken: colorSelect.value,
-              coverImageRef: mapping.visual?.coverImageRef ?? null,
-            };
-      void deps
-        .edit(mapping.id, { label: labelInput.value, enabled: enabledBox.checked, visual })
-        .then((result) => {
-          save.disabled = false;
-          if (result.ok) {
-            close();
-            showStatus(T.saved);
-          } else {
+      void (async () => {
+        // A newly chosen image is scaled and stored first; a failure keeps the dialog open.
+        let finalRef = coverRef;
+        if (pendingCover !== null && deps.covers !== undefined) {
+          const stored = await deps.covers.add(pendingCover);
+          if (!stored.ok) {
+            // A broken or unsupported image is not an error of the app: say so in plain words.
+            save.disabled = false;
             message.hidden = false;
-            message.textContent = messageForError(result.error);
+            message.textContent = E.coverFailed;
+            return;
           }
+          finalRef = stored.value;
+        }
+        // Icon, colour and cover all empty = "automatic" (no stored look).
+        const visual: TagVisual | null =
+          iconSelect.value === '' && colorSelect.value === '' && finalRef === null
+            ? null
+            : { icon: iconSelect.value, colorToken: colorSelect.value, coverImageRef: finalRef };
+        const result = await deps.edit(mapping.id, {
+          label: labelInput.value,
+          enabled: enabledBox.checked,
+          visual,
         });
+        if (!result.ok) return fail(result.error);
+        save.disabled = false;
+        close();
+        showStatus(T.saved);
+      })();
     });
   }
 
@@ -245,7 +330,17 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
       `flex flex-col gap-2 rounded-xl border p-3 ${broken ? 'border-[var(--tp-error)]' : 'border-[var(--tp-text-secondary)]/30'} ${mapping.enabled ? '' : 'opacity-60'}`,
     );
     const head = el('div', 'flex items-start gap-3');
-    head.append(el('span', 'text-3xl', mapping.visual?.icon || badge.icon));
+    const thumb = el('span', 'flex h-14 w-14 shrink-0 items-center justify-center text-3xl');
+    thumb.textContent = mapping.visual?.icon || badge.icon;
+    const coverRef = mapping.visual?.coverImageRef ?? null;
+    if (coverRef !== null && deps.covers !== undefined) {
+      // The icon stays until the image is ready (and when there is none or it fails to load).
+      void deps.covers.resolve(coverRef).then((src) => {
+        if (src === null) return;
+        thumb.replaceChildren(coverImage(src, 'h-14 w-14 rounded-lg object-cover'));
+      });
+    }
+    head.append(thumb);
     const text = el('div', 'min-w-0 flex-1');
     text.append(
       el('p', 'truncate font-semibold', mapping.label),

@@ -10,6 +10,7 @@ import { actionFromShare } from '../share-controller';
 import type { ActionStack } from './action-stack';
 import type { AppContext } from './context';
 import type { Layout } from './layout';
+import type { CoverStack } from './cover-stack';
 import type { MediaStack } from './media-stack';
 
 /**
@@ -21,6 +22,7 @@ export function createLibraryViews(
   layout: Layout,
   media: MediaStack,
   actions: ActionStack,
+  covers: CoverStack,
 ) {
   const { config, services } = ctx;
   const { dialogRoot } = layout;
@@ -49,6 +51,14 @@ export function createLibraryViews(
       folderAction: (path) => media.mediaController.folderAction(path),
       youtubeAction,
       defaultSleepMinutes: config().media.defaultSleepTimerMin,
+      ...(covers.oembed.isEnabled()
+        ? {
+            youtubeMeta: async (url: string) => {
+              const parsed = parseYouTubeUrl(url, config().nfcProfiles.allowedUrlSchemes);
+              return parsed.ok ? covers.oembed.fetch(parsed.value) : parsed;
+            },
+          }
+        : {}),
       submit: async (action, label) => {
         if (existing) {
           const updated = await library.relink(existing.id, action);
@@ -56,7 +66,12 @@ export function createLibraryViews(
             ? { ok: true as const, value: { label: updated.value.label } }
             : updated;
         }
-        const created = await library.assign(tagKey, action, { label });
+        // A new tag gets a cover automatically (YouTube thumbnail or the cover.jpg of the media folder).
+        const coverImageRef = await covers.coverRefFor(action);
+        const created = await library.assign(tagKey, action, {
+          label,
+          visual: coverImageRef === null ? null : { icon: '', colorToken: '', coverImageRef },
+        });
         return created.ok ? { ok: true as const, value: { label: created.value.label } } : created;
       },
       onDone: (message) => {
@@ -76,6 +91,10 @@ export function createLibraryViews(
     edit: (id, patch) => library.edit(id, patch),
     remove: (id) => library.remove(id),
     relink,
+    covers: {
+      resolve: (ref) => covers.service.resolve(ref),
+      add: (file) => covers.service.addFromFile(file),
+    },
     dialogRoot,
   });
   const historyPanel = renderHistoryPanel(layout.history.historyRoot, {
@@ -109,6 +128,7 @@ export function createLibraryViews(
       return result;
     },
     play: (mapping) => library.play(mapping),
+    resolveCover: (ref) => covers.service.resolve(ref),
   });
 
   // Refreshes are coalesced: scans and edits that arrive while a refresh runs cause exactly one more run
@@ -134,8 +154,16 @@ export function createLibraryViews(
     }
   };
 
+  // Images that no mapping uses any more (deleted tag, replaced cover, replaced backup) are removed.
+  let collecting = false;
   library.subscribe(() => {
     void refresh();
+    if (collecting) return;
+    collecting = true;
+    void covers.service.collectGarbage().then((removed) => {
+      collecting = false;
+      if (!removed.ok) ctx.reportIssue(removed.error);
+    });
   });
   layout.onTabSelected(() => {
     void refresh();

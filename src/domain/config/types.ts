@@ -151,6 +151,18 @@ export interface EffectiveConfig {
       embedAutoplay: boolean;
       /** Use youtube-nocookie.com for embeds. */
       embedPrivacyMode: boolean;
+      /** Give up the title lookup (oEmbed) after this many milliseconds. */
+      oembedTimeoutMs: number;
+    };
+    covers: {
+      /** Longest edge (px) of stored cover images. */
+      maxEdgePx: number;
+      /** JPEG quality (0..1) of stored cover images. */
+      jpegQuality: number;
+      /** Pick up cover.jpg / folder.jpg of a media folder when a tag is assigned. */
+      autoFromFolder: boolean;
+      /** Show YouTube thumbnails as covers (loaded from i.ytimg.com; needs media.fetchOEmbedMetadata). */
+      youtubeThumbnails: boolean;
     };
     modifiers: {
       /** Quick-start durations (minutes) of the sleep timer panel. */

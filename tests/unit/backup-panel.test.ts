@@ -42,6 +42,7 @@ const report = (overrides: Partial<ImportReport> = {}): ImportReport => ({
   mappingsRemoved: 0,
   historyAdded: 2,
   settingsApplied: 4,
+  coversApplied: 0,
   settingsRejected: [],
   ...overrides,
 });

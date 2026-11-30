@@ -1,4 +1,5 @@
 import { validateTagAction } from '../actions/tag-action';
+import { isValidCoverId, validateCoverDataUri } from '../covers/cover';
 import { ERROR_CODES, createError } from '../errors';
 import type { ErrorCode } from '../errors';
 import { isJsonObject } from '../json';
@@ -171,6 +172,22 @@ export function parseBackupText(text: string): Result<unknown> {
  * - Not an object / structurally wrong  -> ERR_BACKUP_INVALID_JSON
  * - Other schemaVersion                 -> ERR_BACKUP_UNSUPPORTED_SCHEMA
  */
+/** At most this many cover images are read from one backup (protects against huge files). */
+const MAX_COVERS = 5000;
+
+/**
+ * Keeps only well-formed cover entries (valid id, small jpeg/png/webp data URI). Invalid entries are dropped
+ * on purpose: a cover is decoration, and one bad image must not make the whole backup unusable.
+ */
+function sanitizeCovers(raw: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!isJsonObject(raw)) return out;
+  for (const [id, value] of Object.entries(raw).slice(0, MAX_COVERS)) {
+    if (isValidCoverId(id) && validateCoverDataUri(value).ok) out[id] = value as string;
+  }
+  return out;
+}
+
 export function validateBackup(raw: unknown): Result<BackupEnvelope> {
   const invalid = (reason: string): Result<never> =>
     err(createError('ERR_BACKUP_INVALID_JSON', reason));
@@ -220,6 +237,7 @@ export function validateBackup(raw: unknown): Result<BackupEnvelope> {
     history.push(entry.value);
   }
 
+  const covers = sanitizeCovers(raw['covers']);
   const envelope: BackupEnvelope = {
     schemaVersion: 1,
     exportedAt: raw['exportedAt'],
@@ -229,5 +247,6 @@ export function validateBackup(raw: unknown): Result<BackupEnvelope> {
     history,
   };
   if (settingsOverrides !== undefined) envelope.settingsOverrides = settingsOverrides;
+  if (Object.keys(covers).length > 0) envelope.covers = covers;
   return ok(envelope);
 }

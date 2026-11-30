@@ -74,6 +74,12 @@ export interface BackupEnvelope {
   settingsOverrides?: JsonObject;
   mappings: TagMapping[];
   history: HistoryEntry[];
+  /**
+   * Cover images referenced by `visual.coverImageRef = "cover:<id>"`, as small jpeg/png/webp data URIs.
+   * Optional extension of JSON v1 (the schema allows additional properties); readers that do not know it
+   * ignore it and show the icon instead.
+   */
+  covers?: Record<string, string>;
 }
 
 /** Counters describing what an import did (or would do, for a preview). */
@@ -90,6 +96,8 @@ export interface ImportReport extends ImportCounts {
   mode: BackupImportMode;
   /** Number of settings leaves that were applied from the backup. */
   settingsApplied: number;
+  /** Cover images stored from the backup (invalid ones are skipped; the tile shows its icon then). */
+  coversApplied: number;
   /** Settings values that were dropped (invalid/out of range) - non-fatal. */
   settingsRejected: readonly TagPlayError[];
 }

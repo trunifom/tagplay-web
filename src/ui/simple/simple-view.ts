@@ -1,4 +1,5 @@
 import type { PlayerEvent, PlayerSnapshot } from '../../adapters/media-player';
+import { coverImage } from '../shared/dom';
 import type { ActionType } from '../../domain/actions/tag-action';
 import type { TagMapping } from '../../domain/backup/types';
 import type { TagInputSource } from '../../domain/nfc/tag-input';
@@ -11,6 +12,8 @@ import { SIMPLE_TEXT as T } from './texts';
 /** Live settings the kids view reads on every render (changes apply at once). */
 export interface SimpleViewSettings {
   showTrackTitles: boolean;
+  /** ui.simple.showCoverArt: tiles show their cover image when they have one. */
+  showCoverArt: boolean;
   gridColumns: number;
   allowQuickTilesWithoutTag: boolean;
   /** Krabblermodus: all buttons are locked, tags still work. */
@@ -37,6 +40,8 @@ export interface SimpleViewDeps {
   onOutcome(listener: (outcome: ScanOutcomeEvent) => void): () => void;
   feedback: { trigger(outcome: ScanOutcomeEvent): FeedbackSpec | null };
   getSettings(): SimpleViewSettings;
+  /** Cover images (optional): resolves a `coverImageRef` to an image source. */
+  resolveCover?: (ref: string | null | undefined) => Promise<string | null>;
   /** Optional container for the video element (shown under the player while a video plays). */
   videoSlot?: HTMLElement;
   /** The small lock in the corner was tapped. */
@@ -321,7 +326,22 @@ export function renderSimpleView(root: HTMLElement, deps: SimpleViewDeps): Simpl
       tile.type = 'button';
       tile.style.backgroundColor = tileColor(mapping, index);
       tile.setAttribute('aria-label', mapping.label);
-      tile.append(el('span', 'text-5xl', tileIcon(mapping)));
+      const icon = el('span', 'text-5xl', tileIcon(mapping));
+      tile.append(icon);
+      const coverRef = mapping.visual?.coverImageRef ?? null;
+      if (settings.showCoverArt && coverRef !== null && deps.resolveCover !== undefined) {
+        void deps.resolveCover(coverRef).then((src) => {
+          if (src === null) return;
+          // The cover fills the tile; the title (when shown) sits on a dark pill on top of it.
+          tile.classList.add('relative', 'overflow-hidden');
+          const picture = coverImage(src, 'absolute inset-0 h-full w-full object-cover');
+          tile.prepend(picture);
+          icon.hidden = true;
+          for (const child of [...tile.children]) {
+            if (child !== picture) (child as HTMLElement).classList.add('relative');
+          }
+        });
+      }
       if (settings.showTrackTitles) {
         tile.append(
           el(

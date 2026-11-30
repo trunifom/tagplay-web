@@ -49,6 +49,14 @@ Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie 
 | "Ein unerwarteter Fehler ist aufgetreten" | Details stehen im Diagnoselog (Verlauf & Diagnose). Bitte mit dem Log melden. |
 | "Die Datei ist zu gross fuer den Import" | Die Backup-Datei ist groesser als erlaubt (Einstellung "Groesste Importdatei"). |
 
+## Cover und Titel
+| Frage | Antwort |
+| --- | --- |
+| "Das Bild konnte nicht verwendet werden" | Die Datei ist kein jpg/png/webp oder beschaedigt (max. 25 MB). Anderes Bild waehlen. |
+| Kein Vorschaubild bei YouTube-Tags | "YouTube-Titel nachladen" und "YouTube-Vorschaubilder als Cover" muessen an sein; ohne Internet bleibt das Symbol. |
+| Der Titel wurde nicht geladen | Ohne Internet oder bei Blockade: Namen selbst eintragen. Das Zuordnen funktioniert immer. |
+| Datenschutz der Titel-Abfrage | Nur die Video-/Playlist-Nummer geht an youtube.com, ohne Cookies und Herkunft. Abschaltbar. |
+
 ## Hinweise und Erinnerungen
 | Frage | Antwort |
 | --- | --- |

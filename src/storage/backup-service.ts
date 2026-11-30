@@ -11,6 +11,7 @@ import { parseBackupText, validateBackup } from '../domain/backup/validate';
 import type { BackupImportMode } from '../domain/config/types';
 import { SHARED_SETTINGS_ROOTS } from '../domain/config/types';
 import { pickKeys } from '../domain/config/paths';
+import { usedCoverIds } from '../domain/covers/cover';
 import { createError } from '../domain/errors';
 import type { TagPlayError } from '../domain/errors';
 import { isJsonObject } from '../domain/json';
@@ -127,8 +128,21 @@ export class BackupService {
           (a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
         ),
         history: snapshot.history.sort((a, b) => a.scannedAt.localeCompare(b.scannedAt)),
+        ...(await this.exportCovers(snapshot.mappings)),
       };
     });
+  }
+
+  /** The cover images that mappings point to, embedded so the backup is self-contained (empty object omitted). */
+  private async exportCovers(
+    mappings: readonly TagMapping[],
+  ): Promise<{ covers?: Record<string, string> }> {
+    const ids = [...usedCoverIds(mappings.map((mapping) => mapping.visual))];
+    if (ids.length === 0) return {};
+    const rows = await this.deps.db.covers.bulkGet(ids);
+    const covers: Record<string, string> = {};
+    for (const row of rows) if (row !== undefined) covers[row.id] = row.dataUri;
+    return Object.keys(covers).length > 0 ? { covers } : {};
   }
 
   /** Export as pretty-printed JSON with a timestamped file name (`<prefix>-YYYYMMDD-HHMMSS.json`). */
@@ -187,7 +201,7 @@ export class BackupService {
     // lost by the plan nor make a rollback drop rows that were added meanwhile.
     const applied = await guard(() => this.applyImport(envelope, mode));
     if (!applied.ok) return this.fail(applied.error);
-    const { snapshot, plan } = applied.value;
+    const { snapshot, plan, coversApplied } = applied.value;
 
     let settingsApplied = 0;
     let settingsRejected: readonly TagPlayError[] = [];
@@ -203,7 +217,7 @@ export class BackupService {
       settingsRejected = imported.value.rejected;
     }
 
-    return ok({ mode, ...plan.counts, settingsApplied, settingsRejected });
+    return ok({ mode, ...plan.counts, settingsApplied, settingsRejected, coversApplied });
   }
 
   private plan(snapshot: Snapshot, incoming: BackupEnvelope, mode: BackupImportMode): ImportPlan {
@@ -235,9 +249,9 @@ export class BackupService {
   private applyImport(
     envelope: BackupEnvelope,
     mode: BackupImportMode,
-  ): Promise<{ snapshot: Snapshot; plan: ImportPlan }> {
+  ): Promise<{ snapshot: Snapshot; plan: ImportPlan; coversApplied: number }> {
     const { db } = this.deps;
-    return db.transaction('rw', db.mappings, db.history, async () => {
+    return db.transaction('rw', db.mappings, db.history, db.covers, async () => {
       const snapshot = await this.readTables();
       const plan = this.plan(snapshot, envelope, mode);
       // Deletes first: in mode "replace" the unique tagKey index must be free before re-inserting.
@@ -246,7 +260,13 @@ export class BackupService {
       await db.mappings.bulkPut(plan.mappingsToPut);
       await db.history.bulkPut(plan.historyToAdd);
       await trimHistory(db, this.deps.getSettings().historyMaxEntries);
-      return { snapshot, plan };
+      const coverRows = Object.entries(envelope.covers ?? {}).map(([id, dataUri]) => ({
+        id,
+        dataUri,
+        createdAt: this.deps.now().toISOString(),
+      }));
+      await db.covers.bulkPut(coverRows);
+      return { snapshot, plan, coversApplied: coverRows.length };
     });
   }
 

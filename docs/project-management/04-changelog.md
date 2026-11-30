@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 ### Added
+- Cover-Bilder: eigenes Bild pro Tag (im Bearbeiten-Dialog gewaehlt, im Browser auf max. 256 px / JPEG verkleinert und lokal gespeichert), automatisch uebernommen werden das YouTube-Vorschaubild und `cover.jpg`/`folder.png` aus dem Medienordner. Angezeigt in Bibliothek, "Zuletzt verwendet" und den Kacheln der Kinderansicht (`ui.simple.showCoverArt`).
+- Cover im Backup: erweitertes JSON v1 mit optionalem Feld `covers` (id -> Data-URI); ungueltige Eintraege werden beim Import uebersprungen, die Kachel zeigt dann ihr Symbol.
+- YouTube-Titel nachladen (oEmbed, `media.fetchOEmbedMetadata`, Standard an): Beim Einfuegen eines Links wird der Titel als Namensvorschlag geladen; Zeitlimit `pwa.youtube.oembedTimeoutMs`; Offline/Fehler sind nur Hinweise.
+- Neue Web-Einstellungen: `pwa.covers.maxEdgePx`, `jpegQuality`, `autoFromFolder`, `youtubeThumbnails`, `pwa.youtube.oembedTimeoutMs` (mit Katalog-Eintraegen).
 - Backup-Erinnerung: nach `storage.backupReminderDays` Tagen ohne gespeichertes Backup erscheint im Start-Tab ein Hinweis ("Jetzt sichern" / "Morgen erinnern"); gespeichert wird das Datum erst, wenn die Datei wirklich gespeichert wurde.
 - Medienzugriff-Assistent: Ein Hinweis (Verwaltung) bzw. ein grosser Knopf "Freigeben" (Kinderansicht) erneuert alle Medienordner mit einem Tipp, wenn Chrome die Berechtigung nach einem Neustart vergessen hat; prueft beim Start, beim Zurueckkehren zur App und nach einem Scan-Fehler.
 - Datenbank Schema v3: Tabellen `kv` (App-Zustand) und `covers` (Cover-Bilder); Upgrade von v2 ohne Datenverlust getestet.

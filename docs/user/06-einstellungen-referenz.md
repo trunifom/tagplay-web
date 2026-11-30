@@ -140,3 +140,14 @@ Der eingebettete Player ist nur sichtbar und nie kleiner als 200 x 200 Pixel. Er
 | Maximale Zahl Kacheln (`maxTiles`) | 24 | 4 bis 100 |
 
 Der Kindermodus nutzt ausserdem die Werte aus "Design und Bedienung" (Tippflaeche, Abstand, Spalten, Titel anzeigen) und "NFC" (Vibration, Ton-Profil gentle/playful/off). Aenderungen gelten sofort.
+
+### Cover und YouTube-Titel (nur Web-App)
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Bildgroesse der Cover (`pwa.covers.maxEdgePx`) | 256 px | 64 bis 512 |
+| Bildqualitaet (`jpegQuality`) | 0,82 | 0,3 bis 0,95 |
+| Cover aus dem Medienordner (`autoFromFolder`) | an | an/aus |
+| YouTube-Vorschaubilder als Cover (`youtubeThumbnails`) | an | an/aus (braucht "YouTube-Titel nachladen") |
+| Zeitlimit Titel-Abfrage (`pwa.youtube.oembedTimeoutMs`) | 6000 ms | 1000 bis 30000 |
+
+"YouTube-Titel nachladen" (`media.fetchOEmbedMetadata`) ist standardmaessig **an** (Vorgabe des gemeinsamen Vertrags) und steuert sowohl die Titel-Abfrage als auch das Laden der Vorschaubilder von YouTube.
