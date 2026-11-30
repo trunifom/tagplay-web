@@ -19,7 +19,7 @@ Dieses Repository implementiert App 1 (Phase 1: Tasks P1-01 bis P1-09) gemaess d
 - src/app/ - Orchestrierung ueber Domaene und Adapter (media-controller.ts: lokale Medien; youtube-controller.ts, modifier-controller.ts, share-controller.ts: YouTube-Karte, Modifikationskarten, geteilte Links; parental-controller.ts: Moduswechsel und Elternsperre; library-controller.ts: Bibliothek, Zuordnen, Verlauf). Details: docs/ai-agents/08-local-media.md, 09-youtube-and-modifiers.md, 10-kids-mode-and-parental-gate.md
 - src/ui/shared/ - Theme-Engine (theme.ts), Status-Shell, Backup-Panel (backup-panel.ts), YouTube-Karte, Sleep-Timer-Panel, Share-Panel, Texte (strings.ts); src/pwa/manifest.ts (Manifest inkl. Share Target); src/ui/simple/ (Kinderansicht, Gate-Dialog, Feedback, Texte), src/ui/advanced/ (vier Tabs: Tab-Leiste, Bibliothek, Zuordnen-Dialog, Verlauf, Diagnose, Settings-GUI, Kindersicherungs-Karte). Details: docs/ai-agents/11-advanced-mode-and-settings.md. Details: docs/ai-agents/10-kids-mode-and-parental-gate.md.
 - scripts/ - Build-Sync (sync-config.ts, CLI, Vite-Plugin) und Icon-Generator.
-- tests/e2e/ - Playwright (npm run test:e2e, Browser: npx playwright install chromium)
+- tests/e2e/ - Playwright gegen den Dev-Server (npm run test:e2e, Browser: npx playwright install chromium); tests/e2e-prod/ - Playwright gegen den Produktions-Build (npm run test:e2e:offline). Details: docs/ai-agents/12-release-and-device-check.md
 - tests/unit/ - Vitest (Konvention: eine Testdatei pro Modul, Fixtures aus test-fixtures/ und config/).
 - Details zur Config-Engine: docs/ai-agents/04-config-engine.md
 

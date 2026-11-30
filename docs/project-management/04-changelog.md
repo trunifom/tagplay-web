@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 ### Added
+- P1-09: Offline-/PWA-Tests gegen den Produktions-Build (tests/e2e-prod, `npm run test:e2e:offline`): Manifest, Service Worker, Offline-Start, Share Target offline.
+- P1-09: JSON-v1-Export aus dem echten App-Ablauf (tests/e2e/backup-export.spec.ts) mit Schema-Validierung; Archiv docs/project-management/archiv (Sample fuer Phase 2).
+- P1-09: Realgeraete-Checkliste (docs/project-management/06-geraetetest-checkliste.md), `npm run verify:full`, Playbook 12.
+### Fixed
+- P1-09: Share Target: Beim Start ueber `/share-target?...` ging der geteilte Link verloren, weil `window.location` nach `history.replaceState` schon geleert war (Fehler "kein gueltiger YouTube-Link"). Pfad und Query werden jetzt vorher gelesen; Unit-Test mit Live-Objekt.
 - P1-08: Erweiterter Modus mit vier Tabs (Start & Scan, Bibliothek, Verlauf & Diagnose, Einstellungen & Daten): barrierefreie Tab-Leiste (Pfeiltasten, Home/End), gemerkte Tab-Wahl.
 - P1-08: Zuordnen-Dialog (YouTube-Link, lokale Datei, Ordner-Playlist, Schlummer-Timer, Wiedergabe-Steuerung, Admin-Karte; Re-Link fuer lokale Medien) mit MediaController.browse/fileAction/folderAction und LibraryController.
 - P1-08: Bibliothek mit Echtzeit-Suche (< 50 ms bei 2000 Tags, per Test), Filter-Chips inkl. "Fehlerhafte Verknuepfung", Karten mit Abspielen, Bearbeiten (Name, aktiv, Symbol, Farbe), Neu verknuepfen und Loeschen mit Rueckfrage.

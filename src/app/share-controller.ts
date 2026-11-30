@@ -81,10 +81,12 @@ export class ShareController {
     location: { pathname: string; search: string },
     replaceUrl: (url: string) => void,
   ): Result<ShareIntent | null> {
-    if (!isShareTargetPath(location.pathname)) return ok(null);
+    // Read the query first: `window.location` is a live object, and replaceUrl() changes it at once.
+    const { pathname, search } = location;
+    if (!isShareTargetPath(pathname)) return ok(null);
     replaceUrl('/');
     if (!this.deps.isEnabled()) return ok(null);
-    const share = parseShareParams(location.search);
+    const share = parseShareParams(search);
     if (!share.ok) return share;
     this.set(share.value);
     return ok(share.value);

@@ -4,6 +4,9 @@
 
 > Aktueller Stand (Task P1-08): Die App ist installierbar, erkennt Tags (NFC, QR-Code, Simulator), spielt lokale Medien und oeffnet YouTube, hat Kindermodus mit Elternsperre sowie einen Erweiterten Modus mit Bibliothek, Verlauf und Einstellungen. Der Test auf echter Hardware folgt in P1-09.
 
+## Auf dem Handy ausprobieren (Entwicklung)
+Mit USB-Kabel: `adb reverse tcp:5173 tcp:5173`, dann `http://localhost:5173` in Chrome oeffnen. Die vollstaendige Pruefliste fuer einen Testlauf steht in `docs/project-management/06-geraetetest-checkliste.md`.
+
 ## App installieren
 1. TagPlay in Chrome auf Android oeffnen.
 2. Chrome-Menue -> "App installieren" bzw. "Zum Startbildschirm hinzufuegen".

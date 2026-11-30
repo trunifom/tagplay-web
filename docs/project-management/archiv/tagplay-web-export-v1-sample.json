@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-11-30T16:37:29.011Z",
+  "sourcePlatform": "pwa",
+  "appVersion": "0.1.0",
+  "settingsOverrides": {},
+  "mappings": [
+    {
+      "id": "e668e580-aadc-43a8-b943-4461e3e78fb1",
+      "tagKey": "uid:0485C85A402B80",
+      "label": "Einschlafen",
+      "action": {
+        "type": "modifier_sleep_timer",
+        "durationMinutes": 20,
+        "finishCurrentTrack": true
+      },
+      "enabled": true,
+      "createdAt": "2026-11-30T16:37:26.323Z",
+      "updatedAt": "2026-11-30T16:37:26.323Z",
+      "visual": null
+    },
+    {
+      "id": "1291743a-42cc-4b20-9979-c3bdeb19c3ea",
+      "tagKey": "uid:E0040332350121E7",
+      "label": "Tanzlied",
+      "action": {
+        "type": "youtube_video",
+        "videoId": "dQw4w9WgXcQ",
+        "startSeconds": null,
+        "openMode": "native_app"
+      },
+      "enabled": true,
+      "createdAt": "2026-11-30T16:37:28.822Z",
+      "updatedAt": "2026-11-30T16:37:28.822Z",
+      "visual": null
+    }
+  ],
+  "history": [
+    {
+      "id": "83b571a2-e6df-40a4-8d3c-a3431bdb81e5",
+      "tagKey": "uid:0485C85A402B80",
+      "mappingId": null,
+      "labelSnapshot": "",
+      "triggeredBy": "simulator",
+      "outcome": "unknown",
+      "errorCode": null,
+      "scannedAt": "2026-11-30T16:37:25.005Z"
+    },
+    {
+      "id": "643f189d-d671-43ee-8da1-72b7e5fb392d",
+      "tagKey": "uid:E0040332350121E7",
+      "mappingId": null,
+      "labelSnapshot": "",
+      "triggeredBy": "simulator",
+      "outcome": "unknown",
+      "errorCode": null,
+      "scannedAt": "2026-11-30T16:37:28.667Z"
+    }
+  ]
+}

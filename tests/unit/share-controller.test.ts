@@ -85,6 +85,20 @@ describe('ShareController.consumeLocation', () => {
     expect(controller.pending()).toBeNull();
   });
 
+  it('works with a LIVE location: cleaning the address bar must not lose the query', () => {
+    // window.location changes as soon as history.replaceState runs; a plain snapshot object hid this bug.
+    const live = { pathname: '/share-target', search: shareSearch };
+    const result = unwrap(
+      controller.consumeLocation(live, (url) => {
+        live.pathname = url;
+        live.search = '';
+      }),
+    );
+    expect(result?.title).toBe('Pumuckl');
+    expect(controller.pending()?.parsed.videoId).toBe(ID);
+    expect(live.pathname).toBe('/');
+  });
+
   it('stores a shared link, notifies listeners and cleans the address bar', () => {
     const seen = vi.fn();
     controller.onPending(seen);

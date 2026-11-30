@@ -1,5 +1,36 @@
 # Abnahmeprotokoll (TagPlay Web - Phase 1)
 
+## P1-09 - Realgeraet-Check, Doku-Sync & JSON-Export
+
+- Datum: 2026-11-30
+- Status: **Teilweise abgeschlossen. Der Realgeraete-Test steht aus** (siehe unten). Alles, was ohne Hardware pruefbar ist, ist erledigt.
+
+### Abnahmekriterium (WBS)
+"npm run verify 100 % gruen, Abnahmeprotokoll erstellt" - erfuellt fuer die automatisierbaren Teile. Der Punkt "adb reverse-Test auf Chrome Android (NTAG, FSA, WebAPK)" ist **nicht** erfuellt: dafuer fehlt ein physisches Geraet in dieser Umgebung.
+
+### Pruefergebnisse
+| Pruefung | Ergebnis |
+| --- | --- |
+| `npm run verify` (tsc, ESLint, Prettier, Vitest + Coverage-Gates, Build) | gruen: 1106 Tests, Lines 99,9 %, Branches 97,8 % |
+| `npm run test:e2e` (Dev-Server) | 15 Tests, alle bestanden (Edge-Kanal) |
+| `npm run test:e2e:offline` (Produktions-Build) | 4 Tests, alle bestanden: Manifest (Name, standalone, Scope, Icons inkl. maskable, share_target), Offline-Start, Einstellungen offline aenderbar, Share Target offline |
+| JSON-v1-Export | aus dem echten App-Ablauf erzeugt, gegen schemas/backup.v1.schema.json validiert; Archiv: docs/project-management/archiv/tagplay-web-export-v1-sample.json |
+
+### Gefundener und behobener Fehler
+Der Offline-Test deckte einen echten Fehler auf: Beim Oeffnen ueber `/share-target` wurde der geteilte Link nicht erkannt ("kein gueltiger YouTube-Link"), weil `window.location` nach dem Aufraeumen der Adresse schon leer war. Behoben und per Unit-Test mit Live-Objekt abgesichert. Die Unit-Tests mit einem Schnappschuss-Objekt hatten das nicht gezeigt.
+
+### Doku-Sync (4 Saeulen)
+- docs/ai-agents: Playbooks 01-12, README-Index, Definition of Done (verify:full, Checkliste)
+- docs/user: Quickstart, Kindermodus, Medien/YouTube, Bibliothek/Verlauf/Einstellungen (09), Einstellungs-Referenz, FAQ; veraltete "folgt in P1-0x"-Hinweise entfernt
+- docs/project-management: WBS, Changelog, Risikoregister R-05 bis R-17, Abnahmeprotokoll, Geraetetest-Checkliste, Archiv
+- docs/architecture: arc42-Kapitel 01-10, ADR-001 bis ADR-012
+
+### Offen (Aufgabe fuer die Projektleitung)
+1. Realgeraete-Test nach docs/project-management/06-geraetetest-checkliste.md durchfuehren und die Tabellen ausfuellen.
+2. Den Export vom Geraet als docs/project-management/archiv/tagplay-web-export-v1-real.json ablegen (Referenz fuer P2-03).
+3. Abweichungen als Risiko oder Fehler eintragen (R-11, R-12, R-13, R-15, R-17 betroffen).
+4. Entscheidung zu den offenen Punkten: Fehlerkatalog-Erweiterungen (R-06, R-09, R-10), Cover-Bilder, Position der Medienordner-Verwaltung, die zwei PDFs in docs/ (noch nicht committed).
+
 ## P1-08 - UX 2: Erweiterter 4-Tab-Modus, Settings-GUI & Hilfe
 
 - Datum: 2026-11-30

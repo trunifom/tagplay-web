@@ -14,4 +14,5 @@ Ergaenzung zu AGENTS.md fuer die Umsetzung von TagPlay Web - PWA-Prototyp (Phase
 - 09-youtube-and-modifiers.md - YouTube-Karte (Intent-Link, Embed-Policy), Modifikationskarten, Sleep-Timer, Share Target (ab P1-06)
 - 10-kids-mode-and-parental-gate.md - Kinderansicht, Parental Gate (Rechnen/Halten/PIN/Admin-Tag), Krabblermodus, Feedback, Playwright (ab P1-07)
 - 11-advanced-mode-and-settings.md - Vier Tabs, Bibliothek, Zuordnen, Verlauf, Tag-Inspektor, Settings-GUI und Katalog (ab P1-08)
+- 12-release-and-device-check.md - Befehle (verify, e2e, offline), Archiv-Export, Geraetetest-Checkliste (P1-09)
 - ../PFLICHTENHEFT.md - Verbindliche Gesamtspezifikation

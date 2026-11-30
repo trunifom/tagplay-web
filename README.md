@@ -16,7 +16,7 @@ Dieser PWA-Prototyp (TypeScript / Vite) validiert das komplette UX-Konzept (Einf
 | P1-06 | YouTube/YT-Music-Karte (Intent-Link), Schlummer-Timer & Steuerkarten, Share Target | umgesetzt, Abnahme ausstehend |
 | P1-07 | Kindermodus (grosse Single-Tap-Oberflaeche, Krabblermodus) & Elternsperre (Rechnen, Halten, PIN, Admin-Tag) | umgesetzt, Abnahme ausstehend |
 | P1-08 | Erweiterter Modus: vier Tabs, Bibliothek mit Suche, Zuordnen, Verlauf, Tag-Inspektor, Settings-GUI | umgesetzt, Abnahme ausstehend |
-| P1-09 | Realgeräte-Abnahme, Doku-Sync, JSON-Export | offen |
+| P1-09 | Offline-Test, Doku-Sync, JSON-Export; Realgeräte-Test per Checkliste | teilweise, Gerätetest ausstehend |
 
 Der aktuelle Fortschritt steht in [docs/project-management/02-aufgabenplan-wbs.md](docs/project-management/02-aufgabenplan-wbs.md).
 
@@ -61,7 +61,9 @@ Danach `http://localhost:5173` im Chrome des Smartphones öffnen (Debugging übe
 | `npm run test:unit` | Vitest mit Coverage (Gates: Domäne >= 95 %, Storage 100 %) |
 | `npm run sync:config` | validiert `config/*.json` und erzeugt das Bundle |
 | `npm run test:e2e` | Playwright-Browsertests (einmalig `npx playwright install chromium`) |
+| `npm run test:e2e:offline` | Playwright gegen den Produktions-Build (Service Worker, Offline-Start) |
 | `npm run verify` | alles zusammen - muss immer 100 % grün sein |
+| `npm run verify:full` | `verify` + beide Playwright-Suiten |
 
 ## Konfiguration: Code und GUI
 
