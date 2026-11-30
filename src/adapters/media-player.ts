@@ -308,12 +308,15 @@ export class MediaPlayer {
       // "AbortError" = interrupted by a newer load/pause: not a failure.
       if ((error as { name?: unknown }).name === 'AbortError') return ok(undefined);
       // NotAllowedError here means "autoplay blocked" (no user activation yet), not a revoked folder permission.
-      // The error catalog has no dedicated code, so the technical detail keeps the real cause for the log.
-      const mapped = mapDomError(error, 'media');
-      const blocked = (error as { name?: unknown }).name === 'NotAllowedError';
-      return this.fail(
-        blocked ? { ...mapped, technicalDetail: 'autoplay blocked by the browser' } : mapped,
-      );
+      if ((error as { name?: unknown }).name === 'NotAllowedError') {
+        return this.fail(
+          createError(
+            'ERR_MEDIA_AUTOPLAY_BLOCKED',
+            error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+          ),
+        );
+      }
+      return this.fail(mapDomError(error, 'media'));
     }
   }
 

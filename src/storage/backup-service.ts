@@ -146,7 +146,7 @@ export class BackupService {
   private decode(text: string): Result<BackupEnvelope> {
     const maxBytes = this.deps.getSettings().maxImportFileMb * BYTES_PER_MB;
     if (text.length > maxBytes) {
-      return err(createError('ERR_BACKUP_INVALID_JSON', 'file exceeds the maximum import size'));
+      return err(createError('ERR_BACKUP_TOO_LARGE', 'file exceeds the maximum import size'));
     }
     const parsed = parseBackupText(text);
     return parsed.ok ? validateBackup(parsed.value) : parsed;
@@ -268,7 +268,7 @@ export class BackupService {
     }
     // Worst case: report both problems so the user knows the local data may be inconsistent.
     const failure = createError(
-      'ERR_DB_MIGRATION_FAILED',
+      'ERR_STORAGE_UNAVAILABLE',
       `import failed (${cause.code}) and rollback failed (${String(restored.error.technicalDetail)})`,
     );
     this.deps.onIssue?.(failure);

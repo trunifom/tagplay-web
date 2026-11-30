@@ -134,19 +134,19 @@ describe('edit, re-link and remove', () => {
   it('passes storage failures through', async () => {
     const failing = new LibraryController({
       mappings: {
-        list: () => Promise.resolve(err(createError('ERR_DB_MIGRATION_FAILED'))),
-        create: () => Promise.resolve(err(createError('ERR_DB_MIGRATION_FAILED'))),
-        update: () => Promise.resolve(err(createError('ERR_DB_MIGRATION_FAILED'))),
-        delete: () => Promise.resolve(err(createError('ERR_DB_MIGRATION_FAILED'))),
+        list: () => Promise.resolve(err(createError('ERR_STORAGE_UNAVAILABLE'))),
+        create: () => Promise.resolve(err(createError('ERR_STORAGE_UNAVAILABLE'))),
+        update: () => Promise.resolve(err(createError('ERR_STORAGE_UNAVAILABLE'))),
+        delete: () => Promise.resolve(err(createError('ERR_STORAGE_UNAVAILABLE'))),
       },
       history: services.history,
       run: run as never,
     });
-    expect(errorCode(await failing.load())).toBe('ERR_DB_MIGRATION_FAILED');
-    expect(errorCode(await failing.assign(KEY, audio()))).toBe('ERR_DB_MIGRATION_FAILED');
-    expect(errorCode(await failing.edit('x', { enabled: true }))).toBe('ERR_DB_MIGRATION_FAILED');
-    expect(errorCode(await failing.relink('x', audio()))).toBe('ERR_DB_MIGRATION_FAILED');
-    expect(errorCode(await failing.remove('x'))).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(await failing.load())).toBe('ERR_STORAGE_UNAVAILABLE');
+    expect(errorCode(await failing.assign(KEY, audio()))).toBe('ERR_STORAGE_UNAVAILABLE');
+    expect(errorCode(await failing.edit('x', { enabled: true }))).toBe('ERR_STORAGE_UNAVAILABLE');
+    expect(errorCode(await failing.relink('x', audio()))).toBe('ERR_STORAGE_UNAVAILABLE');
+    expect(errorCode(await failing.remove('x'))).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 });
 
@@ -190,7 +190,7 @@ describe('broken links and history', () => {
     const degraded = new LibraryController({
       mappings: services.mappings,
       history: {
-        list: () => Promise.resolve(err(createError('ERR_DB_MIGRATION_FAILED'))),
+        list: () => Promise.resolve(err(createError('ERR_STORAGE_UNAVAILABLE'))),
         count: () => Promise.resolve(ok(0)),
         clear: () => Promise.resolve(ok(undefined)),
       },

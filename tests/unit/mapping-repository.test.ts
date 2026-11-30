@@ -194,7 +194,7 @@ describe('MappingRepository error handling', () => {
       repo.savePlaybackState(created.id, null),
       repo.delete(created.id),
     ]);
-    for (const result of results) expect(errorCode(result)).toBe('ERR_DB_MIGRATION_FAILED');
+    for (const result of results) expect(errorCode(result)).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 
   it('maps a full disk to ERR_STORAGE_QUOTA_EXCEEDED', async () => {
@@ -248,7 +248,7 @@ describe('MappingRepository.saveFolderResume', () => {
     await ctx.db.open();
     ctx.db.close();
     expect(errorCode(await repo.saveFolderResume(created.id, 1, 1))).toBe(
-      'ERR_DB_MIGRATION_FAILED',
+      'ERR_STORAGE_UNAVAILABLE',
     );
   });
 });

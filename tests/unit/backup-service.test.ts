@@ -116,7 +116,7 @@ describe('BackupService.exportBackup', () => {
   it('returns a typed error when the database cannot be read', async () => {
     await ctx.db.open();
     ctx.db.close();
-    expect(errorCode(await service.exportBackup())).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(await service.exportBackup())).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 });
 
@@ -138,7 +138,7 @@ describe('BackupService.exportFile', () => {
   it('passes export errors through', async () => {
     await ctx.db.open();
     ctx.db.close();
-    expect(errorCode(await service.exportFile())).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(await service.exportFile())).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 });
 
@@ -376,7 +376,7 @@ describe('BackupService.importBackup: invalid input changes nothing', () => {
     settings.maxImportFileMb = 1;
     const big = text(makeEnvelope({ mappings: [makeMapping({ label: 'x'.repeat(1_100_000) })] }));
     const result = await service.importBackup(big, 'replace');
-    expect(errorCode(result)).toBe('ERR_BACKUP_INVALID_JSON');
+    expect(errorCode(result)).toBe('ERR_BACKUP_TOO_LARGE');
     expect(!result.ok && result.error.technicalDetail).toContain('maximum import size');
     await expectUntouched();
   });
@@ -393,12 +393,12 @@ describe('BackupService.importBackup: atomicity and rollback', () => {
     await seed();
     vi.spyOn(ctx.db.mappings, 'bulkPut').mockRejectedValueOnce(new Error('disk error'));
     const result = await service.importBackup(incoming(), 'replace');
-    expect(errorCode(result)).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(result)).toBe('ERR_STORAGE_UNAVAILABLE');
     // "replace" deletes first - the abort must have rolled that back as well.
     expect(await ctx.db.mappings.count()).toBe(1);
     expect(await ctx.db.history.count()).toBe(1);
     expect(port.imports).toEqual([]);
-    expect(issues.map((i) => i.code)).toEqual(['ERR_DB_MIGRATION_FAILED']);
+    expect(issues.map((i) => i.code)).toEqual(['ERR_STORAGE_UNAVAILABLE']);
   });
 
   it('restores the previous database when applying settings fails', async () => {
@@ -432,17 +432,17 @@ describe('BackupService.importBackup: atomicity and rollback', () => {
 
     const result = await service.importBackup(incoming(), 'replace');
 
-    expect(errorCode(result)).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(result)).toBe('ERR_STORAGE_UNAVAILABLE');
     expect(!result.ok && result.error.technicalDetail).toContain('rollback failed');
     expect(!result.ok && result.error.technicalDetail).toContain('ERR_STORAGE_QUOTA_EXCEEDED');
-    expect(issues.at(-1)?.code).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(issues.at(-1)?.code).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 
   it('returns a typed error when the current data cannot be read', async () => {
     await ctx.db.open();
     ctx.db.close();
     expect(errorCode(await service.importBackup(incoming(), 'merge'))).toBe(
-      'ERR_DB_MIGRATION_FAILED',
+      'ERR_STORAGE_UNAVAILABLE',
     );
   });
 
@@ -462,7 +462,7 @@ describe('BackupService.importBackup: atomicity and rollback', () => {
     await ctx.db.open();
     ctx.db.close();
     expect(errorCode(await quiet.importBackup(incoming(), 'merge'))).toBe(
-      'ERR_DB_MIGRATION_FAILED',
+      'ERR_STORAGE_UNAVAILABLE',
     );
   });
 });
@@ -533,7 +533,7 @@ describe('BackupService.previewImport', () => {
     await ctx.db.open();
     ctx.db.close();
     expect(errorCode(await service.previewImport(text(makeEnvelope()), 'merge'))).toBe(
-      'ERR_DB_MIGRATION_FAILED',
+      'ERR_STORAGE_UNAVAILABLE',
     );
   });
 });

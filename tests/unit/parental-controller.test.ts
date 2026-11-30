@@ -81,9 +81,9 @@ describe('opening the advanced mode', () => {
   });
 
   it('reports a failing mode switch', async () => {
-    setUiMode.mockResolvedValueOnce(err(createError('ERR_DB_MIGRATION_FAILED')));
+    setUiMode.mockResolvedValueOnce(err(createError('ERR_STORAGE_UNAVAILABLE')));
     const result = await controller.unlockWithAdminTag();
-    expect(errorCode(result)).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(result)).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 
   it('exposes the lock state of the gate', async () => {
@@ -102,8 +102,8 @@ describe('kids mode', () => {
   });
 
   it('reports a failing mode switch', async () => {
-    setUiMode.mockResolvedValueOnce(err(createError('ERR_DB_MIGRATION_FAILED')));
-    expect(errorCode(await controller.enterKidsMode())).toBe('ERR_DB_MIGRATION_FAILED');
+    setUiMode.mockResolvedValueOnce(err(createError('ERR_STORAGE_UNAVAILABLE')));
+    expect(errorCode(await controller.enterKidsMode())).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 });
 

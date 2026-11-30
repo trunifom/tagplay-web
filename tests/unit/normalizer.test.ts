@@ -84,7 +84,7 @@ describe('normalizeTag: Bereinigung und Eingabeformate', () => {
     for (const uid of invalid) {
       const result = normalizeTag({ uid }, profiles);
       expect(result.ok).toBe(false);
-      if (!result.ok) expect(result.error.code).toBe('ERR_NFC_UNSUPPORTED');
+      if (!result.ok) expect(result.error.code).toBe('ERR_NFC_INVALID_UID');
     }
   });
 });

@@ -394,14 +394,14 @@ describe('MediaController: playing a single file', () => {
     h.controller = new MediaController({
       ...({} as MediaControllerDeps),
       roots: {
-        add: async () => err(createError('ERR_DB_MIGRATION_FAILED')),
-        list: async () => err(createError('ERR_DB_MIGRATION_FAILED')),
+        add: async () => err(createError('ERR_STORAGE_UNAVAILABLE')),
+        list: async () => err(createError('ERR_STORAGE_UNAVAILABLE')),
         remove: async () => ok(false),
       },
       mappings: {
         getByTagKey: async () => ok(null),
-        savePlaybackState: async () => err(createError('ERR_DB_MIGRATION_FAILED')),
-        saveFolderResume: async () => err(createError('ERR_DB_MIGRATION_FAILED')),
+        savePlaybackState: async () => err(createError('ERR_STORAGE_UNAVAILABLE')),
+        saveFolderResume: async () => err(createError('ERR_STORAGE_UNAVAILABLE')),
       },
       createPlayer: () => ({
         playQueue: async () => ok(undefined),
@@ -415,12 +415,12 @@ describe('MediaController: playing a single file', () => {
       now: () => new Date(),
       random: () => 0,
     });
-    expect(errorCode(await h.controller.listRoots())).toBe('ERR_DB_MIGRATION_FAILED');
-    expect(errorCode(await h.controller.renewAccess('x'))).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(await h.controller.listRoots())).toBe('ERR_STORAGE_UNAVAILABLE');
+    expect(errorCode(await h.controller.renewAccess('x'))).toBe('ERR_STORAGE_UNAVAILABLE');
     expect(errorCode(await h.controller.playFile(audio('a.mp3'), ctx))).toBe(
-      'ERR_DB_MIGRATION_FAILED',
+      'ERR_STORAGE_UNAVAILABLE',
     );
-    expect(errorCode(await h.controller.playFolder(folder(), ctx))).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(await h.controller.playFolder(folder(), ctx))).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 });
 
@@ -778,12 +778,12 @@ describe('MediaController: browsing and building actions (assign dialog)', () =>
     const failing = new MediaController({
       ...(h.controller as unknown as { deps: MediaControllerDeps }).deps,
       roots: {
-        add: async () => err(createError('ERR_DB_MIGRATION_FAILED')),
-        list: async () => err(createError('ERR_DB_MIGRATION_FAILED')),
+        add: async () => err(createError('ERR_STORAGE_UNAVAILABLE')),
+        list: async () => err(createError('ERR_STORAGE_UNAVAILABLE')),
         remove: async () => ok(true),
       },
     });
-    expect(errorCode(await failing.browse())).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(await failing.browse())).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 
   it('marks a truncated scan', async () => {

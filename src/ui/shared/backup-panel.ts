@@ -317,9 +317,7 @@ export function renderBackupPanel(root: HTMLElement, deps: BackupPanelDeps): Bac
       // Check the size first: file.text() would load the whole file into memory before any limit applies.
       if (file.size > deps.getSettings().maxImportFileMb * BYTES_PER_MB) {
         closeDialog();
-        showError(
-          createError('ERR_BACKUP_INVALID_JSON', 'file exceeds pwa.backup.maxImportFileMb'),
-        );
+        showError(createError('ERR_BACKUP_TOO_LARGE', 'file exceeds pwa.backup.maxImportFileMb'));
         return;
       }
       try {

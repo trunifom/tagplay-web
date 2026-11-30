@@ -77,7 +77,7 @@ describe('saveTextFile with the File System Access save dialog', () => {
       });
     expect(
       errorCode(await saveTextFile('a.json', '{}', 'application/json', failing('write'))),
-    ).toBe('ERR_DB_MIGRATION_FAILED');
+    ).toBe('ERR_STORAGE_UNAVAILABLE');
     expect(
       errorCode(await saveTextFile('a.json', '{}', 'application/json', failing('close'))),
     ).toBe('ERR_STORAGE_QUOTA_EXCEEDED');
@@ -91,7 +91,7 @@ describe('saveTextFile with the File System Access save dialog', () => {
       },
     });
     expect(errorCode(await saveTextFile('a.json', '{}', 'application/json', env))).toBe(
-      'ERR_DB_MIGRATION_FAILED',
+      'ERR_STORAGE_UNAVAILABLE',
     );
   });
 });
@@ -153,7 +153,7 @@ describe('saveTextFile download fallback (no showSaveFilePicker)', () => {
       },
     });
     expect(errorCode(await saveTextFile('a.json', '{}', 'application/json', env))).toBe(
-      'ERR_DB_MIGRATION_FAILED',
+      'ERR_STORAGE_UNAVAILABLE',
     );
   });
 });

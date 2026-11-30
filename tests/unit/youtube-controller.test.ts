@@ -66,7 +66,7 @@ beforeEach(() => {
       getByTagKey: async () => {
         calls.push('lookup');
         return lookupFails
-          ? err(createError('ERR_DB_MIGRATION_FAILED'))
+          ? err(createError('ERR_STORAGE_UNAVAILABLE'))
           : ok(label === null ? null : makeMapping({ label }));
       },
     },

@@ -233,16 +233,16 @@ describe('media folders', () => {
 
   it('shows a message when removing fails', async () => {
     const h = mount({ roots: [{ id: 'a', label: 'Hörspiele', access: 'granted' }] });
-    h.controller.removeRoot.mockResolvedValueOnce(err(createError('ERR_DB_MIGRATION_FAILED')));
+    h.controller.removeRoot.mockResolvedValueOnce(err(createError('ERR_STORAGE_UNAVAILABLE')));
     await flush();
     h.byLabel('Entfernen: Hörspiele').click();
     await flush();
-    expect(h.q('[role="alert"]').textContent).toContain('lokale Datenbank');
+    expect(h.q('[role="alert"]').textContent).toContain('lokale Speicher');
   });
 
   it('shows an alert when the folder list cannot be read', async () => {
     const h = mount();
-    h.controller.listRoots.mockResolvedValueOnce(err(createError('ERR_DB_MIGRATION_FAILED')));
+    h.controller.listRoots.mockResolvedValueOnce(err(createError('ERR_STORAGE_UNAVAILABLE')));
     await h.handle.refresh();
     expect(h.q('[role="alert"]').hidden).toBe(false);
   });

@@ -47,8 +47,8 @@ describe('mapDomError: YouTube/Netz, Speicher, Konfiguration', () => {
   });
 
   it('nutzt Fallbacks fuer Speicher und Konfiguration', () => {
-    expect(mapDomError(new Error('x'), 'storage').code).toBe('ERR_DB_MIGRATION_FAILED');
-    expect(mapDomError(new Error('x'), 'config').code).toBe('ERR_CONFIG_SCHEMA_INVALID');
+    expect(mapDomError(new Error('x'), 'storage').code).toBe('ERR_STORAGE_UNAVAILABLE');
+    expect(mapDomError(new Error('x'), 'config').code).toBe('ERR_INTERNAL');
   });
 });
 

@@ -254,7 +254,7 @@ describe('admin mode card', () => {
 
   it('is refused while features.enableAdminTag is off', async () => {
     settings.features.enableAdminTag = false;
-    expect(errorCode(await registry.execute(admin, ctx))).toBe('ERR_PARENTAL_GATE_FAILED');
+    expect(errorCode(await registry.execute(admin, ctx))).toBe('ERR_ACTION_UNAVAILABLE');
     expect(uiModes).toEqual([]);
   });
 
@@ -274,12 +274,12 @@ describe('feature gate for modification cards', () => {
           ctx,
         ),
       ),
-    ).toBe('ERR_CONFIG_SCHEMA_INVALID');
+    ).toBe('ERR_ACTION_UNAVAILABLE');
     expect(
       errorCode(
         await registry.execute({ type: 'modifier_playback_control', command: 'stop' }, ctx),
       ),
-    ).toBe('ERR_CONFIG_SCHEMA_INVALID');
+    ).toBe('ERR_ACTION_UNAVAILABLE');
     expect(player.calls).toEqual([]);
     expect(controller.sleepTimer.state().status).toBe('idle');
   });

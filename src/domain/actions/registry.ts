@@ -56,7 +56,7 @@ export class ActionExecutorRegistry {
   async execute(action: TagAction, context: ExecutionContext): Promise<Result<void>> {
     const executor = this.executors.get(action.type);
     if (executor === undefined) {
-      return err(createError('ERR_CONFIG_SCHEMA_INVALID', `no executor for ${action.type}`));
+      return err(createError('ERR_ACTION_UNAVAILABLE', `no executor for ${action.type}`));
     }
     try {
       return await executor(action, context);

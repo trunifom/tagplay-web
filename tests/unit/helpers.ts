@@ -37,7 +37,7 @@ export class MemoryRepository implements OverrideRepository {
 
   load(): Promise<Result<JsonObject>> {
     if (this.failLoad) {
-      return Promise.resolve(err(createError('ERR_DB_MIGRATION_FAILED', 'load failed')));
+      return Promise.resolve(err(createError('ERR_STORAGE_UNAVAILABLE', 'load failed')));
     }
     return Promise.resolve(ok(cloneJson(this.stored) as JsonObject));
   }

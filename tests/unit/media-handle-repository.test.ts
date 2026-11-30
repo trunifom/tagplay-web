@@ -66,7 +66,7 @@ describe('MediaHandleRepository', () => {
       repo.list(),
       repo.remove(row.id),
     ])) {
-      expect(errorCode(result)).toBe('ERR_DB_MIGRATION_FAILED');
+      expect(errorCode(result)).toBe('ERR_STORAGE_UNAVAILABLE');
     }
   });
 });

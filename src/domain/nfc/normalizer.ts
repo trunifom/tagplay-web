@@ -93,13 +93,13 @@ function classify(
 /**
  * Canonical tag normalization (spec 5.1): byte-order correction for NfcV, cleanup,
  * `uid:` prefix, random UID detection and chip classification. Reads the UID only.
- * Invalid inputs yield ERR_NFC_UNSUPPORTED (the catalog has no more specific code).
+ * Invalid inputs yield ERR_NFC_INVALID_UID.
  */
 export function normalizeTag(input: TagUidInput, profiles: NfcProfiles): Result<NormalizedTag> {
   const parsed = toHex(input.uid);
   const byteLength = parsed === null ? 0 : parsed.length / 2;
   if (parsed === null || byteLength < MIN_UID_BYTES || byteLength > MAX_UID_BYTES) {
-    return err(createError('ERR_NFC_UNSUPPORTED', 'invalid or unsupported UID'));
+    return err(createError('ERR_NFC_INVALID_UID', 'invalid or unsupported UID'));
   }
 
   const invert =

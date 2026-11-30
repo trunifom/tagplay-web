@@ -77,7 +77,7 @@ describe('StorageHealth.ensurePersistence', () => {
       },
       () => settings(),
     );
-    expect(errorCode(await health.ensurePersistence())).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(await health.ensurePersistence())).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 });
 
@@ -117,7 +117,7 @@ describe('StorageHealth.requestPersistence (explicit button)', () => {
       },
       () => settings(),
     );
-    expect(errorCode(await failing.requestPersistence())).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(await failing.requestPersistence())).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 });
 
@@ -169,7 +169,7 @@ describe('StorageHealth.getUsage', () => {
     });
     expect(
       errorCode(await new StorageHealth(throwing(new Error('x')), () => settings()).getUsage()),
-    ).toBe('ERR_DB_MIGRATION_FAILED');
+    ).toBe('ERR_STORAGE_UNAVAILABLE');
     expect(
       errorCode(
         await new StorageHealth(throwing(new DOMException('x', 'QuotaExceededError')), () =>

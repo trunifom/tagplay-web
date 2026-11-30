@@ -147,7 +147,7 @@ describe('HistoryRepository.clear / errors', () => {
       repo.count(),
       repo.clear(),
     ])) {
-      expect(errorCode(result)).toBe('ERR_DB_MIGRATION_FAILED');
+      expect(errorCode(result)).toBe('ERR_STORAGE_UNAVAILABLE');
     }
   });
 
@@ -157,7 +157,7 @@ describe('HistoryRepository.clear / errors', () => {
     vi.spyOn(ctx.db.history, 'bulkDelete').mockRejectedValueOnce(new Error('boom'));
     clock.advance(1000);
     expect(errorCode(await repo.record(scan({ labelSnapshot: 'second' })))).toBe(
-      'ERR_DB_MIGRATION_FAILED',
+      'ERR_STORAGE_UNAVAILABLE',
     );
     expect(unwrap(await repo.list({ limit: 10 })).map((r) => r.labelSnapshot)).toEqual(['first']);
   });

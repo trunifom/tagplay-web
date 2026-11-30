@@ -86,7 +86,7 @@ describe('DexieOverrideRepository (IndexedDB settings_overrides)', () => {
     const saved = await repo.save({ nfc: { debounceMs: 1500 } });
     expect(loaded.ok).toBe(false);
     expect(saved.ok).toBe(false);
-    if (!loaded.ok) expect(loaded.error.code).toBe('ERR_DB_MIGRATION_FAILED');
+    if (!loaded.ok) expect(loaded.error.code).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 });
 
@@ -98,7 +98,7 @@ describe('mapStorageError', () => {
   });
 
   it('mappt alle uebrigen Fehler und Nicht-Error-Werte', () => {
-    expect(mapStorageError(new Error('kaputt')).code).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(mapStorageError(new Error('kaputt')).code).toBe('ERR_STORAGE_UNAVAILABLE');
     expect(mapStorageError(new Error('kaputt')).technicalDetail).toContain('kaputt');
     expect(mapStorageError('text').technicalDetail).toContain('text');
   });

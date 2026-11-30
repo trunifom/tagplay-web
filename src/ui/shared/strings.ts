@@ -43,6 +43,15 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   ERR_CONFIG_SCHEMA_INVALID: 'Eine Einstellung oder Eingabe ist ungültig.',
   ERR_CONFIG_VALUE_OUT_OF_RANGE: 'Ein Wert liegt außerhalb des erlaubten Bereichs.',
   ERR_PARENTAL_GATE_FAILED: 'Die Elternsperre wurde nicht bestanden.',
+  ERR_STORAGE_UNAVAILABLE:
+    'Der lokale Speicher ist nicht verfügbar. Bitte die Browser-Einstellungen prüfen oder die Seite neu laden.',
+  ERR_MEDIA_AUTOPLAY_BLOCKED:
+    'Der Browser hat das automatische Abspielen blockiert. Bitte einmal auf Abspielen tippen.',
+  ERR_NFC_INVALID_UID: 'Die gelesene Nummer ist ungültig. Bitte den Tag erneut auflegen.',
+  ERR_ACTION_UNAVAILABLE:
+    'Diese Aktion ist in den Einstellungen ausgeschaltet oder noch nicht verfügbar.',
+  ERR_INTERNAL: 'Ein unerwarteter Fehler ist aufgetreten. Details stehen im Diagnoselog.',
+  ERR_BACKUP_TOO_LARGE: 'Die Datei ist zu groß für den Import.',
 };
 
 /** Message for a bare error code (e.g. from a stored history row). */

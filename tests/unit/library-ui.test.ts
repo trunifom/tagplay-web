@@ -150,10 +150,10 @@ describe('library panel', () => {
     mappings.length = 0;
     await mount();
     expect(count()).toContain('Noch keine Tags zugeordnet');
-    loadResult = err(createError('ERR_DB_MIGRATION_FAILED'));
+    loadResult = err(createError('ERR_STORAGE_UNAVAILABLE'));
     const handle = await mount();
     await handle.refresh();
-    expect(root.querySelectorAll('[role=alert]')[1]?.textContent).toContain('Datenbank');
+    expect(root.querySelectorAll('[role=alert]')[1]?.textContent).toContain('Speicher');
   });
 
   describe('edit dialog', () => {
@@ -239,7 +239,7 @@ describe('library panel', () => {
         new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
       );
       expect(remove).not.toHaveBeenCalled();
-      remove.mockResolvedValue(err(createError('ERR_DB_MIGRATION_FAILED')));
+      remove.mockResolvedValue(err(createError('ERR_STORAGE_UNAVAILABLE')));
       open();
       (button(dialogRoot, 'Ja, löschen') as HTMLButtonElement).click();
       await flush();
@@ -605,7 +605,7 @@ describe('history panel', () => {
   it('shows a loading failure and recovers on refresh', async () => {
     let fail = true;
     const handle = await mount(10, {
-      list: () => Promise.resolve(fail ? err(createError('ERR_DB_MIGRATION_FAILED')) : ok(rows)),
+      list: () => Promise.resolve(fail ? err(createError('ERR_STORAGE_UNAVAILABLE')) : ok(rows)),
     });
     expect(root.querySelector<HTMLElement>('[role=alert]')?.hidden).toBe(false);
     fail = false;
@@ -615,7 +615,7 @@ describe('history panel', () => {
   });
 
   it('falls back to the page size when the total cannot be counted', async () => {
-    await mount(10, { count: () => Promise.resolve(err(createError('ERR_DB_MIGRATION_FAILED'))) });
+    await mount(10, { count: () => Promise.resolve(err(createError('ERR_STORAGE_UNAVAILABLE'))) });
     expect(root.querySelector('[role=status]')?.textContent).toBe('3 von 3 Einträgen');
   });
 
@@ -640,7 +640,7 @@ describe('history panel', () => {
   });
 
   it('reports a failing clear', async () => {
-    clear.mockResolvedValue(err(createError('ERR_DB_MIGRATION_FAILED')));
+    clear.mockResolvedValue(err(createError('ERR_STORAGE_UNAVAILABLE')));
     await mount(10);
     (button(root, 'Verlauf leeren') as HTMLButtonElement).click();
     (button(dialogRoot, 'Ja, leeren') as HTMLButtonElement).click();

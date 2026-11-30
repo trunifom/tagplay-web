@@ -37,6 +37,14 @@ export const ERROR_CATALOG = {
   ERR_CONFIG_SCHEMA_INVALID: { category: 'config', recoverable: true },
   ERR_CONFIG_VALUE_OUT_OF_RANGE: { category: 'config', recoverable: true },
   ERR_PARENTAL_GATE_FAILED: { category: 'security', recoverable: true },
+  // Added in the web app after the review (proposal docs/project-management/08-vorschlag-fehlerkatalog.md);
+  // tagplay-android has to mirror them in its copy of the shared schema.
+  ERR_STORAGE_UNAVAILABLE: { category: 'storage', recoverable: true },
+  ERR_MEDIA_AUTOPLAY_BLOCKED: { category: 'media', recoverable: true },
+  ERR_NFC_INVALID_UID: { category: 'nfc', recoverable: true },
+  ERR_ACTION_UNAVAILABLE: { category: 'config', recoverable: true },
+  ERR_INTERNAL: { category: 'config', recoverable: false },
+  ERR_BACKUP_TOO_LARGE: { category: 'backup', recoverable: true },
 } as const satisfies Record<string, CatalogEntry>;
 
 export type ErrorCode = keyof typeof ERROR_CATALOG;

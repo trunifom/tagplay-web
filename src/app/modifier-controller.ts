@@ -40,7 +40,7 @@ export interface ModifierControllerDeps {
 }
 
 const disabled = (feature: string): Result<never> =>
-  err(createError('ERR_CONFIG_SCHEMA_INVALID', `feature disabled: ${feature}`));
+  err(createError('ERR_ACTION_UNAVAILABLE', `feature disabled: ${feature}`));
 
 /**
  * Executors for the modification cards: sleep timer, playback control and admin mode.
@@ -133,7 +133,7 @@ export class ModifierController {
     const settings = this.deps.getSettings();
     if (!settings.features.enableAdminTag) {
       return err(
-        createError('ERR_PARENTAL_GATE_FAILED', 'admin tag is disabled (features.enableAdminTag)'),
+        createError('ERR_ACTION_UNAVAILABLE', 'admin tag is disabled (features.enableAdminTag)'),
       );
     }
     const switched = await this.deps.setUiMode(

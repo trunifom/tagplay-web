@@ -62,7 +62,7 @@ describe('ActionExecutorRegistry', () => {
     const result = await new ActionExecutorRegistry().execute(audio, ctx);
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.error.code).toBe('ERR_CONFIG_SCHEMA_INVALID');
+      expect(result.error.code).toBe('ERR_ACTION_UNAVAILABLE');
       expect(result.error.technicalDetail).toContain('local_audio');
     }
   });
@@ -93,7 +93,8 @@ describe('ActionExecutorRegistry', () => {
 
     expect(!media.ok && media.error.code).toBe('ERR_MEDIA_FILE_NOT_FOUND');
     expect(!youtube.ok && youtube.error.code).toBe('ERR_YT_OFFLINE');
-    expect(!modifier.ok && modifier.error.code).toBe('ERR_CONFIG_SCHEMA_INVALID');
+    // Unexpected exceptions of an action are an internal error, not a bad setting.
+    expect(!modifier.ok && modifier.error.code).toBe('ERR_INTERNAL');
     expect(logger.getEntries()).toHaveLength(3);
   });
 

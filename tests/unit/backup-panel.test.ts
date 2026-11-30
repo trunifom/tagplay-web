@@ -200,13 +200,13 @@ describe('storage block', () => {
         ensurePersistence: vi.fn(async () =>
           ok({ supported: true, persisted: false, requested: false }),
         ),
-        requestPersistence: vi.fn(async () => err(createError('ERR_DB_MIGRATION_FAILED'))),
+        requestPersistence: vi.fn(async () => err(createError('ERR_STORAGE_UNAVAILABLE'))),
       },
     });
     await flush();
     buttonByText(h.root, 'Dauerhaften Speicher anfordern').click();
     await flush();
-    expect(h.q('[role="alert"]').textContent).toContain('lokale Datenbank');
+    expect(h.q('[role="alert"]').textContent).toContain('lokale Speicher');
   });
 
   it('degrades gracefully when the browser reports nothing', async () => {
@@ -260,10 +260,10 @@ describe('export', () => {
 
   it('shows a friendly alert when the export fails and re-enables the button', async () => {
     const h = mount();
-    h.deps.backup.exportFile = vi.fn(async () => err(createError('ERR_DB_MIGRATION_FAILED')));
+    h.deps.backup.exportFile = vi.fn(async () => err(createError('ERR_STORAGE_UNAVAILABLE')));
     buttonByText(h.root, 'Backup exportieren').click();
     await flush();
-    expect(h.q('[role="alert"]').textContent).toContain('lokale Datenbank');
+    expect(h.q('[role="alert"]').textContent).toContain('lokale Speicher');
     expect(h.deps.save).not.toHaveBeenCalled();
     expect(buttonByText(h.root, 'Backup exportieren').disabled).toBe(false);
   });
@@ -282,7 +282,7 @@ describe('import flow', () => {
     h.settings.maxImportFileMb = 0; // every non-empty file is too large
     await h.chooseFile();
     expect(h.deps.readFile).not.toHaveBeenCalled();
-    expect(h.q('[role="alert"]').textContent).toContain('kein gültiges TagPlay-Backup');
+    expect(h.q('[role="alert"]').textContent).toContain('zu groß');
   });
 
   it('previews the changes after choosing a file, using the default mode from the settings', async () => {

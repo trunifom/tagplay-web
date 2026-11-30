@@ -190,7 +190,7 @@ describe('ScanPipeline: unknown and invalid tags', () => {
     await h.pipeline.handle(tag('not-a-uid'));
     expect(kinds()).toEqual(['error']);
     const outcome = h.outcomes[0];
-    expect(outcome?.kind === 'error' && outcome.error.code).toBe('ERR_NFC_UNSUPPORTED');
+    expect(outcome?.kind === 'error' && outcome.error.code).toBe('ERR_NFC_INVALID_UID');
     expect(h.history).toEqual([]);
     expect(h.lookup).not.toHaveBeenCalled();
   });
@@ -329,10 +329,10 @@ describe('ScanPipeline: mapping state and action failures', () => {
   });
 
   it('reports a failing mapping lookup', async () => {
-    h.lookup.mockResolvedValueOnce(err(createError('ERR_DB_MIGRATION_FAILED')));
+    h.lookup.mockResolvedValueOnce(err(createError('ERR_STORAGE_UNAVAILABLE')));
     await h.pipeline.handle(tag());
     const outcome = h.outcomes[0];
-    expect(outcome?.kind === 'error' && outcome.error.code).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(outcome?.kind === 'error' && outcome.error.code).toBe('ERR_STORAGE_UNAVAILABLE');
     expect(h.history).toEqual([]);
   });
 

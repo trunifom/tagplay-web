@@ -37,8 +37,10 @@ const FALLBACKS: Record<ErrorContext, ErrorCode> = {
   nfc: 'ERR_NFC_UNSUPPORTED',
   media: 'ERR_MEDIA_FILE_NOT_FOUND',
   youtube: 'ERR_YT_OEMBED_FAILED',
-  storage: 'ERR_DB_MIGRATION_FAILED',
-  config: 'ERR_CONFIG_SCHEMA_INVALID',
+  // IndexedDB failures other than quota: the storage is unavailable (ERR_DB_MIGRATION_FAILED is reserved for migrations).
+  storage: 'ERR_STORAGE_UNAVAILABLE',
+  // The "config" context is used for unexpected exceptions inside actions: an internal error, not a bad setting.
+  config: 'ERR_INTERNAL',
 };
 
 function property(target: unknown, key: 'name' | 'inner'): unknown {

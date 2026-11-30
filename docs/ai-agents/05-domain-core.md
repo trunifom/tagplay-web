@@ -22,11 +22,15 @@ Alle Module liegen in src/domain/, sind plattformfrei (kein DOM, kein IndexedDB)
 - **Registry:** Executor duerfen `Result` liefern oder werfen; die Registry faengt Exceptions ab, mappt sie nach Aktionskontext (media/youtube/config) und protokolliert sie. Pro Typ genau ein Executor.
 - **Logger:** niemals Dateiinhalte, Passwoerter/PINs, Tokens oder Kartennummern loggen. Sensible Kontext-Schluessel und 13-19-stellige Zahlenfolgen werden automatisch geschwaerzt, UIDs (`uid:...`) nicht. Stufe kommt live aus `debug.logLevel`.
 
-## Notbehelfe wegen Katalog-Luecken (siehe Risikoregister R-06/R-09)
-- Ungueltige/leere UID -> `ERR_NFC_UNSUPPORTED`
-- Aktion ohne registrierten Executor / Doppelregistrierung -> `ERR_CONFIG_SCHEMA_INVALID`
-- Ungueltige Aktion beim Import -> `ERR_BACKUP_INVALID_JSON`
-- `sortMode` von `local_folder_playlist` ist im Pflichtenheft nicht aufgezaehlt und wird nur als nicht-leerer String geprueft.
+## Fehlerkatalog (erweitert nach dem Review)
+Sechs Codes wurden ergaenzt (Vorschlag: docs/project-management/08-vorschlag-fehlerkatalog.md); **tagplay-android muss sie in seiner Kopie von schemas/errors.v1.schema.json spiegeln.**
+- `ERR_STORAGE_UNAVAILABLE`: IndexedDB-Fehler ausser Quota (Fallback des Kontexts `storage`); `ERR_DB_MIGRATION_FAILED` ist nur noch fuer echte Migrationsfehler.
+- `ERR_MEDIA_AUTOPLAY_BLOCKED`: `play()` wurde vom Browser abgelehnt (NotAllowedError); nicht mehr als "Ordnerzugriff entzogen" melden.
+- `ERR_NFC_INVALID_UID`: leere oder ungueltige UID (statt ERR_NFC_UNSUPPORTED, das nur noch "NFC nicht verfuegbar" bedeutet).
+- `ERR_ACTION_UNAVAILABLE`: Aktion ohne Executor oder per Funktionsschalter ausgeschaltet.
+- `ERR_INTERNAL`: unerwartete Exception in einer Aktion (Fallback des Kontexts `config`).
+- `ERR_BACKUP_TOO_LARGE`: Importdatei groesser als `pwa.backup.maxImportFileMb`.
+Offen bleibt nur: `sortMode` von `local_folder_playlist` ist im Pflichtenheft nicht aufgezaehlt (Web nutzt `default`, `name`, `name_desc`) und wird als nicht-leerer String geprueft; ungueltige Aktion beim Import -> `ERR_BACKUP_INVALID_JSON`.
 
 ## Erweiterungspunkte
 Neue Aktionstypen: Typ in `TagAction`, Regeln in `FIELD_RULES` (tag-action.ts), Eintrag im backup.v1.schema.json (beide Repos!), Test. Der Test `tag-action.test.ts` vergleicht `ACTION_TYPES` mit dem Schema und schlaegt bei Abweichung fehl.

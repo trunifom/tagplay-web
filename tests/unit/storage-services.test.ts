@@ -94,7 +94,7 @@ describe('createStorageServices: live configuration', () => {
       makeEnvelope({ mappings: [makeMapping({ label: 'x'.repeat(1_100_000) })] }),
     );
     expect(errorCode(await services.backup.importBackup(big, 'merge'))).toBe(
-      'ERR_BACKUP_INVALID_JSON',
+      'ERR_BACKUP_TOO_LARGE',
     );
   });
 
@@ -172,7 +172,7 @@ describe('createStorageServices: defaults and diagnostics', () => {
     ctx.db.close();
     expect(
       errorCode(await withLogger.backup.importBackup(JSON.stringify(makeEnvelope()), 'merge')),
-    ).toBe('ERR_DB_MIGRATION_FAILED');
-    expect(logger.getEntries().map((e) => e.code)).toEqual(['ERR_DB_MIGRATION_FAILED']);
+    ).toBe('ERR_STORAGE_UNAVAILABLE');
+    expect(logger.getEntries().map((e) => e.code)).toEqual(['ERR_STORAGE_UNAVAILABLE']);
   });
 });

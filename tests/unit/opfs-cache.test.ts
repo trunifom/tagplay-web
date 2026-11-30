@@ -198,24 +198,24 @@ describe('OpfsCache error handling (cache problems never throw)', () => {
 
   it('maps close() and root failures', async () => {
     opfs.failOn = 'close';
-    expect(errorCode(await cache.put('k', media('a.mp3', 1)))).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(await cache.put('k', media('a.mp3', 1)))).toBe('ERR_STORAGE_UNAVAILABLE');
     opfs.failOn = 'root';
-    expect(errorCode(await cache.get('k'))).toBe('ERR_DB_MIGRATION_FAILED');
-    expect(errorCode(await cache.usage())).toBe('ERR_DB_MIGRATION_FAILED');
-    expect(errorCode(await cache.clear())).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(await cache.get('k'))).toBe('ERR_STORAGE_UNAVAILABLE');
+    expect(errorCode(await cache.usage())).toBe('ERR_STORAGE_UNAVAILABLE');
+    expect(errorCode(await cache.clear())).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 
   it('maps a failing eviction', async () => {
     settings.totalLimitBytes = 10;
     await cache.put('old', media('old.mp3', 10));
     opfs.failOn = 'remove';
-    expect(errorCode(await cache.put('new', media('new.mp3', 10)))).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(await cache.put('new', media('new.mp3', 10)))).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 
   it('rethrows unexpected get() errors as typed errors (not as "missing")', async () => {
     opfs.dir.getFileHandle = async () => {
       throw new DOMException('locked', 'NotAllowedError');
     };
-    expect(errorCode(await cache.get('k'))).toBe('ERR_DB_MIGRATION_FAILED');
+    expect(errorCode(await cache.get('k'))).toBe('ERR_STORAGE_UNAVAILABLE');
   });
 });

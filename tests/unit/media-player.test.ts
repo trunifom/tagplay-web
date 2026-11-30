@@ -461,7 +461,7 @@ describe('MediaPlayer: errors are typed, never thrown', () => {
 
   it('maps an autoplay refusal (NotAllowedError) and revokes the URL', async () => {
     element.playResult = () => Promise.reject(new DOMException('blocked', 'NotAllowedError'));
-    expect(errorCode(await player.playQueue([track('A')]))).toBe('ERR_MEDIA_PERMISSION_REVOKED');
+    expect(errorCode(await player.playQueue([track('A')]))).toBe('ERR_MEDIA_AUTOPLAY_BLOCKED');
     expect(urls.revoked).toEqual(['blob:track-1']);
     expect(player.snapshot().status).toBe('error');
   });

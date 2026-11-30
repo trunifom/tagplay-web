@@ -39,6 +39,16 @@ Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie 
 | Geteilter Link erscheint nicht | TagPlay muss als App installiert sein (Chrome: "Zum Startbildschirm hinzufuegen"). Das Teilen muss in den Einstellungen aktiv sein. |
 | Admin- oder Steuerkarte tut nichts / Meldung zur Konfiguration | Die Funktion ist deaktiviert (Funktionsschalter "Modifikationskarten" bzw. "Admin-Tag"). |
 
+## Weitere Meldungen
+| Meldung | Bedeutung und Loesung |
+| --- | --- |
+| "Der lokale Speicher ist nicht verfuegbar" | Der Browser verweigert den Zugriff auf seinen Speicher (z. B. privates Fenster oder gesperrte Website-Daten). Browser-Einstellungen pruefen, Seite neu laden. |
+| "Der Browser hat das automatische Abspielen blockiert" | Einmal auf Abspielen tippen (oder zuerst "Tag scannen starten"), danach klappt es. |
+| "Die gelesene Nummer ist ungueltig" | Der Tag lieferte keine brauchbare Nummer. Erneut auflegen. |
+| "Diese Aktion ist ausgeschaltet oder noch nicht verfuegbar" | Der Funktionsschalter dafuer ist aus (Einstellungen, Bereich "Funktionen & Diagnose"). |
+| "Ein unerwarteter Fehler ist aufgetreten" | Details stehen im Diagnoselog (Verlauf & Diagnose). Bitte mit dem Log melden. |
+| "Die Datei ist zu gross fuer den Import" | Die Backup-Datei ist groesser als erlaubt (Einstellung "Groesste Importdatei"). |
+
 ## Bibliothek, Verlauf und Einstellungen
 | Frage / Meldung | Antwort |
 | --- | --- |

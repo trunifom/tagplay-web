@@ -82,8 +82,8 @@ describe('Initialisierung und Merge-Hierarchie', () => {
     const store = await make();
     const snap = store.getSnapshot();
     expect(snap.effective.nfc.debounceMs).toBe(2000);
-    expect(snap.issues.map((i) => i.code)).toEqual(['ERR_DB_MIGRATION_FAILED']);
-    expect(reported.map((i) => i.code)).toEqual(['ERR_DB_MIGRATION_FAILED']);
+    expect(snap.issues.map((i) => i.code)).toEqual(['ERR_STORAGE_UNAVAILABLE']);
+    expect(reported.map((i) => i.code)).toEqual(['ERR_STORAGE_UNAVAILABLE']);
   });
 
   it('arbeitet ohne onIssue-Callback', async () => {

@@ -323,7 +323,7 @@ describe('kids settings panel', () => {
     start.click();
     await flush();
     expect(controller.enterKidsMode).toHaveBeenCalled();
-    controller.enterKidsMode.mockResolvedValue(err(createError('ERR_DB_MIGRATION_FAILED')));
+    controller.enterKidsMode.mockResolvedValue(err(createError('ERR_STORAGE_UNAVAILABLE')));
     start.click();
     await flush();
     expect(alertBox().hidden).toBe(false);
