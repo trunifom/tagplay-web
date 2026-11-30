@@ -106,3 +106,13 @@ export function cloneJson(value: JsonValue): JsonValue {
   }
   return value;
 }
+
+/** Returns a copy of `obj` that only contains the given top-level keys (deep-cloned). */
+export function pickKeys(obj: JsonObject, keys: readonly string[]): JsonObject {
+  const picked: JsonObject = {};
+  for (const key of keys) {
+    const value = ownValue(obj, key);
+    if (value !== undefined) picked[key] = cloneJson(value);
+  }
+  return picked;
+}

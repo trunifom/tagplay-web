@@ -1,24 +1,103 @@
-# TagPlay Web - Local-First NFC Media & Action Player (PWA Prototype)
+# TagPlay Web - Local-First NFC Media & Action Player (PWA-Prototyp)
 
-TagPlay Web ist der umfassende PWA-Prototyp (TypeScript / Vite) fuer Chrome auf Android und Desktop-Simulation.
-Er validiert das komplette UX-Konzept (Einfacher Kindermodus + Erweiterter Modus), das Dual-Konfigurationssystem (Code-Settingdateien + Live-GUI), lokale Medienwiedergabe, Verlauf sowie das JSON-v1-Backup-Format fuer die Migration zu tagplay-android.
+TagPlay Web verwandelt passive 13,56-MHz-NFC-Tags (NTAG-Sticker, später auch Hotelkarten und Tonie-Figuren über die Android-App) in physische Auslöser für lokale Musik, Hörspiele, Videos und YouTube-Inhalte - **komplett lokal, ohne Konto, ohne Cloud, ohne Telemetrie**.
 
-## Dokumentationen (4 getrennte Zielgruppen)
-- Fuer KI-Agenten: AGENTS.md und docs/ai-agents/README.md
-- Fuer Endnutzer: docs/user/README.md
-- Fuer Projektleitung: docs/project-management/README.md
-- Fuer Software-Architekten: docs/architecture/README.md
+Dieser PWA-Prototyp (TypeScript / Vite) validiert das komplette UX-Konzept (Einfacher Kindermodus + Erweiterter Modus), das Dual-Konfigurationssystem (Code-Settingdateien + Live-GUI), lokale Medienwiedergabe, den Verlauf und das **JSON-v1-Backup-Format** für die Migration zur nativen App [tagplay-android](https://github.com/trunifom/tagplay-android).
 
-## Git-Server-Repository
-- GitHub: https://github.com/trunifom/tagplay-web.git (remote `origin`, Branch `main`)
-- Schwesterprojekt: https://github.com/trunifom/tagplay-android.git (eigener Ordner `tagplay-android`, eigenes Repo)
-- KI-Agenten committen nur lokal und pushen niemals; gepusht wird manuell (siehe docs/ai-agents/03-git-workflow.md).
+## Projektstand (Phase 1)
 
-## Lokaler Schnellstart in VS Code (ab Task P1-01)
+| Task | Inhalt | Status |
+| --- | --- | --- |
+| P1-01 | PWA-Gerüst, Build-Sync, Config-Engine | abgenommen |
+| P1-02 | Domänenkern (UID, Entprellung, YouTube-Parser, Aktionen), Fehlermodell, Diagnoselog | abgenommen |
+| P1-03 | IndexedDB-Persistenz, Verlauf, JSON-v1-Backup mit Konfliktlösung | umgesetzt, Abnahme ausstehend |
+| P1-04 | Tag-Eingang (Web NFC, Simulator, QR) | in Arbeit |
+| P1-05 bis P1-09 | Lokale Medien, YouTube/Mod-Karten, Kindermodus, Erweiterter Modus, Realgeräte-Abnahme | offen |
+
+Der aktuelle Fortschritt steht in [docs/project-management/02-aufgabenplan-wbs.md](docs/project-management/02-aufgabenplan-wbs.md).
+
+## Was heute schon funktioniert
+- **Installierbare PWA** mit Offline-Shell (Service Worker, Manifest, Icons).
+- **Dreistufige Konfiguration:** `config/*.json` -> `env.dev/prod.json` -> GUI-Overrides (IndexedDB), live ohne Neustart, Reset pro Wert/Kategorie/alles, Profil-Export/-Import. Ungültige Werte fallen einzeln auf den Standard zurück.
+- **Domänenkern:** UID-Normalisierung (`uid:<HEX>`, NfcV-Inversion), Blockade von Random-UIDs (EMV-Karten), Entprellung, YouTube-/YT-Music-Link-Parser, typisierte Aktionen, `Result<T, TagPlayError>`.
+- **Persistenz:** Zuordnungen, Verlauf, Medien-Handles in IndexedDB (Dexie) mit Migration, Speicher-Anzeige und Schutz vor Browser-Eviction.
+- **Backup:** Export/Import als JSON v1 mit Vorschau, Konfliktmodi *Zusammenführen / Überschreiben / Vollständig ersetzen*, atomarem Import und Rollback.
+
+## Schnellstart
+
+Voraussetzung: Node.js 20 oder neuer.
+
 ```bash
 npm install
-npm run verify   # Abnahme-Gate: typecheck, lint, format:check, test:unit (Coverage), build
-npm run dev
-# Fuer echte Web-NFC-Tests auf Android via USB:
+npm run verify   # Abnahme-Gate: typecheck, lint, format:check, Tests mit Coverage, Build
+npm run dev      # http://localhost:5173
+```
+
+Für echte Web-NFC-Tests auf einem Android-Smartphone (Chrome) per USB:
+
+```bash
 adb reverse tcp:5173 tcp:5173
 ```
+
+Danach `http://localhost:5173` im Chrome des Smartphones öffnen (Debugging über `chrome://inspect`).
+
+## Befehle
+
+| Befehl | Zweck |
+| --- | --- |
+| `npm run dev` | Dev-Server mit Live-Reload |
+| `npm run build` | Typecheck + Produktions-Build inkl. Service Worker |
+| `npm run typecheck` | `tsc --noEmit` (strict, noUncheckedIndexedAccess) |
+| `npm run lint` / `npm run format:check` | ESLint (typed) / Prettier |
+| `npm run test:unit` | Vitest mit Coverage (Gates: Domäne >= 95 %, Storage 100 %) |
+| `npm run sync:config` | validiert `config/*.json` und erzeugt das Bundle |
+| `npm run verify` | alles zusammen - muss immer 100 % grün sein |
+
+## Konfiguration: Code und GUI
+
+Alle anpassbaren Werte stehen in Settingdateien und sind zusätzlich im GUI änderbar (Live-Update, Reset auf Standard):
+
+| Datei | Inhalt |
+| --- | --- |
+| `config/app.defaults.json` | geteilte Standardwerte (UI, Kindersicherung, NFC, Medien, Speicher, Diagnose) |
+| `config/ui.themes.json` | Farbpaletten, Touch-Target-Größen, Rundungen |
+| `config/features.flags.json` | Module ein/aus (Simulator, QR, Webhooks, ...) |
+| `config/nfc.profiles.json` | Random-UID-Regeln, Tonie-Präfix, erlaubte URL-Schemata, Entprell-Grenzen |
+| `config/web.defaults.json` | **nur Web:** Backup, Verlauf, Speicher, Diagnose-Puffer, QR/Simulator-Timing |
+| `config/env.dev.json` / `env.prod.json` | Umgebungs-Overrides |
+
+Ungültige Settingdateien brechen den Build sofort ab. Die Einstellungs-Referenz für Endnutzer: [docs/user/06-einstellungen-referenz.md](docs/user/06-einstellungen-referenz.md).
+
+## Projektstruktur
+
+```text
+src/
+  domain/      plattformfreier Kern: Config-Engine, NFC, YouTube, Aktionen, Backup-Logik, Fehler, Logger
+  storage/     IndexedDB (Dexie): Repositories, BackupService, StorageHealth
+  adapters/    Browser-Anbindung (Datei speichern; ab P1-04 Web NFC, QR)
+  ui/shared/   Theme-Engine, Status-Shell, Backup-Panel, Texte
+scripts/       Build-Sync (Vite-Plugin + CLI), Icon-Generator
+tests/unit/    Vitest-Tests (fake-indexeddb, jsdom)
+config/        Settingdateien (siehe oben)
+schemas/       JSON-Schemas v1 (geteilter Vertrag mit tagplay-android)
+test-fixtures/ geteilte Testdaten (UIDs, YouTube-Links, Backup)
+docs/          vier Dokumentationen (siehe unten)
+```
+
+## Dokumentation (4 getrennte Zielgruppen)
+- **KI-Agenten:** [AGENTS.md](AGENTS.md) und [docs/ai-agents/](docs/ai-agents/README.md)
+- **Endnutzer** (Diátaxis): [docs/user/](docs/user/README.md)
+- **Projektleitung:** [docs/project-management/](docs/project-management/README.md) (WBS, Risiken, Abnahme, Changelog)
+- **Software-Architekten** (arc42 + ADRs): [docs/architecture/](docs/architecture/README.md)
+- **Verbindliche Spezifikation:** [docs/PFLICHTENHEFT.md](docs/PFLICHTENHEFT.md)
+
+## Qualität
+TypeScript `strict`, `noUncheckedIndexedAccess`, kein `any`, keine stummen `catch {}`-Blöcke, Test-First, Coverage-Gates im Vitest-Lauf, Code-Kommentare englisch, Dokumentation deutsch.
+
+## Sicherheit und Grenzen
+Es wird **nie** auf Bestands-Tags geschrieben, **nie** werden EMV-Kommandos gesendet oder Kartendaten gelesen; 4-Byte-Random-UIDs (`08`) werden abgelehnt. Web NFC liest nur NDEF-Tags im Vordergrund von Chrome auf Android - Hotelkarten und Tonies lesen wir in der nativen Android-App.
+
+## Git-Server-Repository
+- GitHub: https://github.com/trunifom/tagplay-web.git (Branch `main`)
+- Schwesterprojekt: https://github.com/trunifom/tagplay-android.git (eigenes Repository)
+- KI-Agenten committen nur lokal und pushen nie; gepusht wird manuell ([docs/ai-agents/03-git-workflow.md](docs/ai-agents/03-git-workflow.md)).

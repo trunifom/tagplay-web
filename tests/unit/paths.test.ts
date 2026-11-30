@@ -5,6 +5,7 @@ import {
   flattenLeaves,
   getAtPath,
   jsonEqual,
+  pickKeys,
   setAtPath,
 } from '../../src/domain/config/paths';
 import type { JsonObject } from '../../src/domain/json';
@@ -125,5 +126,19 @@ describe('cloneJson', () => {
     const parsed = JSON.parse('{"__proto__":{"x":1},"ok":1}') as JsonObject;
     const copy = cloneJson(parsed);
     expect(isJsonObject(copy) && Object.keys(copy)).toEqual(['ok']);
+  });
+});
+
+describe('pickKeys', () => {
+  it('copies only the requested top-level keys (deeply)', () => {
+    const source: JsonObject = { ui: { mode: 'simple' }, pwa: { a: 1 }, nfc: { debounceMs: 1 } };
+    const picked = pickKeys(source, ['ui', 'nfc', 'missing']);
+    expect(picked).toEqual({ ui: { mode: 'simple' }, nfc: { debounceMs: 1 } });
+    (picked['ui'] as JsonObject)['mode'] = 'advanced';
+    expect(source['ui']).toEqual({ mode: 'simple' });
+  });
+
+  it('ignores inherited keys', () => {
+    expect(pickKeys({}, ['toString'])).toEqual({});
   });
 });

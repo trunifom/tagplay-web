@@ -11,8 +11,11 @@ interface ThemeFile {
 // Manifest-Farben stammen aus config/ui.themes.json (keine duplizierten Magiewerte).
 const uiThemes = JSON.parse(fs.readFileSync('./config/ui.themes.json', 'utf8')) as ThemeFile;
 const lightTheme = uiThemes.themes.light;
+const appVersion = (JSON.parse(fs.readFileSync('./package.json', 'utf8')) as { version: string })
+  .version;
 
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(appVersion) },
   plugins: [
     configSyncPlugin(),
     tailwindcss(),

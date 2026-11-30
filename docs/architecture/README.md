@@ -2,6 +2,8 @@
 
 - 01-arc42-overview.md - Qualitaetsziele, Kontext, Bausteine & Laufzeitsicht
 - adr/ADR-001-two-stage-shared-contract.md - Zweistufige App-Strategie & JSON v1
+- 03-daten-und-schema-architektur.md - Datenbank-Schema, JSON v1, Import-Algorithmus, Fehlerabbildung
+- adr/ADR-007-atomic-backup-import.md - Atomarer Import, Konfliktmodi, Rollback
 - 04-konfigurations-architektur.md - Config-Engine: Datenfluss, Bausteine, Kernregeln, Profil-Format
 - 05-error-handling-und-sicherheit.md - Result/TagPlayError, ErrorMapper, Sicherheitsregeln im Domaenenkern
 - adr/ADR-006-web-only-settings-file.md - Web-only Einstellungen in config/web.defaults.json

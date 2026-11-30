@@ -36,6 +36,15 @@ export default tseslint.config(
     },
   },
   {
+    // Test doubles must return promises to satisfy async interfaces but have nothing to await.
+    files: ['tests/**/*.ts'],
+    rules: {
+      '@typescript-eslint/require-await': 'off',
+      // `expect(obj.method).toHaveBeenCalled()` is the idiomatic way to assert on vi.fn() mocks.
+      '@typescript-eslint/unbound-method': 'off',
+    },
+  },
+  {
     files: ['eslint.config.js', 'scripts/**/*.mjs'],
     ...tseslint.configs.disableTypeChecked,
   },

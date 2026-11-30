@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 ### Added
+- P1-03: Dexie-Schema v2 (mappings mit Unique-tagKey, history, media_handles) inkl. Migration von v1; MappingRepository, HistoryRepository (Kappung auf historyMaxEntries), MediaHandleRepository, StorageHealth (persist/estimate, Warnschwelle).
+- P1-03: JSON-v1-Backup: strenge Validierung, Konfliktmodi (Zusammenfuehren/Ueberschreiben/Ersetzen), Vorschau, atomarer Import mit Rollback, nur geteilte Einstellungs-Wurzeln; Datei speichern mit showSaveFilePicker + close() und Download-Fallback.
+- P1-03: UI: Backup-Panel (Speicheranzeige, Export, gefuehrter Import mit Bestaetigung), deutsche Fehlertexte fuer alle Fehlercodes.
+- P1-03: Doku: docs/ai-agents/06-persistence-and-backup.md, docs/user/05-backup-und-migration.md, docs/architecture/03-daten-und-schema-architektur.md, ADR-007; GitHub-README ueberarbeitet.
 - Web-only Settings-Datei config/web.defaults.json (Wurzel `pwa`) inkl. Validierung (Build-Sync), Constraints, GUI-Override und Doku (ADR-006); DiagnosticLogger-Puffergroesse jetzt live aus `pwa.diagnostics.logBufferSize`.
 - P1-02: Domaenenkern: NfcTagNormalizer (`normalizeTag`/`admitTag`: UID-Normalisierung, NfcV-Inversion, Random-UID-Block, techHint), DebounceStateMachine (Same-Tag-Policy, live aus der Config), YouTubeUrlParser (alle Formate, `si`-Bereinigung, Schema-/Host-Allowlist), TagAction-Union mit Validierung, ActionExecutorRegistry, ErrorMapper und DiagnosticLogger (Ringpuffer 500, Schwaerzung sensibler Daten, JSON-Export).
 - P1-02: Alle Fixtures aus test-fixtures/ (nfc-uids, youtube-urls, backup-v1.sample) laufen als Tests; Vertragstest zwischen `ACTION_TYPES` und backup.v1.schema.json.

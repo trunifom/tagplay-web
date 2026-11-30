@@ -1,5 +1,39 @@
 # Abnahmeprotokoll (TagPlay Web - Phase 1)
 
+## P1-03 - Dexie-Persistenz, Verlauf & JSON-v1-Backup
+
+- Datum: 2026-11-30
+- Status: Umgesetzt, Abnahme durch Projektleitung ausstehend (P1-02 abgenommen)
+- Voraussetzung (eigener Commit): Web-only Settingdatei config/web.defaults.json (ADR-006)
+
+### Abnahmekriterium (WBS)
+"fake-indexeddb CRUD-, Konflikt- & Rollback-Tests gruen" - erfuellt.
+
+### Pruefergebnisse (`npm run verify`)
+| Pruefung | Ergebnis |
+| --- | --- |
+| tsc, ESLint, Prettier | 0 Fehler |
+| Vitest | 443 Tests, alle bestanden |
+| Coverage | Storage-Schicht 100 % (Lines/Branches/Functions), gesamt Lines 100 %, Branches 99,6 % |
+| Build | erfolgreich |
+
+### Nachweise (Pflichtenheft 10.1/10.2)
+- CRUD: mapping-repository, history-repository, media-handle-repository (je inkl. Fehlerpfade bei geschlossener DB und Quota)
+- Migration v1 -> v2 ohne Datenverlust: db-schema.test.ts
+- Konfliktloesung (merge/overwrite/replace, ID-Kollisionen, History-Dedup): backup-plan.test.ts, backup-service.test.ts
+- Rollback: Transaktionsabbruch (nichts geschrieben), Settings-Fehler (DB wiederhergestellt), Rollback-Fehler (kombinierte Meldung)
+- JSON-v1-Roundtrip und Referenz-Fixture: backup-service.test.ts, backup-validate.test.ts
+- Datei speichern (close() nach write, Abbruch, Fallback): file-saver.test.ts
+- UI-Panel (Export, Import-Dialog, Bestaetigung, Fehler, Barrierefreiheit): backup-panel.test.ts
+
+### Nicht Teil dieses Tasks
+Re-Linking lokaler Dateien (Android, P2-03), Medien-Berechtigungen (P1-05), Such-Performance-Messung mit 2.000 Tags in der echten UI (P1-08), Messung auf Realgeraet (P1-09).
+
+### Offene Entscheidungen
+R-09 (Notbehelf-Fehlercodes) und R-10 (Import nicht ueber beide Speicher hinweg transaktional).
+
+---
+
 ## P1-02 - Domaenenkern, Error-Handling & DiagnosticLogger
 
 - Datum: 2026-11-30

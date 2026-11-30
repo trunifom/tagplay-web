@@ -1,0 +1,82 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createConfigStore } from '../../src/domain/config/config-store';
+import type { ConfigStore } from '../../src/domain/config/config-store';
+import { createConfigBackupPort } from '../../src/storage/config-backup-port';
+import { MemoryRepository, loadBundle } from './helpers';
+import { errorCode, unwrap } from './db-helper';
+
+let repo: MemoryRepository;
+let store: ConfigStore;
+
+beforeEach(async () => {
+  repo = new MemoryRepository();
+  store = await createConfigStore({ project: loadBundle(), environment: 'prod', repository: repo });
+});
+
+describe('createConfigBackupPort.exportSharedOverrides', () => {
+  it('returns only the roots shared with tagplay-android', async () => {
+    await store.setOverride('ui.mode', 'simple');
+    await store.setOverride('pwa.history.pageSize', 20);
+    expect(createConfigBackupPort(store).exportSharedOverrides()).toEqual({
+      ui: { mode: 'simple' },
+    });
+  });
+
+  it('is empty without overrides', () => {
+    expect(createConfigBackupPort(store).exportSharedOverrides()).toEqual({});
+  });
+});
+
+describe('createConfigBackupPort.importSharedOverrides', () => {
+  it('merge: adds imported values and keeps existing overrides', async () => {
+    await store.setOverride('nfc.sameTagPolicy', 'ignore');
+    const result = unwrap(
+      await createConfigBackupPort(store).importSharedOverrides(
+        { ui: { mode: 'simple' } },
+        'merge',
+      ),
+    );
+    expect(result.applied).toBe(1);
+    expect(store.getSnapshot().overrides).toEqual({
+      nfc: { sameTagPolicy: 'ignore' },
+      ui: { mode: 'simple' },
+    });
+  });
+
+  it('replace: swaps all shared overrides but KEEPS the web-only (pwa) ones', async () => {
+    await store.setOverride('nfc.sameTagPolicy', 'ignore');
+    await store.setOverride('pwa.history.pageSize', 20);
+    const result = unwrap(
+      await createConfigBackupPort(store).importSharedOverrides(
+        { ui: { mode: 'simple' } },
+        'replace',
+      ),
+    );
+    expect(result.applied).toBe(1); // the carried-over pwa value is not counted as imported
+    expect(store.getSnapshot().overrides).toEqual({
+      ui: { mode: 'simple' },
+      pwa: { history: { pageSize: 20 } },
+    });
+  });
+
+  it('reports values the store rejected (fallback to default) without failing', async () => {
+    const result = unwrap(
+      await createConfigBackupPort(store).importSharedOverrides(
+        { nfc: { debounceMs: 1, sameTagPolicy: 'restart' } },
+        'merge',
+      ),
+    );
+    expect(result.applied).toBe(1);
+    expect(result.rejected.map((e) => e.code)).toEqual(['ERR_CONFIG_VALUE_OUT_OF_RANGE']);
+    expect(store.getSnapshot().effective.nfc.debounceMs).toBe(2000);
+  });
+
+  it('returns the store error when persisting fails', async () => {
+    repo.failSave = true;
+    const result = await createConfigBackupPort(store).importSharedOverrides(
+      { ui: { mode: 'simple' } },
+      'merge',
+    );
+    expect(errorCode(result)).toBe('ERR_STORAGE_QUOTA_EXCEEDED');
+  });
+});

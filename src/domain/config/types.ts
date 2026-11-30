@@ -113,7 +113,7 @@ export interface EffectiveConfig {
   pwa: {
     storage: { requestPersistentStorage: boolean; quotaWarnPercent: number };
     backup: {
-      defaultImportMode: ImportMode;
+      defaultImportMode: BackupImportMode;
       confirmDestructiveImport: boolean;
       maxImportFileMb: number;
       fileNamePrefix: string;
@@ -130,7 +130,7 @@ export interface EffectiveConfig {
 }
 
 /** How an incoming backup/profile is combined with the data already on the device. */
-export type ImportMode = 'merge' | 'overwrite' | 'replace';
+export type BackupImportMode = 'merge' | 'overwrite' | 'replace';
 
 /** The config/*.json files (stage 1 and 2 of the hierarchy). */
 export interface ProjectConfigBundle {
