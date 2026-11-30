@@ -4,11 +4,12 @@ import type { ErrorContext } from '../error-mapper';
 import { createError } from '../errors';
 import { err, ok } from '../result';
 import type { Result } from '../result';
+import type { TriggerSource } from '../backup/types';
 import type { ActionType, TagAction } from './tag-action';
 
 export interface ExecutionContext {
   tagKey: string;
-  triggeredBy: 'nfc' | 'simulator' | 'qr' | 'ui';
+  triggeredBy: TriggerSource;
 }
 
 export type ActionExecutor<T extends ActionType> = (

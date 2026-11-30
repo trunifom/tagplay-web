@@ -13,9 +13,9 @@ Dieses Repository implementiert App 1 (Phase 1: Tasks P1-01 bis P1-09) gemaess d
 - Dev-Server: npm run dev (http://localhost:5173, fuer echte Web-NFC-Tests: adb reverse tcp:5173 tcp:5173)
 
 ## Projektstruktur (Stand P1-01)
-- src/domain/ - plattformfreier Kern: Result/TagPlayError (errors.ts, result.ts), error-mapper.ts, config/ (Merge, Validierung, ConfigStore), nfc/ (Normalizer, Debounce), youtube/ (URL-Parser), actions/ (TagAction, Registry), diagnostics/ (DiagnosticLogger). Kein Zugriff auf DOM, IndexedDB oder fetch. Details: docs/ai-agents/05-domain-core.md
+- src/domain/ - plattformfreier Kern (inkl. scan/pipeline.ts, nfc/tag-input.ts, backup/): Result/TagPlayError (errors.ts, result.ts), error-mapper.ts, config/ (Merge, Validierung, ConfigStore), nfc/ (Normalizer, Debounce), youtube/ (URL-Parser), actions/ (TagAction, Registry), diagnostics/ (DiagnosticLogger). Kein Zugriff auf DOM, IndexedDB oder fetch. Details: docs/ai-agents/05-domain-core.md
 - src/storage/ - Dexie-DB (db.ts, Schema v2), Repositories (Mappings, History, Media-Handles, Overrides), BackupService, StorageHealth, services.ts (Verdrahtung mit der Live-Config). Details: docs/ai-agents/06-persistence-and-backup.md
-- src/adapters/ - Browser-Anbindung (file-saver.ts; ab P1-04 Web NFC/QR).
+- src/adapters/ - Browser-Anbindung: file-saver.ts, Tag-Eingaenge (web-nfc-adapter.ts, qr-barcode-adapter.ts, tag-simulator-adapter.ts, camera.ts, browser-capabilities.ts). Details: docs/ai-agents/07-tag-input-and-scan-pipeline.md
 - src/ui/shared/ - Theme-Engine (theme.ts), Status-Shell, Backup-Panel (backup-panel.ts), Texte (strings.ts); src/ui/simple und src/ui/advanced folgen in P1-07/P1-08.
 - scripts/ - Build-Sync (sync-config.ts, CLI, Vite-Plugin) und Icon-Generator.
 - tests/unit/ - Vitest (Konvention: eine Testdatei pro Modul, Fixtures aus test-fixtures/ und config/).

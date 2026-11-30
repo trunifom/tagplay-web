@@ -1,0 +1,258 @@
+import type { ExecutionContext } from '../actions/registry';
+import type { ActionType, TagAction } from '../actions/tag-action';
+import type { HistoryEntry, TagMapping } from '../backup/types';
+import type { SameTagPolicy } from '../config/types';
+import { mapDomError } from '../error-mapper';
+import type { TagPlayError } from '../errors';
+import { DebounceStateMachine } from '../nfc/debounce';
+import { admitTag, normalizeTag } from '../nfc/normalizer';
+import type { NfcProfiles, NormalizedTag } from '../nfc/normalizer';
+import type { TagInputEvent, TagInputKind, TagInputSource } from '../nfc/tag-input';
+import type { Result } from '../result';
+
+/** Live settings the pipeline reads on every event (nfc.*). */
+export interface PipelineSettings {
+  rejectRandomUid08: boolean;
+  sameTagPolicy: SameTagPolicy;
+  debounceMs: number;
+  pauseOnTagRemoved: boolean;
+}
+
+/** What the UI shows after an input event. One outcome per processed event. */
+export type ScanOutcomeEvent =
+  /** A known tag started its action. */
+  | { kind: 'started'; tag: NormalizedTag; mapping: TagMapping; source: TagInputKind }
+  /** Same tag again, policy `restart`: the action ran again. */
+  | { kind: 'restarted'; tag: NormalizedTag; mapping: TagMapping; source: TagInputKind }
+  /** Same tag again, policy `toggle_pause`. */
+  | { kind: 'toggled'; tag: NormalizedTag; mapping: TagMapping; source: TagInputKind }
+  /** No mapping exists yet - offer "assign now". */
+  | { kind: 'unknown_tag'; tag: NormalizedTag; source: TagInputKind }
+  /** Event intentionally not acted on (duplicate scan, policy `ignore`, disabled mapping). */
+  | {
+      kind: 'ignored';
+      reason: 'debounced' | 'same_tag_policy' | 'disabled';
+      tag: NormalizedTag;
+      source: TagInputKind;
+    }
+  /** The tag was refused (e.g. random-UID bank card). */
+  | { kind: 'rejected'; error: TagPlayError; tag: NormalizedTag; source: TagInputKind }
+  /** The mapping exists but no executor is registered for its action type yet. */
+  | {
+      kind: 'unsupported_action';
+      actionType: ActionType;
+      mapping: TagMapping;
+      source: TagInputKind;
+    }
+  /** The tag left the reader. */
+  | { kind: 'tag_lost'; source: TagInputKind }
+  /** Reading failed or the action failed. */
+  | { kind: 'error'; error: TagPlayError; source: TagInputKind };
+
+export type ScanOutcomeListener = (outcome: ScanOutcomeEvent) => void;
+
+export interface ScanPipelineDeps {
+  getProfiles: () => NfcProfiles;
+  getSettings: () => PipelineSettings;
+  mappings: { getByTagKey(tagKey: string): Promise<Result<TagMapping | null>> };
+  history: {
+    record(entry: {
+      tagKey: string;
+      mappingId: string | null;
+      labelSnapshot: string;
+      triggeredBy: HistoryEntry['triggeredBy'];
+      outcome: HistoryEntry['outcome'];
+      errorCode?: HistoryEntry['errorCode'];
+    }): Promise<Result<HistoryEntry | null>>;
+  };
+  executor: {
+    has(type: ActionType): boolean;
+    execute(action: TagAction, context: ExecutionContext): Promise<Result<void>>;
+  };
+  playback: {
+    togglePause(): Promise<Result<void>>;
+    pause(): Promise<Result<void>>;
+  };
+  /** Monotonic clock in milliseconds (performance.now() in the browser). */
+  nowMs: () => number;
+  /** Diagnostic hook for failures that have no other place to go (history write, listener errors). */
+  onIssue?: (issue: TagPlayError) => void;
+}
+
+const TRIGGER_BY_SOURCE: Record<TagInputKind, HistoryEntry['triggeredBy']> = {
+  web_nfc: 'nfc',
+  simulator: 'simulator',
+  qr: 'qr',
+};
+
+/**
+ * The path from "a tag was read" to "the action started" (SLA L02: < 300 ms):
+ *   normalise UID -> block random UIDs -> debounce / same-tag policy -> look up mapping ->
+ *   write history -> run action. Every step reports failures as outcomes; nothing throws.
+ * Events are processed strictly one after another so rapid scans keep their order.
+ */
+export class ScanPipeline {
+  private readonly deps: ScanPipelineDeps;
+  private readonly debounce: DebounceStateMachine;
+  private readonly listeners = new Set<ScanOutcomeListener>();
+  private queue: Promise<void> = Promise.resolve();
+
+  constructor(deps: ScanPipelineDeps) {
+    this.deps = deps;
+    this.debounce = new DebounceStateMachine(() => {
+      const { debounceMs, sameTagPolicy } = deps.getSettings();
+      return { debounceMs, sameTagPolicy };
+    });
+  }
+
+  /** Subscribes to outcomes (feedback, toasts, history views); returns the unsubscribe function. */
+  onOutcome(listener: ScanOutcomeListener): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  /** Connects an input source; returns a function that disconnects it again. */
+  attach(source: TagInputSource): () => void {
+    return source.onEvent((event) => {
+      void this.handle(event);
+    });
+  }
+
+  /** Processes one input event. Resolves when the event (and all earlier ones) are done. */
+  handle(event: TagInputEvent): Promise<void> {
+    const run = this.queue.then(() => this.process(event));
+    // The queue itself must never reject, otherwise one failure would block all later scans.
+    this.queue = run.catch((error: unknown) => {
+      // The event died halfway: whatever was recorded as "started" did not happen.
+      this.debounce.markNotStarted();
+      this.deps.onIssue?.(mapDomError(error, 'config'));
+    });
+    return this.queue;
+  }
+
+  private emit(outcome: ScanOutcomeEvent): void {
+    for (const listener of [...this.listeners]) {
+      try {
+        listener(outcome);
+      } catch (error) {
+        this.deps.onIssue?.(mapDomError(error, 'config'));
+      }
+    }
+  }
+
+  private async process(event: TagInputEvent): Promise<void> {
+    if (event.type === 'error') {
+      this.emit({ kind: 'error', error: event.error, source: event.source });
+      return;
+    }
+    if (event.type === 'tag_lost') {
+      if (this.deps.getSettings().pauseOnTagRemoved) {
+        const paused = await this.deps.playback.pause();
+        if (!paused.ok) this.emit({ kind: 'error', error: paused.error, source: event.source });
+      }
+      this.emit({ kind: 'tag_lost', source: event.source });
+      return;
+    }
+
+    const { source } = event;
+    const normalized = normalizeTag(
+      { uid: event.uid, techList: event.techList, isRawAndroidBytes: event.isRawAndroidBytes },
+      this.deps.getProfiles(),
+    );
+    if (!normalized.ok) {
+      this.emit({ kind: 'error', error: normalized.error, source });
+      return;
+    }
+    const tag = normalized.value;
+
+    const admitted = admitTag(tag, this.deps.getSettings().rejectRandomUid08);
+    if (!admitted.ok) {
+      await this.record(tag, null, '', source, 'error', admitted.error);
+      this.emit({ kind: 'rejected', error: admitted.error, tag, source });
+      return;
+    }
+
+    const decision = this.debounce.onScan(tag.tagKey, this.deps.nowMs());
+    if (decision.kind === 'ignore') {
+      this.emit({ kind: 'ignored', reason: decision.reason, tag, source });
+      return;
+    }
+
+    const found = await this.deps.mappings.getByTagKey(tag.tagKey);
+    if (!found.ok) {
+      this.debounce.markNotStarted();
+      this.emit({ kind: 'error', error: found.error, source });
+      return;
+    }
+    const mapping = found.value;
+    if (mapping === null) {
+      this.debounce.markNotStarted();
+      await this.record(tag, null, '', source, 'unknown');
+      this.emit({ kind: 'unknown_tag', tag, source });
+      return;
+    }
+    if (!mapping.enabled) {
+      this.debounce.markNotStarted();
+      this.emit({ kind: 'ignored', reason: 'disabled', tag, source });
+      return;
+    }
+
+    if (decision.kind === 'toggle_pause') {
+      const toggled = await this.deps.playback.togglePause();
+      if (!toggled.ok) {
+        await this.record(tag, mapping, mapping.label, source, 'error', toggled.error);
+        this.emit({ kind: 'error', error: toggled.error, source });
+        return;
+      }
+      await this.record(tag, mapping, mapping.label, source, 'success');
+      this.emit({ kind: 'toggled', tag, mapping, source });
+      return;
+    }
+
+    if (!this.deps.executor.has(mapping.action.type)) {
+      this.debounce.markNotStarted();
+      this.emit({ kind: 'unsupported_action', actionType: mapping.action.type, mapping, source });
+      return;
+    }
+    const context: ExecutionContext = {
+      tagKey: tag.tagKey,
+      triggeredBy: TRIGGER_BY_SOURCE[source],
+    };
+    const executed = await this.deps.executor.execute(mapping.action, context);
+    if (!executed.ok) {
+      this.debounce.markNotStarted();
+      await this.record(tag, mapping, mapping.label, source, 'error', executed.error);
+      this.emit({ kind: 'error', error: executed.error, source });
+      return;
+    }
+    await this.record(tag, mapping, mapping.label, source, 'success');
+    this.emit({
+      kind: decision.kind === 'restart' ? 'restarted' : 'started',
+      tag,
+      mapping,
+      source,
+    });
+  }
+
+  /** Writes a history row. A failing history must never block playback, so errors only go to the hook. */
+  private async record(
+    tag: NormalizedTag,
+    mapping: TagMapping | null,
+    label: string,
+    source: TagInputKind,
+    outcome: HistoryEntry['outcome'],
+    error?: TagPlayError,
+  ): Promise<void> {
+    const result = await this.deps.history.record({
+      tagKey: tag.tagKey,
+      mappingId: mapping?.id ?? null,
+      labelSnapshot: label,
+      triggeredBy: TRIGGER_BY_SOURCE[source],
+      outcome,
+      errorCode: error?.code ?? null,
+    });
+    if (!result.ok) this.deps.onIssue?.(result.error);
+  }
+}

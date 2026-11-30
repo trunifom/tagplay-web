@@ -52,6 +52,9 @@ export default defineConfig({
   server: { host: 'localhost', port: 5173, strictPort: true },
   test: {
     environment: 'node',
+    // Bound the parallelism: dozens of simultaneous jsdom workers exhaust memory on typical dev machines and
+    // make worker start-ups time out (flaky 'Timeout waiting for worker to respond').
+    maxWorkers: 8,
     include: ['tests/unit/**/*.test.ts', 'tests/integration/**/*.test.ts'],
     coverage: {
       provider: 'v8',

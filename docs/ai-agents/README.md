@@ -9,4 +9,5 @@ Ergaenzung zu AGENTS.md fuer die Umsetzung von TagPlay Web - PWA-Prototyp (Phase
 - 04-config-engine.md - ConfigStore-API, Merge-Hierarchie, Grenzwert-Fallback, Fehlercodes, Stolpersteine (ab P1-01)
 - 05-domain-core.md - Normalizer, Debounce, YouTube-Parser, TagAction/Registry, ErrorMapper, DiagnosticLogger (ab P1-02)
 - 06-persistence-and-backup.md - Dexie-Schema, Repositories, Backup-Import (Konflikte, Rollback), Datei speichern (ab P1-03)
+- 07-tag-input-and-scan-pipeline.md - TagInputSource, Web NFC, Simulator, QR, ScanPipeline-Reihenfolge und Regeln (ab P1-04)
 - ../PFLICHTENHEFT.md - Verbindliche Gesamtspezifikation

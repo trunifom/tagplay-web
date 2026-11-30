@@ -9,6 +9,15 @@
 | Tag wird nicht gelesen (Web NFC) | Web NFC kann nur Tags mit NDEF-Format lesen. Hotelkarten und Tonie-Figuren sind meist nicht NDEF. | NTAG-Sticker verwenden oder die native Android-App nutzen. |
 | "NFC ist aus" | NFC ist am Geraet ausgeschaltet oder die Berechtigung fehlt. | In den Android-Einstellungen NFC einschalten. |
 
+### Scannen im Browser
+| Situation | Was hilft |
+| --- | --- |
+| Der Button "NFC-Scan starten" ist grau | Web NFC gibt es nur in Chrome auf Android ueber HTTPS oder localhost. Nutze den QR-Code oder den Simulator. |
+| "Der NFC-Zugriff wurde nicht erlaubt" | Berechtigung im Browser erteilen und erneut tippen. |
+| "NFC ist ausgeschaltet" | NFC in den Android-Einstellungen aktivieren. |
+| Kamera-Zugriff fuer QR verweigert | Kamera-Berechtigung fuer die Seite erlauben. |
+| Hotelkarte oder Tonie wird nicht erkannt | Der Browser liest nur NDEF-Tags. Nutze NTAG-Sticker oder die Android-App. |
+
 ## Mehrfach-Scan
 Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie lange gewartet wird, stellst du bei "Entprellzeit" ein (Standard 2 Sekunden). Was beim erneuten Scan desselben Tags passiert (ignorieren, Pause umschalten, neu starten), legt "Gleicher Tag erneut" fest. Siehe [06-einstellungen-referenz.md](06-einstellungen-referenz.md).
 

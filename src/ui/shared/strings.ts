@@ -98,3 +98,41 @@ export const BACKUP_TEXT = {
   importCancelled: 'Import abgebrochen.',
   readFailed: 'Die Datei konnte nicht gelesen werden.',
 } as const;
+
+/** Static UI texts of the scan panel and the simulator drawer. */
+export const SCAN_TEXT = {
+  title: 'Start & Scan',
+  nfcStart: 'NFC-Scan starten',
+  nfcStop: 'NFC-Scan beenden',
+  qrStart: 'QR-Code scannen',
+  qrStop: 'QR-Scan beenden',
+  idle: 'Bereit. Starte den Scan und halte dann einen Tag an die Rückseite deines Geräts.',
+  nfcScanning: 'NFC-Scan läuft. Halte jetzt einen Tag an die Antenne (meist oben am Rücken).',
+  qrScanning: 'Kamera aktiv. Halte einen TagPlay-QR-Code ins Bild.',
+  nfcUnsupported:
+    'Web NFC gibt es nur in Chrome auf Android (über HTTPS oder localhost). Nutze den QR-Code oder den Simulator.',
+  noScanAvailable: 'Hier ist kein Scan möglich. Öffne TagPlay in Chrome auf Android.',
+  resultTitle: 'Letztes Ergebnis',
+  started: (label: string): string => `Gestartet: ${label}`,
+  restarted: (label: string): string => `Neu gestartet: ${label}`,
+  toggled: (label: string): string => `Pause/Weiter: ${label}`,
+  unknownTag: (tagKey: string): string => `Neuer Tag erkannt: ${tagKey}`,
+  assign: 'Jetzt zuordnen',
+  ignoredDebounced: 'Derselbe Tag wurde gerade erst gelesen.',
+  ignoredPolicy: 'Derselbe Tag noch einmal. Laut Einstellung wird er ignoriert.',
+  ignoredDisabled: 'Diese Zuordnung ist deaktiviert.',
+  unsupportedAction: (type: string): string =>
+    `Die Aktion „${type}“ ist in dieser Version noch nicht verfügbar.`,
+  tagLost: 'Tag entfernt.',
+  simulatorTitle: 'Tag-Simulator',
+  simulatorBadge: 'nur Entwicklung',
+  simulatorHint:
+    'Spielt Tags nach, ohne NFC-Hardware: Der Tag wird aufgelegt und verschwindet nach kurzer Zeit wieder.',
+  simulatorTap: 'Auflegen',
+  simulatorDoubleTap: 'Doppel-Tap',
+  simulatorRemove: 'Tag entfernen',
+  simulatorReadingError: 'readingerror auslösen',
+  simulatorCustomLabel: 'Eigene UID',
+  simulatorCustomPlaceholder: 'z. B. 04:85:C8:5A:40:2B:80',
+  simulatorCustomTap: 'UID auflegen',
+} as const;

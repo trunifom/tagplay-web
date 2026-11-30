@@ -15,7 +15,8 @@
 ## 3. Bausteinsicht (Stand P1-02)
 - Domain: Result/TagPlayError, ErrorMapper, Config-Engine (ConfigMerger, Sanitizer, ConfigStore), NfcTagNormalizer, DebounceStateMachine, YouTubeUrlParser, TagAction/ActionExecutorRegistry, DiagnosticLogger - ohne DOM/IndexedDB-Abhaengigkeit. Siehe 05-error-handling-und-sicherheit.md.
 - Storage: Dexie-DB `tagplay` (Schema v2: settings_overrides, mappings, history, media_handles), Repositories, BackupService (atomarer JSON-v1-Import mit Rollback), StorageHealth. Siehe 03-daten-und-schema-architektur.md.
-- UI/shared: Theme-Engine (CSS-Variablen aus ui.themes.json) und Status-Shell; Simple/Advanced-UI folgen in P1-07/P1-08.
+- Adapters: Web NFC, QR (BarcodeDetector + Kamera), Tag-Simulator, Datei-Speichern; Domain-Pipeline `ScanPipeline` verbindet alle Eingaenge mit Mapping, Aktion und Verlauf. Siehe 06-tag-eingang-und-scan-pipeline.md.
+- UI/shared: Scan-Panel, Simulator-Drawer, Backup-Panel, Theme-Engine (CSS-Variablen aus ui.themes.json) und Status-Shell; Simple/Advanced-UI folgen in P1-07/P1-08.
 - Build: Config-Sync (Ajv + Constraints) als Vite-Plugin/CLI, PWA ueber vite-plugin-pwa (generateSW).
 - Detailsicht: 04-konfigurations-architektur.md
 

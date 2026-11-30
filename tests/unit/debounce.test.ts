@@ -95,3 +95,28 @@ describe('DebounceStateMachine', () => {
     expect(m.onScan('uid:A', 5_000)).toEqual({ kind: 'ignore', reason: 'debounced' });
   });
 });
+
+describe('DebounceStateMachine.markNotStarted', () => {
+  it('lets the next scan of the same tag START after the window (nothing was playing to toggle)', () => {
+    const { m } = machine({ sameTagPolicy: 'toggle_pause' });
+    m.onScan('uid:A', 0);
+    m.markNotStarted();
+    expect(m.onScan('uid:A', 5000)).toEqual({ kind: 'start' });
+    // ...and from then on the normal policy applies again
+    expect(m.onScan('uid:A', 10_000)).toEqual({ kind: 'toggle_pause' });
+  });
+
+  it('keeps the debounce window active', () => {
+    const { m } = machine();
+    m.onScan('uid:A', 0);
+    m.markNotStarted();
+    expect(m.onScan('uid:A', 500)).toEqual({ kind: 'ignore', reason: 'debounced' });
+  });
+
+  it('does not affect a different tag', () => {
+    const { m } = machine();
+    m.onScan('uid:A', 0);
+    m.markNotStarted();
+    expect(m.onScan('uid:B', 10)).toEqual({ kind: 'start' });
+  });
+});

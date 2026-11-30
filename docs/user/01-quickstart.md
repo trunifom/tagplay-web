@@ -2,12 +2,15 @@
 
 (Wird waehrend der Umsetzung pro Feature-Task vervollstaendigt.)
 
-> Aktueller Stand (Task P1-01): Die App startet als installierbare Web-App und zeigt eine Status-Seite mit Modus, Umgebung und Anzahl deiner Einstellungs-Aenderungen. NFC-Scan, Medien und die eigentliche Oberflaeche folgen in den naechsten Tasks.
+> Aktueller Stand (Task P1-04): Die App ist installierbar, erkennt Tags (NFC, QR-Code, Simulator), speichert Daten lokal und kann Backups erstellen und wiederherstellen. Medien-Wiedergabe, YouTube und die endgueltige Oberflaeche (Kindermodus, Verwaltung) folgen in den naechsten Tasks.
 
 ## App installieren
 1. TagPlay in Chrome auf Android oeffnen.
 2. Chrome-Menue -> "App installieren" bzw. "Zum Startbildschirm hinzufuegen".
 3. Die App funktioniert danach auch offline.
+
+## Ersten Tag scannen
+Details: [08-scannen-simulator-und-qr.md](08-scannen-simulator-und-qr.md). Kurz: im Bereich **Start & Scan** auf **NFC-Scan starten** tippen und einen NTAG-Sticker an die Rueckseite halten. Ohne NFC geht es mit QR-Code oder dem Entwickler-Simulator.
 
 ## Erste Schritte (ab den naechsten Tasks)
 1. App oeffnen und NFC am Smartphone aktivieren.

@@ -1,5 +1,37 @@
 # Abnahmeprotokoll (TagPlay Web - Phase 1)
 
+## P1-04 - Tag-Eingangs-Adapter (Web NFC, Simulator, QR)
+
+- Datum: 2026-11-30
+- Status: Umgesetzt, Abnahme durch Projektleitung ausstehend
+
+### Abnahmekriterium (WBS)
+"Mock-Tests fuer alle NDEFReader-Fehlerpfade gruen" - erfuellt.
+
+### Pruefergebnisse (`npm run verify`)
+| Pruefung | Ergebnis |
+| --- | --- |
+| tsc, ESLint, Prettier | 0 Fehler |
+| Vitest | 584 Tests, alle bestanden |
+| Coverage | Lines 100 %, Branches 99,7 %, Functions 100 % |
+| Build | erfolgreich |
+
+### Nachweise
+- NDEFReader: Start/Stopp mit AbortController, Listener-Cleanup, Wiederanlauf, `NotSupportedError`, `InvalidStateError`, `NotAllowedError`, `NotReadableError`, unbekannte Fehler, Konstruktor-Fehler, `readingerror` ohne Payload, kein Schreib-API (web-nfc-adapter.test.ts)
+- Simulator: Profile = gemeinsame Fixtures, Auflegen/Doppel-Tap/Entfernen/readingerror/eigene UID, Gating per Feature-Flag, deterministische Timer (tag-simulator.test.ts)
+- QR + Kamera: Parser, Polling, Busy-Skip, Fremdcodes, Kamera-Freigabe in allen Pfaden (qr-and-camera.test.ts)
+- Pipeline: komplette Verzweigungsmatrix, Reihenfolge, Fehlertoleranz, Regression markNotStarted (scan-pipeline.test.ts)
+- End-to-End mit echter IndexedDB: Simulator -> Verlauf, Bankkarte blockiert, 7-Byte-08 erlaubt, Tonie-Inversion (scan-integration.test.ts)
+- UI: Scan-Panel und Simulator-Drawer inkl. Barrierefreiheit (scan-panel.test.ts, simulator-drawer.test.ts)
+
+### Nicht Teil dieses Tasks
+Echter Geraetetest auf Chrome Android (P1-09), Executoren fuer Medien/YouTube (P1-05/P1-06), Zuordnungs-GUI (P1-08), Feedback in Kindermodus (P1-07).
+
+### Offene Entscheidungen
+R-11 (Hardware-Pruefung erst in P1-09). Fehlercodes: ungueltige UID liefert weiterhin ERR_NFC_UNSUPPORTED (R-09).
+
+---
+
 ## P1-03 - Dexie-Persistenz, Verlauf & JSON-v1-Backup
 
 - Datum: 2026-11-30

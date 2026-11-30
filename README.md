@@ -11,7 +11,7 @@ Dieser PWA-Prototyp (TypeScript / Vite) validiert das komplette UX-Konzept (Einf
 | P1-01 | PWA-Gerüst, Build-Sync, Config-Engine | abgenommen |
 | P1-02 | Domänenkern (UID, Entprellung, YouTube-Parser, Aktionen), Fehlermodell, Diagnoselog | abgenommen |
 | P1-03 | IndexedDB-Persistenz, Verlauf, JSON-v1-Backup mit Konfliktlösung | umgesetzt, Abnahme ausstehend |
-| P1-04 | Tag-Eingang (Web NFC, Simulator, QR) | in Arbeit |
+| P1-04 | Tag-Eingang (Web NFC, Simulator, QR), Scan-Pipeline | umgesetzt, Abnahme ausstehend |
 | P1-05 bis P1-09 | Lokale Medien, YouTube/Mod-Karten, Kindermodus, Erweiterter Modus, Realgeräte-Abnahme | offen |
 
 Der aktuelle Fortschritt steht in [docs/project-management/02-aufgabenplan-wbs.md](docs/project-management/02-aufgabenplan-wbs.md).
@@ -21,6 +21,7 @@ Der aktuelle Fortschritt steht in [docs/project-management/02-aufgabenplan-wbs.m
 - **Dreistufige Konfiguration:** `config/*.json` -> `env.dev/prod.json` -> GUI-Overrides (IndexedDB), live ohne Neustart, Reset pro Wert/Kategorie/alles, Profil-Export/-Import. Ungültige Werte fallen einzeln auf den Standard zurück.
 - **Domänenkern:** UID-Normalisierung (`uid:<HEX>`, NfcV-Inversion), Blockade von Random-UIDs (EMV-Karten), Entprellung, YouTube-/YT-Music-Link-Parser, typisierte Aktionen, `Result<T, TagPlayError>`.
 - **Persistenz:** Zuordnungen, Verlauf, Medien-Handles in IndexedDB (Dexie) mit Migration, Speicher-Anzeige und Schutz vor Browser-Eviction.
+- **Tag-Eingang:** Web NFC (Chrome Android), QR-Code-Fallback und ein Entwickler-Simulator speisen eine gemeinsame Scan-Pipeline (UID-Normalisierung, Random-UID-Block, Entprellung, Mapping-Lookup, Verlauf). Alle Fehlerpfade sind getestet; der Test auf echter Hardware folgt in P1-09.
 - **Backup:** Export/Import als JSON v1 mit Vorschau, Konfliktmodi *Zusammenführen / Überschreiben / Vollständig ersetzen*, atomarem Import und Rollback.
 
 ## Schnellstart
@@ -74,8 +75,8 @@ Ungültige Settingdateien brechen den Build sofort ab. Die Einstellungs-Referenz
 src/
   domain/      plattformfreier Kern: Config-Engine, NFC, YouTube, Aktionen, Backup-Logik, Fehler, Logger
   storage/     IndexedDB (Dexie): Repositories, BackupService, StorageHealth
-  adapters/    Browser-Anbindung (Datei speichern; ab P1-04 Web NFC, QR)
-  ui/shared/   Theme-Engine, Status-Shell, Backup-Panel, Texte
+  adapters/    Browser-Anbindung: Web NFC, QR + Kamera, Tag-Simulator, Datei speichern
+  ui/shared/   Theme-Engine, Status-Shell, Scan-Panel, Simulator-Drawer, Backup-Panel, Texte
 scripts/       Build-Sync (Vite-Plugin + CLI), Icon-Generator
 tests/unit/    Vitest-Tests (fake-indexeddb, jsdom)
 config/        Settingdateien (siehe oben)

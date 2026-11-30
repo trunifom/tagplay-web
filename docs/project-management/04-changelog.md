@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 ### Added
+- P1-04: Tag-Eingang: TagInputSource-Abstraktion, WebNfcAdapter (NDEFReader, AbortController, readingerror -> ERR_NFC_NON_NDEF_WEB, Fehler-Mapping), TagSimulatorAdapter (6 Profile, Doppel-Tap, Entfernen, readingerror, eigene UID), QrBarcodeAdapter + Kamera (tagplay://uid/HEX), Browser-Feature-Erkennung.
+- P1-04: ScanPipeline (normalisieren, Random-UID-Block, Entprellung, Lookup, Aktion, Verlauf, serialisiert, fehlertolerant) inkl. Outcomes fuer die UI.
+- P1-04: UI: Scan-Panel (Start/Stopp, ehrliche Verfuegbarkeitshinweise, Ergebniskarte, "Jetzt zuordnen") und Simulator-Drawer (live per Feature-Flag).
+- P1-04: Doku: docs/ai-agents/07-tag-input-and-scan-pipeline.md, docs/user/08-scannen-simulator-und-qr.md, docs/architecture/06-tag-eingang-und-scan-pipeline.md, ADR-008.
 - P1-03: Dexie-Schema v2 (mappings mit Unique-tagKey, history, media_handles) inkl. Migration von v1; MappingRepository, HistoryRepository (Kappung auf historyMaxEntries), MediaHandleRepository, StorageHealth (persist/estimate, Warnschwelle).
 - P1-03: JSON-v1-Backup: strenge Validierung, Konfliktmodi (Zusammenfuehren/Ueberschreiben/Ersetzen), Vorschau, atomarer Import mit Rollback, nur geteilte Einstellungs-Wurzeln; Datei speichern mit showSaveFilePicker + close() und Download-Fallback.
 - P1-03: UI: Backup-Panel (Speicheranzeige, Export, gefuehrter Import mit Bestaetigung), deutsche Fehlertexte fuer alle Fehlercodes.
@@ -18,6 +22,11 @@
 - docs/PFLICHTENHEFT.md (Master-Pflichtenheft) im Repository abgelegt.
 - Git-Remote origin (https://github.com/trunifom/tagplay-web.git) verknuepft; Git-Workflow dokumentiert (nur lokale Commits, niemals pushen).
 - Initiales Projekt-Grundgeruest, VS-Code-Konfiguration, geteilte JSON-Schemas v1, Projekt-Settingdateien (config/*.json), Test-Fixtures und 4-Saeulen-Dokumentation.
+
+### Fixed
+- P1-04: Nach einem fehlgeschlagenen Start (unbekannter Tag, fehlende Datei, ...) togglte derselbe Tag beim naechsten Scan Pause/Weiter; die Entprellung merkt sich jetzt, ob wirklich etwas gestartet wurde (markNotStarted).
+- P1-04: Abbruch des Speichern-Dialogs wird strukturell erkannt (DOMException erbt nicht ueberall von Error).
+- P1-04: Vitest begrenzt die Parallelitaet (`maxWorkers: 8`); bei ueber 35 Testdateien fuehrten unbegrenzt viele jsdom-Worker zu Speicherdruck und sporadischen Worker-Start-Timeouts.
 
 ### Changed
 - P1-02: `mapStorageError` nutzt den zentralen ErrorMapper; main.ts protokolliert Config-Probleme ueber den DiagnosticLogger statt per Konsole.
