@@ -22,6 +22,8 @@ export interface YouTubeCard {
   href: string;
   httpsUrl: string;
   intentUri: string;
+  /** The setting "open automatically" tried to open a browser tab and the browser blocked it. */
+  autoOpenBlocked: boolean;
   /** Present when the card shows an embedded player. */
   embed: { url: string; widthPx: number; heightPx: number } | null;
 }
@@ -44,6 +46,8 @@ export interface YouTubeControllerDeps {
   getSettings: () => YouTubeSettings;
   /** True on Android Chrome, where intent:// links can open the YouTube app. */
   isAndroid: () => boolean;
+  /** Opens a link in a new browser tab; false when the browser blocked it (no fresh tap). Optional. */
+  openLink?: (url: string) => boolean;
 }
 
 type YouTubeAction = YouTubeVideoAction | YouTubeMusicTrackAction | YouTubePlaylistAction;
@@ -109,14 +113,21 @@ export class YouTubeController {
     const link = buildYouTubeLink(target, { withBrowserFallback: youtube.openInBrowserFallback });
     if (!link.ok) return link;
 
-    const wantsEmbed =
+    // The visible player is on when the web setting asks for it (the default) or, as before, when the shared
+    // setting / the tag asks for it and the shared feature switch is on. "Button only" turns the web setting off.
+    const legacyEmbed =
       (action.type === 'youtube_video' ? action.openMode : settings.media.youtubeOpenMode) ===
         'embedded_iframe' && settings.features.enableEmbeddedYouTubePlayer;
+    const wantsEmbed = youtube.playerMode === 'embedded' || legacyEmbed;
     const embed = wantsEmbed ? this.embedFor(target, settings) : ok(null);
     if (!embed.ok) return embed;
 
     const paused = await this.deps.playback.pause();
     if (!paused.ok) return paused;
+
+    // Optional: try to open the https link at once. Browsers only allow that right after a tap, so a scan often
+    // gets blocked; the card with its buttons is always shown as the reliable way.
+    const opened = youtube.autoOpenBrowser && this.deps.openLink?.(link.value.httpsUrl) === false;
 
     const mapping = await this.deps.mappings.getByTagKey(context.tagKey);
     const label = mapping.ok ? mapping.value?.label : undefined;
@@ -129,6 +140,7 @@ export class YouTubeController {
           : link.value.httpsUrl,
       httpsUrl: link.value.httpsUrl,
       intentUri: link.value.intentUri,
+      autoOpenBlocked: opened,
       embed: embed.value,
     });
     return ok(undefined);

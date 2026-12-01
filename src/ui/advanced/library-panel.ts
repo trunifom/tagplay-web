@@ -25,6 +25,8 @@ export interface LibraryPanelDeps {
   remove(id: string): Promise<Result<void>>;
   /** Opens the assign dialog in re-link mode for this mapping. */
   relink(mapping: TagMapping): void;
+  /** Replaces what a tag does with any action (shown as "Reassign"). Without it the button is not shown. */
+  reprogram?: (mapping: TagMapping) => void;
   /** Cover images: resolves a reference to something an <img> can show; stores a chosen image file. */
   covers?: {
     resolve(ref: string | null | undefined): Promise<string | null>;
@@ -564,6 +566,14 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
         openEdit(mapping);
       }),
     );
+    if (deps.reprogram !== undefined) {
+      const reprogram = deps.reprogram;
+      actions.append(
+        button('🔁', T.reprogram, STYLE.buttonSecondary, () => {
+          reprogram(mapping);
+        }),
+      );
+    }
     const local = ['local_audio', 'local_video', 'local_folder_playlist'].includes(
       mapping.action.type,
     );

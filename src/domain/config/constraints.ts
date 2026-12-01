@@ -118,6 +118,8 @@ const BOOLEAN_SETTINGS: readonly string[] = [
   'pwa.storage.requestPersistentStorage',
   'pwa.backup.confirmDestructiveImport',
   'pwa.media.opfsCacheEnabled',
+  'pwa.youtube.autoOpenBrowser',
+  'pwa.media.shuffle',
   'pwa.youtube.useIntentLinks',
   'pwa.youtube.openInBrowserFallback',
   'pwa.youtube.embedAutoplay',
@@ -174,6 +176,8 @@ export const EXTRA_CONSTRAINTS: Readonly<Record<string, SchemaNode>> = {
   'pwa.media.opfsCacheMaxFileMb': { type: 'number', minimum: 1, maximum: 500 },
   'pwa.media.positionStateMinDurationSec': { type: 'integer', minimum: 0, maximum: 600 },
   'pwa.media.defaultSortMode': { enum: ['name', 'name_desc'] },
+  'pwa.media.repeatMode': { enum: ['off', 'one', 'all'] },
+  'pwa.youtube.playerMode': { enum: ['card', 'embedded'] },
   // YouTube policy: an embedded player must be visible and at least 200x200 px.
   'pwa.youtube.embedWidthPx': { type: 'integer', minimum: 200, maximum: 1920 },
   'pwa.youtube.embedHeightPx': { type: 'integer', minimum: 200, maximum: 1080 },

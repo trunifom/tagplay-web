@@ -2,6 +2,8 @@ import type { TagAction } from '../../domain/actions/tag-action';
 import type { TagMapping } from '../../domain/backup/types';
 import { parseYouTubeUrl } from '../../domain/youtube/url-parser';
 import { openAssignDialog } from '../../ui/advanced/assign-dialog';
+import type { AssignDialogHandle } from '../../ui/advanced/assign-dialog';
+import { actionSummary } from '../../domain/library/filter';
 import { renderHistoryPanel } from '../../ui/advanced/history-panel';
 import { renderLibraryPanel } from '../../ui/advanced/library-panel';
 import { renderRecentPanel } from '../../ui/advanced/recent-panel';
@@ -40,12 +42,24 @@ export function createLibraryViews(
       : parsed;
   };
 
-  /** Opens the assign dialog for a tag (new assignment) or an existing mapping (re-link a moved file). */
-  const openAssign = (tagKey: string, existing?: TagMapping): void => {
-    openAssignDialog(dialogRoot, {
-      mode: existing ? 'relink' : 'assign',
+  let openDialog: AssignDialogHandle | null = null;
+
+  /**
+   * Opens the assign dialog for a tag. New tag: `assign`. Existing mapping: `relink` (a moved file, local media
+   * only) or `reprogram` (any new action). A dialog that is still open is closed first, so scanning one tag
+   * after the other in edit mode never stacks dialogs.
+   */
+  const openAssign = (
+    tagKey: string,
+    existing?: TagMapping,
+    mode: 'relink' | 'reprogram' = 'relink',
+  ): void => {
+    openDialog?.close();
+    openDialog = openAssignDialog(dialogRoot, {
+      mode: existing ? mode : 'assign',
       tagKey,
       currentLabel: existing?.label,
+      currentSummary: existing ? actionSummary(existing.action) : undefined,
       browse: () => media.mediaController.browse(),
       fileAction: (path, kind) => media.mediaController.fileAction(path, kind),
       folderAction: (path) => media.mediaController.folderAction(path),
@@ -65,9 +79,15 @@ export function createLibraryViews(
       submit: async (action, label) => {
         if (existing) {
           const updated = await library.relink(existing.id, action);
-          return updated.ok
-            ? { ok: true as const, value: { label: updated.value.label } }
-            : updated;
+          if (!updated.ok) return updated;
+          // Reprogramming may also rename (a typed name wins; empty keeps the old one).
+          if (mode === 'reprogram' && label !== '' && label !== existing.label) {
+            const renamed = await library.edit(existing.id, { label });
+            return renamed.ok
+              ? { ok: true as const, value: { label: renamed.value.label } }
+              : renamed;
+          }
+          return { ok: true as const, value: { label: updated.value.label } };
         }
         // A new tag gets a cover automatically (YouTube thumbnail or the cover.jpg of the media folder).
         const coverImageRef = await covers.coverRefFor(action);
@@ -83,7 +103,10 @@ export function createLibraryViews(
     });
   };
   const relink = (mapping: TagMapping): void => {
-    openAssign(mapping.tagKey, mapping);
+    openAssign(mapping.tagKey, mapping, 'relink');
+  };
+  const reprogram = (mapping: TagMapping): void => {
+    openAssign(mapping.tagKey, mapping, 'reprogram');
   };
 
   let brokenIds = new Set<string>();
@@ -94,6 +117,7 @@ export function createLibraryViews(
     edit: (id, patch) => library.edit(id, patch),
     remove: (id) => library.remove(id),
     relink,
+    reprogram,
     covers: {
       resolve: (ref) => covers.service.resolve(ref),
       add: (file) => covers.service.addFromFile(file),
@@ -115,6 +139,14 @@ export function createLibraryViews(
     },
     isBroken: (id) => brokenIds.has(id),
     relink,
+    findByTagKey: async (tagKey) => {
+      const found = await services.mappings.getByTagKey(tagKey);
+      return found.ok ? found.value : null;
+    },
+    assign: (tagKey) => {
+      openAssign(tagKey);
+    },
+    reprogram,
     getPageSize: () => config().pwa.history.pageSize,
     dialogRoot,
   });
@@ -181,7 +213,7 @@ export function createLibraryViews(
     if (outcome.kind !== 'tag_lost' && outcome.kind !== 'ignored') void refresh();
   });
 
-  return { library, openAssign, refresh };
+  return { library, openAssign, reprogram, refresh };
 }
 
 export type LibraryViews = ReturnType<typeof createLibraryViews>;

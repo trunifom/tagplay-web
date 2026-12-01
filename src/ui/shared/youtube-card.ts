@@ -56,11 +56,21 @@ export function renderYouTubeCard(root: HTMLElement, deps: YouTubeCardDeps): You
     heading.id = 'youtube-title';
     section.append(heading, el('p', SUBTLE, serviceName));
 
+    if (card.autoOpenBlocked) {
+      const note = el('p', 'text-sm font-medium', T.autoOpenBlocked);
+      note.setAttribute('role', 'status');
+      section.append(note);
+    }
+
     if (card.embed !== null) {
       const frame = el('iframe', 'rounded-xl border-0');
       frame.src = card.embed.url;
       frame.width = String(card.embed.widthPx);
       frame.height = String(card.embed.heightPx);
+      // Fill the card on a phone but never shrink below the configured size (YouTube policy: at least 200 px).
+      frame.style.width = '100%';
+      frame.style.minWidth = `${Math.min(card.embed.widthPx, 320)}px`;
+      frame.style.maxWidth = `${card.embed.widthPx * 2}px`;
       frame.title = T.embedTitle(card.title);
       frame.allow = 'autoplay; encrypted-media; picture-in-picture';
       frame.referrerPolicy = 'strict-origin-when-cross-origin';

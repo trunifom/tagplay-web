@@ -44,6 +44,7 @@ Die Zeiten (wann der Tag wieder verschwindet, Abstand beim Doppel-Tap) stellst d
 ## Referenz: Ergebnisse nach einem Scan
 | Anzeige | Bedeutung |
 | --- | --- |
+| Neuer Tag (...) wird zum Zuordnen geöffnet / "..." wird zum Bearbeiten geöffnet | Der **Bearbeiten-Modus** ist an: nichts wurde abgespielt, das Zuordnen-Fenster öffnet sich ([09](09-bibliothek-verlauf-und-einstellungen.md)) |
 | Gestartet / Neu gestartet / Pause/Weiter | bekannter Tag wurde verarbeitet |
 | Neuer Tag erkannt | noch keine Zuordnung vorhanden |
 | „Derselbe Tag wurde gerade erst gelesen“ | Entprellung: zweiter Scan innerhalb der Entprellzeit |

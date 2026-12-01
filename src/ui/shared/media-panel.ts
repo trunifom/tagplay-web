@@ -24,6 +24,8 @@ export interface MediaPanelPlayer {
   seekBackStep(): void;
   seekForwardStep(): void;
   seekTo(positionMs: number): void;
+  /** Random order on/off for the running queue (the tracks still to come are reordered). */
+  setShuffle(enabled: boolean): void;
 }
 
 export interface MediaPanelDeps {
@@ -33,6 +35,14 @@ export interface MediaPanelDeps {
   video: HTMLElement;
   /** Live setting media.seekStepSeconds, used for the button labels. */
   getSeekStepSeconds: () => number;
+  /**
+   * Stores the repeat mode / the shuffle default as settings (pwa.media.repeatMode, pwa.media.shuffle). Without
+   * it the repeat and shuffle buttons are not shown. The shuffle button also reorders the running queue.
+   */
+  setPlayMode?: {
+    repeat(mode: PlayerSnapshot['repeatMode']): void | Promise<unknown>;
+    shuffle(enabled: boolean): void | Promise<unknown>;
+  };
   /**
    * Which half to render: the folder management (`folders`, settings tab), the mini player (`player`, start tab)
    * or both in one card (`all`, default). The two halves can be rendered as separate instances.
@@ -192,6 +202,16 @@ export function renderMediaPanel(root: HTMLElement, deps: MediaPanelDeps): Media
   previous.setAttribute('aria-label', T.previous);
   nextButton.setAttribute('aria-label', T.next);
 
+  // Repeat / shuffle: a second row so seven round buttons never overflow a narrow phone.
+  const shuffleButton = el('button', BUTTON_SECONDARY);
+  const repeatButton = el('button', BUTTON_SECONDARY);
+  const modes = el('div', 'flex flex-wrap items-center justify-center gap-3');
+  for (const button of [shuffleButton, repeatButton]) {
+    button.type = 'button';
+    modes.append(button);
+  }
+  modes.hidden = deps.setPlayMode === undefined;
+
   player.append(
     ...(part === 'all' ? [el('h3', 'font-semibold', T.playerTitle)] : []),
     trackTitle,
@@ -201,6 +221,7 @@ export function renderMediaPanel(root: HTMLElement, deps: MediaPanelDeps): Media
     seek,
     time,
     controls,
+    modes,
   );
 
   section.append(title, status, alert);
@@ -231,8 +252,19 @@ export function renderMediaPanel(root: HTMLElement, deps: MediaPanelDeps): Media
     forward.setAttribute('aria-label', T.forward(step));
     for (const button of [previous, back, toggle, forward, nextButton]) button.disabled = !active;
     previous.disabled = !active || snapshot.trackCount <= 1;
-    nextButton.disabled =
-      !active || snapshot.trackCount <= 1 || snapshot.trackIndex >= snapshot.trackCount - 1;
+    // "Repeat all" wraps around at the end of the queue, so "next" stays available there.
+    const atEnd = snapshot.trackIndex >= snapshot.trackCount - 1 && snapshot.repeatMode !== 'all';
+    nextButton.disabled = !active || snapshot.trackCount <= 1 || atEnd;
+
+    shuffleButton.textContent = `🔀 ${snapshot.shuffled ? T.shuffleOn : T.shuffleOff}`;
+    shuffleButton.setAttribute('aria-pressed', String(snapshot.shuffled));
+    const repeatLabel = {
+      off: T.repeatOff,
+      all: T.repeatAll,
+      one: T.repeatOne,
+    }[snapshot.repeatMode];
+    repeatButton.textContent = `${snapshot.repeatMode === 'one' ? '🔂' : '🔁'} ${repeatLabel}`;
+    repeatButton.setAttribute('aria-pressed', String(snapshot.repeatMode !== 'off'));
   }
 
   async function refresh(): Promise<void> {
@@ -307,6 +339,23 @@ export function renderMediaPanel(root: HTMLElement, deps: MediaPanelDeps): Media
   });
   forward.addEventListener('click', () => {
     deps.player.seekForwardStep();
+  });
+  /** Order of the repeat button: off -> whole list -> one track -> off. */
+  const NEXT_REPEAT = { off: 'all', all: 'one', one: 'off' } as const;
+  repeatButton.addEventListener('click', () => {
+    const next = NEXT_REPEAT[deps.player.snapshot().repeatMode];
+    void (async () => {
+      await deps.setPlayMode?.repeat(next);
+      paint(deps.player.snapshot());
+    })();
+  });
+  shuffleButton.addEventListener('click', () => {
+    const enable = !deps.player.snapshot().shuffled;
+    deps.player.setShuffle(enable); // reorders the running queue at once
+    void (async () => {
+      await deps.setPlayMode?.shuffle(enable); // and remembers it for the next start
+      paint(deps.player.snapshot());
+    })();
   });
   seek.addEventListener('change', () => {
     deps.player.seekTo(Number(seek.value));

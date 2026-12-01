@@ -30,6 +30,9 @@ Bei mehreren Medienordnern sucht der Controller den Pfad in allen (neuester zuer
 - `play()` wird sofort aufgerufen (innerhalb der Geste); Resume-Position wird bei `loadedmetadata` gesetzt (Position hinter dem Ende wird ignoriert).
 - `onPosition` meldet alle `media.resumeSaveIntervalSec`, bei Pause, Stopp und Trackwechsel; `finished: true` = Track zu Ende.
 - Lautstaerke wird auf `kids.maxVolumePercent` begrenzt (live ueber `applyVolume()`).
+- **Wiederholen** (`pwa.media.repeatMode`: off/one/all) wird beim Trackende **live** gelesen (`PlayerSettings.repeatMode`): `one` setzt `currentTime = 0` und ruft `play()` (kein Neuladen der Datei), `all` laedt nach dem letzten Titel Track 0 (eine Queue mit einem Titel verhaelt sich wie `one`); `next()` am Ende springt nur bei `all` an den Anfang. `stopAfterCurrentTrack` (Schlummer-Timer) hat Vorrang.
+- **Zufall** liegt im Player, nicht im Controller: `playQueue(tracks, startIndex, startMs, shuffle)` spielt den Starttrack zuerst und mischt den Rest (`random` ist injizierbar); `setShuffle(on)` mischt/ordnet die noch kommenden Titel waehrend der Wiedergabe um (`source` haelt die Originalreihenfolge). `PositionReport.shuffled` sagt dem Controller, dass der Index nicht gespeichert werden darf. Der Controller schaltet Zufall bei `action.shuffle || pwa.media.shuffle` ein und beginnt dann an einer zufaelligen Stelle.
+- `PlayerSnapshot` enthaelt `shuffled` und `repeatMode`; `notifySettingsChanged()` loest ein Redraw aus (die Einstellung kann ueber die GUI kommen).
 - `isActive()` (loading/playing/paused) steuert in der Scan-Pipeline **Start statt Toggle**, wenn nichts mehr laeuft.
 - `previous()`: >3 s gespielt oder erster Track -> Neustart des Tracks, sonst vorheriger Track.
 - `media.pauseOnHeadsetUnplug` greift im Browser **nicht** (das uebernimmt das Betriebssystem/Chrome); die Einstellung ist fuer die Android-App relevant.

@@ -10,11 +10,16 @@ import { ASSIGN_TEXT as T } from './texts';
 type AssignType = keyof typeof T.types;
 
 export interface AssignDialogDeps {
-  /** `assign`: a new tag; `relink`: replace the action of an existing mapping (local media only). */
-  mode: 'assign' | 'relink';
+  /**
+   * `assign`: a new tag; `relink`: replace the action of an existing mapping with another file (local media
+   * only, the repair after a file moved); `reprogram`: replace the action of an existing mapping with ANY action.
+   */
+  mode: 'assign' | 'relink' | 'reprogram';
   tagKey: string;
-  /** Name shown for a re-link (the mapping's current label). */
+  /** Name shown for a re-link / reprogram (the mapping's current label). */
   currentLabel?: string;
+  /** What the tag does now (reprogram mode shows it, so the user knows what gets replaced). */
+  currentSummary?: string;
   /** Scans the media folders (from a click, may ask for permission). */
   browse(): Promise<Result<MediaChoice[]>>;
   fileAction(relativePath: string, kind: 'audio' | 'video'): Promise<Result<TagAction>>;
@@ -59,26 +64,41 @@ const COMMANDS: readonly PlaybackCommand[] = [
  */
 export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): AssignDialogHandle {
   const relink = deps.mode === 'relink';
+  const reprogram = deps.mode === 'reprogram';
   const overlay = el('div', STYLE.overlay);
   const card = el('form', STYLE.dialog);
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-modal', 'true');
   card.setAttribute('aria-labelledby', 'assign-title');
   card.noValidate = true;
-  const title = el('h2', 'text-xl font-bold', relink ? T.titleRelink : T.titleNew);
+  const title = el(
+    'h2',
+    'text-xl font-bold',
+    relink ? T.titleRelink : reprogram ? T.titleReprogram : T.titleNew,
+  );
   title.id = 'assign-title';
   const tagInfo = el(
     'p',
     STYLE.subtle,
-    `${T.tag}: ${relink && deps.currentLabel ? deps.currentLabel : shortTagKey(deps.tagKey)}`,
+    `${T.tag}: ${(relink || reprogram) && deps.currentLabel ? deps.currentLabel : shortTagKey(deps.tagKey)}`,
   );
+  const nowInfo = el(
+    'p',
+    STYLE.subtle,
+    reprogram && deps.currentSummary ? T.currentAction(deps.currentSummary) : '',
+  );
+  nowInfo.hidden = nowInfo.textContent === '';
 
   const labelField = el('label', 'flex flex-col gap-1 text-sm font-medium');
   const labelInput = el('input', STYLE.field);
   labelInput.type = 'text';
   labelInput.maxLength = 80;
   labelInput.autocomplete = 'off';
-  labelField.append(T.label, labelInput, el('span', STYLE.subtle, T.labelHint));
+  labelField.append(
+    T.label,
+    labelInput,
+    el('span', STYLE.subtle, reprogram ? T.labelHintReprogram : T.labelHint),
+  );
 
   const typeField = el('label', 'flex flex-col gap-1 text-sm font-medium');
   const typeSelect = el('select', STYLE.field);
@@ -104,7 +124,16 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
   const actions = el('div', 'flex flex-wrap justify-end gap-2');
   actions.append(cancel, save);
 
-  card.append(title, tagInfo, ...(relink ? [] : [labelField]), typeField, form, message, actions);
+  card.append(
+    title,
+    tagInfo,
+    nowInfo,
+    ...(relink ? [] : [labelField]),
+    typeField,
+    form,
+    message,
+    actions,
+  );
   overlay.append(card);
   root.append(overlay);
 
@@ -415,7 +444,13 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
           return;
         }
         close();
-        deps.onDone(relink ? T.relinked : T.saved(stored.value.label));
+        deps.onDone(
+          relink
+            ? T.relinked
+            : reprogram
+              ? T.reprogrammed(stored.value.label)
+              : T.saved(stored.value.label),
+        );
       } finally {
         busy = false;
         save.disabled = false;

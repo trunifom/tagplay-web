@@ -18,12 +18,16 @@ TagPlay erkennt diese Link-Arten und raeumt sie automatisch auf:
 - Aus Sicherheitsgruenden werden nur YouTube-Adressen mit `https` akzeptiert. Links anderer Seiten oder andere Link-Arten (zum Beispiel `javascript:` oder `file:`) werden abgelehnt.
 
 ## YouTube per Tag starten
-Wenn du einen Tag mit einem YouTube- oder YouTube-Music-Link scannst, erscheint eine **Karte** mit einem grossen Knopf ("In YouTube oeffnen"):
+Wenn du einen Tag mit einem YouTube- oder YouTube-Music-Link scannst, erscheint eine **Karte**. Standardmaessig zeigt sie **den Player direkt in TagPlay** (das Video laeuft sichtbar in der Karte, auch bei YouTube-Music-Links) und darunter einen grossen Knopf ("In YouTube oeffnen"). Unter **Einstellungen & Daten** in der Gruppe **"Web-App (nur dieser Prototyp)"** wechselst du mit **"YouTube-Anzeige"** auf "Nur Knopf zum Oeffnen". Der Player startet nur, wenn der Browser das Abspielen ohne Fingertipp erlaubt; sonst tippst du auf den Play-Knopf im Player.
+
+Optional kann TagPlay beim Scannen **sofort versuchen, den Link in einem neuen Browser-Tab zu oeffnen** ("YouTube automatisch im Browser oeffnen", standardmaessig aus). Android blockiert das oft, weil es nicht auf einen Fingertipp folgt. Dann zeigt die Karte den Hinweis "Der Browser hat das automatische Oeffnen blockiert" und die Knoepfe bleiben der sichere Weg.
+
+Die Knoepfe der Karte:
 - Auf Android oeffnet ein Tipp die YouTube-App. Ist sie nicht installiert, oeffnet sich stattdessen der Browser.
 - Dazu gibt es immer einen zweiten Knopf "Im Browser oeffnen".
 - Bereits laufende lokale Musik wird pausiert.
 - Warum ein Tipp noetig ist: Android erlaubt Webseiten nicht, andere Apps ohne Beruehrung zu starten. Der Tag-Scan allein reicht dafuer nicht.
-- Optional zeigt TagPlay den Film direkt in der Karte (eingebetteter Player). Er ist immer sichtbar und mindestens 200 x 200 Pixel gross (Einstellungen unten).
+- Der Player in der Karte ist immer sichtbar und mindestens 200 x 200 Pixel gross (YouTube-Vorgabe; Groesse in den Einstellungen unten). YouTube-Music-Titel laufen dort als normales YouTube-Video; die Musik-App selbst laesst sich nicht einbetten.
 - Im **Kindermodus** werden YouTube-Links gesperrt, wenn "Externe Links blockieren" aktiv ist (Standard).
 
 ## Links aus YouTube teilen
@@ -60,7 +64,11 @@ Der Browser vergisst die Freigabe aus Sicherheitsgruenden oft nach einem Neustar
 Unterstuetzte Endungen (einstellbar): mp3, m4a, aac, ogg, oga, opus, wav, flac sowie mp4, m4v, webm, mov, ogv.
 
 ### Der Player
-Titel, Zeitleiste, Vor-/Zurueck-Springen (Standard 15 Sekunden), naechster/vorheriger Titel und Pause. Auf dem Sperrbildschirm und in der Benachrichtigung erscheinen dieselben Tasten. Die Lautstaerke ist durch die **maximale Lautstaerke** der Kindersicherung begrenzt.
+Titel, Zeitleiste, Vor-/Zurueck-Springen (Standard 15 Sekunden), naechster/vorheriger Titel und Pause. Darunter zwei Knoepfe fuer die **Wiedergabe-Art**:
+- **Wiederholen** (Tippen schaltet weiter): *aus* (am Ende stoppt die Wiedergabe) -> *ganze Liste* (nach dem letzten Titel beginnt die Liste von vorn; "Naechster Titel" springt am Ende zurueck zum ersten) -> *ein Titel* (der aktuelle Titel laeuft immer wieder) -> *aus*.
+- **Zufall** (an/aus): spielt die Titel einer Ordner-Playlist in zufaelliger Reihenfolge. Beim Einschalten bleibt der laufende Titel, nur die noch kommenden werden gemischt; beim Ausschalten gilt wieder die normale Reihenfolge. Bei Zufall merkt sich TagPlay keine Stelle in der Liste (die Reihenfolge ist jedes Mal anders).
+
+Beide Knoepfe speichern ihre Wahl als Einstellung (Gruppe "Web-App": "Wiederholen" und "Zufallswiedergabe"), sie gilt also auch fuer den naechsten Tag. Ein Tag kann Zufall zusaetzlich fest eingestellt haben (aus der Android-App oder dem Backup). Der Schlummer-Timer mit "Aktuellen Titel zu Ende spielen" hat Vorrang vor dem Wiederholen: danach ist Schluss. Auf dem Sperrbildschirm und in der Benachrichtigung erscheinen dieselben Tasten. Die Lautstaerke ist durch die **maximale Lautstaerke** der Kindersicherung begrenzt.
 
 Scannst du denselben Tag erneut, wird pausiert bzw. fortgesetzt. Wurde die Wiedergabe beendet oder gestoppt, startet der Tag wieder von vorn bzw. an der gemerkten Stelle.
 

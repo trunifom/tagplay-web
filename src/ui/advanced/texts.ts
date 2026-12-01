@@ -83,6 +83,7 @@ export const LIBRARY_TEXT = localized(
     play: 'Abspielen',
     edit: 'Bearbeiten',
     relink: 'Neu verknüpfen',
+    reprogram: 'Neu zuordnen',
     remove: 'Löschen',
     confirmRemove: (label: string): string =>
       `„${label}“ wirklich löschen? Der Tag selbst bleibt unverändert.`,
@@ -153,6 +154,7 @@ export const LIBRARY_TEXT = localized(
     play: 'Play',
     edit: 'Edit',
     relink: 'Relink',
+    reprogram: 'Reassign',
     remove: 'Delete',
     confirmRemove: (label: string): string =>
       `Really delete “${label}”? The tag itself stays unchanged.`,
@@ -210,6 +212,10 @@ export const ASSIGN_TEXT = localized(
   {
     titleNew: 'Tag zuordnen',
     titleRelink: 'Neu verknüpfen',
+    titleReprogram: 'Tag neu programmieren',
+    currentAction: (summary: string): string => `Bisher: ${summary}`,
+    labelHintReprogram: 'Leer lassen: der bisherige Name bleibt.',
+    reprogrammed: (label: string): string => `„${label}“ wurde neu programmiert.`,
     tag: 'Tag',
     label: 'Name (optional)',
     labelHint: 'Ohne Namen wird einer aus der Datei oder dem Link gebildet.',
@@ -264,6 +270,9 @@ export const ASSIGN_TEXT = localized(
   {
     titleNew: 'Assign tag',
     titleRelink: 'Relink',
+    titleReprogram: 'Reprogram tag',
+    currentAction: (summary: string): string => `Currently: ${summary}`,
+    labelHintReprogram: 'Leave empty: the current name stays.',
     tag: 'Tag',
     label: 'Name (optional)',
     labelHint: 'Without a name, one is derived from the file or the link.',
@@ -311,6 +320,7 @@ export const ASSIGN_TEXT = localized(
     cancel: 'Cancel',
     saved: (label: string): string => `“${label}” has been assigned.`,
     relinked: 'The link has been renewed.',
+    reprogrammed: (label: string): string => `“${label}” has been reprogrammed.`,
     pickFirst: 'Please choose a file or a folder first.',
     urlFirst: 'Please paste a link.',
   },
@@ -331,6 +341,8 @@ export const HISTORY_TEXT = localized(
     badges: { success: 'OK', unknown: 'Unbekannt', error: 'Fehler' },
     sources: { nfc: 'NFC', simulator: 'Simulator', qr: 'QR', quick_tile: 'Kachel' },
     relink: 'Datei neu verknüpfen',
+    assign: 'Zuordnen',
+    reprogram: 'Neu zuordnen',
     count: (shown: number, total: number): string => `${shown} von ${total} Einträgen`,
   } as const,
   {
@@ -347,6 +359,8 @@ export const HISTORY_TEXT = localized(
     badges: { success: 'OK', unknown: 'Unknown', error: 'Error' },
     sources: { nfc: 'NFC', simulator: 'Simulator', qr: 'QR', quick_tile: 'Tile' },
     relink: 'Relink file',
+    assign: 'Assign',
+    reprogram: 'Reassign',
     count: (shown: number, total: number): string =>
       `${shown} of ${total} ${total === 1 ? 'entry' : 'entries'}`,
   },

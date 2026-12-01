@@ -25,6 +25,8 @@ const snapshot = (overrides: Partial<PlayerSnapshot> = {}): PlayerSnapshot => ({
   kind: null,
   positionMs: 0,
   durationMs: 0,
+  shuffled: false,
+  repeatMode: 'off',
   ...overrides,
 });
 
@@ -42,7 +44,12 @@ interface Harness {
 }
 
 function mount(
-  options: { pickerSupported?: boolean; roots?: Harness['roots']; snap?: PlayerSnapshot } = {},
+  options: {
+    pickerSupported?: boolean;
+    roots?: Harness['roots'];
+    snap?: PlayerSnapshot;
+    setPlayMode?: MediaPanelDeps['setPlayMode'];
+  } = {},
 ): Harness {
   document.body.replaceChildren();
   const roots = options.roots ?? [];
@@ -74,12 +81,14 @@ function mount(
     seekBackStep: vi.fn(),
     seekForwardStep: vi.fn(),
     seekTo: vi.fn(),
+    setShuffle: vi.fn(),
   };
   const deps: MediaPanelDeps = {
     controller,
     player,
     video: document.createElement('video'),
     getSeekStepSeconds: () => 15,
+    ...(options.setPlayMode === undefined ? {} : { setPlayMode: options.setPlayMode }),
   };
   const root = document.createElement('div');
   document.body.append(root);
@@ -448,6 +457,80 @@ describe('mini player', () => {
     });
     expect(h.root.textContent).toContain('Läuft schon');
     expect(h.root.textContent).toContain('Pausiert');
+  });
+});
+
+describe('repeat and shuffle buttons', () => {
+  const modes = (h: Harness) => h.root.querySelector<HTMLElement>('div.justify-center.flex-wrap');
+
+  it('are hidden without setPlayMode', () => {
+    const h = mount();
+    expect(modes(h)?.hidden).toBe(true);
+  });
+
+  it('show the live state of the player', () => {
+    const setPlayMode = { repeat: vi.fn(), shuffle: vi.fn() };
+    const h = mount({ setPlayMode, snap: snapshot({ shuffled: true, repeatMode: 'one' }) });
+    expect(modes(h)?.hidden).toBe(false);
+    expect(h.root.textContent).toContain('Zufall: an');
+    expect(h.root.textContent).toContain('Wiederholen: ein Titel');
+    expect(h.button('🔀 Zufall: an').getAttribute('aria-pressed')).toBe('true');
+    expect(h.button('🔂 Wiederholen: ein Titel').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('show "off" states with aria-pressed=false and the whole-list label', () => {
+    const setPlayMode = { repeat: vi.fn(), shuffle: vi.fn() };
+    const h = mount({ setPlayMode, snap: snapshot() });
+    expect(h.button('🔀 Zufall: aus').getAttribute('aria-pressed')).toBe('false');
+    expect(h.button('🔁 Wiederholen: aus').getAttribute('aria-pressed')).toBe('false');
+    h.emit({ type: 'state', snapshot: snapshot({ repeatMode: 'all' }) });
+    expect(h.button('🔁 Wiederholen: ganze Liste').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('the repeat button cycles off -> whole list -> one track -> off and stores the setting', async () => {
+    const setPlayMode = { repeat: vi.fn(), shuffle: vi.fn() };
+    const h = mount({ setPlayMode, snap: snapshot({ repeatMode: 'off' }) });
+    // The handler asks for the next mode, stores it and then redraws from the player: the player follows the setting.
+    h.button('🔁 Wiederholen: aus').click();
+    h.player.snapshot.mockReturnValue(snapshot({ repeatMode: 'all' }));
+    await flush();
+    expect(setPlayMode.repeat).toHaveBeenLastCalledWith('all');
+    expect(h.root.textContent).toContain('Wiederholen: ganze Liste');
+    h.button('🔁 Wiederholen: ganze Liste').click();
+    h.player.snapshot.mockReturnValue(snapshot({ repeatMode: 'one' }));
+    await flush();
+    expect(setPlayMode.repeat).toHaveBeenLastCalledWith('one');
+    expect(h.root.textContent).toContain('Wiederholen: ein Titel');
+    h.button('🔂 Wiederholen: ein Titel').click();
+    h.player.snapshot.mockReturnValue(snapshot({ repeatMode: 'off' }));
+    await flush();
+    expect(setPlayMode.repeat).toHaveBeenLastCalledWith('off');
+    expect(h.root.textContent).toContain('Wiederholen: aus');
+  });
+
+  it('the shuffle button reorders the running queue at once and stores the setting', async () => {
+    const setPlayMode = { repeat: vi.fn(), shuffle: vi.fn() };
+    const h = mount({ setPlayMode, snap: snapshot({ shuffled: false }) });
+    h.button('🔀 Zufall: aus').click();
+    h.player.snapshot.mockReturnValue(snapshot({ shuffled: true }));
+    await flush();
+    expect(h.player.setShuffle).toHaveBeenCalledWith(true);
+    expect(setPlayMode.shuffle).toHaveBeenCalledWith(true);
+    expect(h.root.textContent).toContain('Zufall: an');
+    h.button('🔀 Zufall: an').click();
+    h.player.snapshot.mockReturnValue(snapshot({ shuffled: false }));
+    await flush();
+    expect(h.player.setShuffle).toHaveBeenLastCalledWith(false);
+    expect(setPlayMode.shuffle).toHaveBeenLastCalledWith(false);
+  });
+
+  it('"next" stays available on the last track with "repeat all" (it wraps around)', () => {
+    const setPlayMode = { repeat: vi.fn(), shuffle: vi.fn() };
+    const last = { status: 'playing' as const, trackIndex: 2, trackCount: 3 };
+    const h = mount({ setPlayMode, snap: snapshot({ ...last, repeatMode: 'off' }) });
+    expect(h.byLabel('Nächster Titel').disabled).toBe(true);
+    h.emit({ type: 'state', snapshot: snapshot({ ...last, repeatMode: 'all' }) });
+    expect(h.byLabel('Nächster Titel').disabled).toBe(false);
   });
 });
 

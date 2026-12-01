@@ -14,6 +14,8 @@ export interface ScanPanelDeps {
   qrVideo: HTMLElement;
   /** Called when the user wants to assign an unknown tag (the assign dialog lives in ui/advanced/assign-dialog.ts). */
   onAssign?: (tagKey: string) => void;
+  /** Edit mode (scan = open the tag for (re)programming instead of playing it). Without it the switch is not shown. */
+  editMode?: { isOn(): boolean; set(enabled: boolean): void };
 }
 
 export interface ScanPanelController {
@@ -57,6 +59,14 @@ function describeOutcome(outcome: ScanOutcomeEvent): { text: string; tone: Tone 
       return { text: T.toggled(outcome.mapping.label), tone: 'ok' };
     case 'unknown_tag':
       return { text: T.unknownTag(outcome.tag.tagKey), tone: 'neutral' };
+    case 'edit_requested':
+      return {
+        text:
+          outcome.mapping === null
+            ? T.editNew(outcome.tag.tagKey)
+            : T.editKnown(outcome.mapping.label),
+        tone: 'ok',
+      };
     case 'ignored': {
       const text = {
         debounced: T.ignoredDebounced,
@@ -121,7 +131,25 @@ export function renderScanPanel(root: HTMLElement, deps: ScanPanelDeps): ScanPan
     assignButton,
   );
 
-  section.append(title, state, failure, buttons, deps.qrVideo, result);
+  // Edit mode switch: a scanned tag is opened for (re)programming instead of being played.
+  const editLabel = el('label', 'flex items-center gap-3 text-sm font-medium');
+  const editBox = el('input');
+  editBox.type = 'checkbox';
+  editBox.className = 'h-5 w-5';
+  editLabel.append(editBox, T.editMode);
+  editLabel.hidden = deps.editMode === undefined;
+  const editHint = el(
+    'p',
+    'rounded-lg border-2 border-[var(--tp-primary)] p-3 text-sm font-medium',
+    T.editHint,
+  );
+  editHint.hidden = true;
+  editBox.addEventListener('change', () => {
+    deps.editMode?.set(editBox.checked);
+    editHint.hidden = !editBox.checked;
+  });
+
+  section.append(title, state, failure, buttons, editLabel, editHint, deps.qrVideo, result);
   root.append(section);
 
   let assignTagKey: string | null = null;
@@ -136,6 +164,10 @@ export function renderScanPanel(root: HTMLElement, deps: ScanPanelDeps): ScanPan
     const nfcSupported = deps.nfc.isSupported();
     const qrAvailable = deps.getFeatures().enableQrFallback && deps.qr.isSupported();
 
+    if (deps.editMode !== undefined) {
+      editBox.checked = deps.editMode.isOn();
+      editHint.hidden = !editBox.checked;
+    }
     nfcButton.disabled = !nfcSupported;
     nfcButton.textContent = deps.nfc.isActive() ? T.nfcStop : T.nfcStart;
     qrButton.hidden = !qrAvailable;

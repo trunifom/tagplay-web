@@ -16,6 +16,7 @@ const baseCard: YouTubeCard = {
   href: 'https://www.youtube.com/watch?v=abc',
   httpsUrl: 'https://www.youtube.com/watch?v=abc',
   intentUri: 'intent://x',
+  autoOpenBlocked: false,
   embed: null,
 };
 
@@ -56,6 +57,29 @@ describe('youtube card', () => {
     current = baseCard;
     handle.refresh();
     expect(root.querySelector('section')?.hidden).toBe(false);
+  });
+
+  it('says so when the browser blocked the automatic opening', () => {
+    current = { ...baseCard, autoOpenBlocked: true };
+    mount();
+    expect(root.querySelector('[role=status]')?.textContent).toContain('blockiert');
+    current = { ...baseCard, autoOpenBlocked: false };
+    root.replaceChildren();
+    mount();
+    expect(root.querySelector('[role=status]')).toBeNull();
+  });
+
+  it('makes the player fill the card but keeps the configured size as the minimum', () => {
+    current = {
+      ...baseCard,
+      embed: { url: 'https://www.youtube-nocookie.com/embed/abc', widthPx: 640, heightPx: 360 },
+    };
+    mount();
+    const frame = root.querySelector('iframe') as HTMLIFrameElement;
+    expect(frame.style.width).toBe('100%');
+    expect(frame.style.minWidth).toBe('320px'); // never wider than a phone screen forces
+    expect(frame.style.maxWidth).toBe('1280px');
+    expect(frame.height).toBe('360'); // the 200 px policy minimum is kept by the height attribute
   });
 
   it('shows intent link plus browser fallback and a sized iframe for music', () => {

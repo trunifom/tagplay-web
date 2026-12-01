@@ -605,3 +605,63 @@ describe('ScanPipeline: resuming after a tag removal', () => {
     expect(kinds().at(-1)).toBe('ignored');
   });
 });
+
+describe('ScanPipeline: edit mode (scan = open the tag for (re)programming)', () => {
+  beforeEach(() => {
+    h.pipeline.setEditMode(true);
+  });
+
+  it('reports the known mapping and plays nothing, records nothing', async () => {
+    await h.pipeline.handle(tag());
+    expect(kinds()).toEqual(['edit_requested']);
+    const outcome = h.outcomes[0];
+    expect(outcome?.kind === 'edit_requested' && outcome.mapping?.label).toBe('Pumuckl');
+    expect(h.executor.execute).not.toHaveBeenCalled();
+    expect(h.historyRecord).not.toHaveBeenCalled();
+  });
+
+  it('reports a new tag with mapping = null (and does not write an "unknown" history row)', async () => {
+    await h.pipeline.handle(tag('04:AA:BB:CC:DD:EE:FF'));
+    const outcome = h.outcomes[0];
+    expect(outcome?.kind === 'edit_requested' && outcome.mapping).toBeNull();
+    expect(h.historyRecord).not.toHaveBeenCalled();
+  });
+
+  it('ignores the debounce time: the same tag can be opened again at once', async () => {
+    await h.pipeline.handle(tag());
+    await h.pipeline.handle(tag());
+    expect(kinds()).toEqual(['edit_requested', 'edit_requested']);
+  });
+
+  it('opens disabled tags too (they can be switched on again by reprogramming)', async () => {
+    h.mappings.set(NTAG_KEY, makeMapping({ tagKey: NTAG_KEY, enabled: false, action: AUDIO }));
+    await h.pipeline.handle(tag());
+    expect(kinds()).toEqual(['edit_requested']);
+  });
+
+  it('still refuses random-UID bank cards', async () => {
+    await h.pipeline.handle(tag('08:11:22:33'));
+    expect(kinds()).toEqual(['rejected']);
+  });
+
+  it('does not pause the playback when the tag is taken away', async () => {
+    h.settings.pauseOnTagRemoved = true;
+    await h.pipeline.handle({ type: 'tag_lost', source: 'simulator' });
+    expect(h.playback.pause).not.toHaveBeenCalled();
+    expect(kinds()).toEqual(['tag_lost']);
+  });
+
+  it('reports a failing lookup as an error', async () => {
+    h.lookup.mockResolvedValueOnce(err(createError('ERR_STORAGE_UNAVAILABLE')));
+    await h.pipeline.handle(tag());
+    expect(kinds()).toEqual(['error']);
+  });
+
+  it('switching it off returns to normal playing (and the state can be read)', async () => {
+    expect(h.pipeline.isEditMode()).toBe(true);
+    h.pipeline.setEditMode(false);
+    expect(h.pipeline.isEditMode()).toBe(false);
+    await h.pipeline.handle(tag());
+    expect(kinds()).toEqual(['started']);
+  });
+});

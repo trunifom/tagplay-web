@@ -42,6 +42,8 @@ let cards: Array<YouTubeCard | null>;
 let label: string | null;
 let pauseResult: ReturnType<typeof ok> | ReturnType<typeof err>;
 let lookupFails: boolean;
+let opened: string[];
+let openResult: boolean;
 
 function freshSettings(): YouTubeSettings {
   const effective = toEffective(composeLayered(cloneBundle(loadBundle()), 'prod'));
@@ -50,7 +52,8 @@ function freshSettings(): YouTubeSettings {
     kids: { blockExternalLinks: true },
     media: { youtubeOpenMode: 'native_app' },
     features: { enableEmbeddedYouTubePlayer: true },
-    pwa: { youtube: { ...effective.pwa.youtube } },
+    // The old tests describe the card without a player; the new default (embedded) has its own tests below.
+    pwa: { youtube: { ...effective.pwa.youtube, playerMode: 'card' as const } },
   };
 }
 
@@ -61,6 +64,8 @@ beforeEach(() => {
   label = 'Mein Lied';
   pauseResult = ok(undefined);
   lookupFails = false;
+  opened = [];
+  openResult = true;
   controller = new YouTubeController({
     mappings: {
       getByTagKey: async () => {
@@ -78,6 +83,10 @@ beforeEach(() => {
     },
     getSettings: () => settings,
     isAndroid: () => android,
+    openLink: (url) => {
+      opened.push(url);
+      return openResult;
+    },
   });
   cards = [];
   controller.onCard((card) => cards.push(card));
@@ -156,6 +165,74 @@ describe('YouTubeController: 1-tap card', () => {
     pauseResult = err(createError('ERR_MEDIA_CODEC_UNSUPPORTED'));
     expect(errorCode(await controller.present(video(), ctx))).toBe('ERR_MEDIA_CODEC_UNSUPPORTED');
     expect(controller.current()).toBeNull();
+  });
+});
+
+describe('YouTubeController: player mode and automatic opening', () => {
+  it('shows the visible player by default (pwa.youtube.playerMode = embedded), also for music tracks', async () => {
+    settings.pwa.youtube.playerMode = 'embedded';
+    await controller.present(video(), ctx);
+    expect(controller.current()?.embed?.url).toContain('/embed/' + ID);
+    await controller.present(music, ctx);
+    expect(controller.current()?.service).toBe('youtube_music');
+    expect(controller.current()?.embed?.url).toContain(`/embed/${ID}?`);
+    await controller.present(playlist, ctx);
+    expect(controller.current()?.embed?.url).toContain('/embed/videoseries?');
+    // the open buttons stay as the reliable fallback
+    expect(controller.current()?.httpsUrl).toContain('youtube.com/playlist');
+  });
+
+  it('the shipped default is the visible player', () => {
+    const effective = toEffective(composeLayered(cloneBundle(loadBundle()), 'prod'));
+    expect(effective.pwa.youtube.playerMode).toBe('embedded');
+    expect(effective.pwa.youtube.autoOpenBrowser).toBe(false);
+  });
+
+  it('"card" shows only the buttons, even if the shared switch would allow a player', async () => {
+    settings.pwa.youtube.playerMode = 'card';
+    settings.features.enableEmbeddedYouTubePlayer = false;
+    await controller.present(video(), ctx);
+    expect(controller.current()?.embed).toBeNull();
+  });
+
+  it('does not open anything by itself unless autoOpenBrowser is on', async () => {
+    await controller.present(video(), ctx);
+    expect(opened).toEqual([]);
+    expect(controller.current()?.autoOpenBlocked).toBe(false);
+  });
+
+  it('autoOpenBrowser opens the https link in a new tab and keeps the card', async () => {
+    settings.pwa.youtube.autoOpenBrowser = true;
+    await controller.present(video(), ctx);
+    expect(opened).toEqual([`https://www.youtube.com/watch?v=${ID}&t=30`]);
+    expect(controller.current()?.autoOpenBlocked).toBe(false);
+    expect(controller.current()).not.toBeNull();
+  });
+
+  it('remembers that the browser blocked the automatic opening, so the card can say so', async () => {
+    settings.pwa.youtube.autoOpenBrowser = true;
+    openResult = false;
+    await controller.present(video(), ctx);
+    expect(controller.current()?.autoOpenBlocked).toBe(true);
+  });
+
+  it('works without an openLink hook (nothing is opened, nothing is reported as blocked)', async () => {
+    settings.pwa.youtube.autoOpenBrowser = true;
+    const bare = new YouTubeController({
+      mappings: { getByTagKey: async () => ok(null) },
+      playback: { pause: async () => ok(undefined) },
+      getSettings: () => settings,
+      isAndroid: () => false,
+    });
+    unwrap(await bare.present(video(), ctx));
+    expect(bare.current()?.autoOpenBlocked).toBe(false);
+  });
+
+  it('never opens a link in kids mode when external links are blocked', async () => {
+    settings.pwa.youtube.autoOpenBrowser = true;
+    settings.ui.mode = 'simple';
+    expect(errorCode(await controller.present(video(), ctx))).toBe('ERR_YT_BLOCKED_IN_KIDS_MODE');
+    expect(opened).toEqual([]);
   });
 });
 

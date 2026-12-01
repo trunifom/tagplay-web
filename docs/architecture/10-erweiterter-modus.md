@@ -35,6 +35,9 @@ flowchart TB
 - **`LibraryController.subscribe`:** jede Aenderung (auch Import, Teilen) benachrichtigt alle Ansichten; Scans aktualisieren Verlauf, "Zuletzt" und Defekt-Markierungen.
 - **Tab-Leiste unten** (Daumenreichweite), WAI-ARIA-Tabs mit Roving-Tabindex; Panels behalten ihren Zustand, weil sie nur versteckt werden.
 
+## Neu programmieren (Entscheidung)
+Bestehende Tags werden ueber denselben Zuordnen-Dialog neu belegt (Modus `reprogram`). Zum **Finden** gibt es drei Wege: die Suche der Bibliothek, "Zuordnen"/"Neu zuordnen" je Verlaufseintrag und den **Bearbeiten-Modus** der Scan-Pipeline: ein Scan wird dann nicht ausgefuehrt, sondern als `edit_requested` gemeldet. Das haelt die Pipeline UI-frei (die UI entscheidet, was ein Edit-Ereignis oeffnet) und verhindert, dass ein Test-Scan Wiedergabe oder Verlauf veraendert. Der Modus lebt nur im Speicher und wird beim Wechsel in den Kindermodus abgeschaltet.
+
 ## Grenzen
 Cover-Bilder und Mehrfachauswahl/Sammelaktionen sind nicht Teil von P1-08. Das Medien-Panel ist in zwei Haelften geteilt (Player im Start-Tab, Ordner im Settings-Tab).
 

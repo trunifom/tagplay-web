@@ -191,3 +191,47 @@ test('the kids mode can be started from the settings tab and left again', async 
   await dialog.getByRole('button', { name: 'Bestätigen' }).click();
   await expect(tab(page, /Einstellungen/)).toHaveAttribute('aria-selected', 'true');
 });
+
+test('edit mode: a scanned tag opens for reprogramming instead of playing, history offers "Zuordnen"', async ({
+  page,
+}) => {
+  // 1) Assign the simulated tag a sleep timer card.
+  await scanNewTag(page);
+  await page.getByRole('button', { name: 'Jetzt zuordnen' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Was soll der Tag tun?').selectOption({ label: 'Schlummer-Timer' });
+  await dialog.getByLabel('Name (optional)').fill('Einschlafen');
+  await dialog.getByLabel('Dauer in Minuten').fill('20');
+  await dialog.getByRole('button', { name: 'Zuordnen' }).click();
+  await expect(page.getByText('„Einschlafen“ wurde zugeordnet.')).toBeVisible();
+
+  // 2) Edit mode on: the next scan of the SAME tag opens the reprogram dialog (and does not start the timer).
+  await page
+    .getByLabel(/Bearbeiten-Modus/)
+    .first()
+    .check();
+  await expect(page.getByText(/Bearbeiten-Modus an/)).toBeVisible();
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Auflegen' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Tag neu programmieren' })).toBeVisible({
+      timeout: 1500,
+    });
+  }).toPass({ timeout: 15_000 });
+  const reprogram = page.getByRole('dialog');
+  await expect(reprogram.getByText('Bisher: 20 min')).toBeVisible();
+  await reprogram
+    .getByLabel('Was soll der Tag tun?')
+    .selectOption({ label: 'Admin-Karte (Moduswechsel)' });
+  await reprogram.getByRole('button', { name: 'Zuordnen' }).click();
+  await expect(page.getByText('„Einschlafen“ wurde neu programmiert.')).toBeVisible();
+
+  // 3) The library shows the new action and offers "Neu zuordnen" on the card.
+  await tab(page, 'Bibliothek').click();
+  const card = page.getByRole('listitem').filter({ hasText: 'Einschlafen' });
+  await expect(card.getByText('admin', { exact: true })).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Neu zuordnen: Einschlafen' })).toBeVisible();
+
+  // 4) Edit mode never leaves entries in the history ("Unbekannter Tag" rows come from the first scan only).
+  await tab(page, /Verlauf/).click();
+  await expect(page.getByRole('button', { name: /Neu zuordnen/ }).first()).toBeVisible();
+});

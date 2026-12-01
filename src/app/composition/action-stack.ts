@@ -34,6 +34,14 @@ export function createActionStack(ctx: AppContext, media: MediaStack, input: Inp
       return { ui, kids, media: mediaSettings, features, pwa: { youtube: pwa.youtube } };
     },
     isAndroid: () => /android/i.test(navigator.userAgent),
+    // No "noopener" feature: it would make window.open return null even when the tab opened (blocked and opened
+    // could not be told apart). The opener is cut off by hand instead.
+    openLink: (url) => {
+      const opened = window.open(url, '_blank');
+      if (opened === null) return false;
+      opened.opener = null;
+      return true;
+    },
   });
 
   // Parental gate (kids mode <-> advanced mode). The admin NFC tag bypasses the challenge.

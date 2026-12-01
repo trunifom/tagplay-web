@@ -78,6 +78,8 @@ const snap = (overrides: Partial<PlayerSnapshot> = {}): PlayerSnapshot => ({
   kind: 'audio',
   positionMs: 30_000,
   durationMs: 600_000,
+  shuffled: false,
+  repeatMode: 'off',
   ...overrides,
 });
 

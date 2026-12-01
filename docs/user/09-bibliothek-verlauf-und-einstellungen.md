@@ -31,6 +31,11 @@ Gut zu wissen:
 - Ob der Server die Anfrage angenommen hat, kann die App nicht erkennen (Browser-Regel). Gemeldet werden nur Netzwerkfehler und Zeitueberschreitungen.
 - In der Kinderansicht senden Webhook-Tags nichts, solange "Webhooks im Kindermodus" aus ist.
 
+## Tags suchen, bearbeiten und neu programmieren
+- **Tag auflegen statt suchen (Bearbeiten-Modus):** Im Bereich **Start & Scan** den Schalter **"Bearbeiten-Modus"** einschalten. Solange er an ist, spielt ein aufgelegter Tag **nichts ab**, sondern oeffnet sofort das Zuordnen-Fenster: bei einem neuen Tag "Tag zuordnen", bei einem bekannten "Tag neu programmieren" (mit "Bisher: ..." und seinem Namen). Dort waehlst du eine **beliebige neue Aktion** (YouTube-Link, Datei, Ordner, Schlummer-Timer, Steuerkarte, Admin-Karte, Webhook). Ein neuer Name ist optional; leer gelassen bleibt der bisherige. Der Modus ist nur fuer Erwachsene: er geht beim Wechsel in den Kindermodus automatisch aus, und in diesem Modus entstehen keine Verlaufseintraege.
+- **In der Bibliothek:** Jede Karte hat **Neu zuordnen** (dasselbe Fenster). Die Suche findet Tags nach Name, Dateiname, Link-ID oder Tag-Nummer.
+- **Im Verlauf:** Jeder gescannte Tag hat einen Knopf **Zuordnen** (noch ohne Aktion) bzw. **Neu zuordnen** (hat schon eine). So kannst du einen Tag, den du gerade versehentlich gelesen hast, gleich einrichten.
+
 ## Bibliothek
 - **Suche** (waehrend du tippst): Name, Dateiname, Link-ID oder Tag-Nummer. Mehrere Woerter muessen alle vorkommen.
 - **Filter**: Alle, Audio lokal, Video lokal, YouTube Music, YouTube, Steuerkarten, **Fehlerhafte Verknuepfung** (die Datei war beim letzten Scan nicht erreichbar).

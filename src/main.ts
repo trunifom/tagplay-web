@@ -134,6 +134,7 @@ async function main(): Promise<void> {
       // player or an app link would get around `kids.blockExternalLinks`) and the administration dialogs (assign,
       // relink, import, ...) go away; the parental gate and the webhook question live in other containers.
       actions.youtubeController.dismiss();
+      actions.pipeline.setEditMode(false); // a child's scan must never open an edit dialog
       layout.dialogRoot.replaceChildren();
     }
     previousMode = config.ui.mode;

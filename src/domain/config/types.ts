@@ -148,8 +148,16 @@ export interface EffectiveConfig {
       /** navigator.mediaSession.setPositionState is only used for media at least this long. */
       positionStateMinDurationSec: number;
       defaultSortMode: 'name' | 'name_desc';
+      /** What happens when a track ends: stop (`off`), repeat the track (`one`) or the whole queue (`all`). */
+      repeatMode: 'off' | 'one' | 'all';
+      /** Play folder playlists in random order (in addition to the per-tag shuffle flag). */
+      shuffle: boolean;
     };
     youtube: {
+      /** How a YouTube / YouTube Music tag is presented: only the 1-tap card, or with a visible player. */
+      playerMode: 'card' | 'embedded';
+      /** Also try to open the https link in a new browser tab at once (the browser may block it). */
+      autoOpenBrowser: boolean;
       /** Android: open YouTube via an intent:// link (with browser fallback) instead of a plain https link. */
       useIntentLinks: boolean;
       /** Embed the Intent link's https URL as fallback so the browser opens it when the app is missing. */

@@ -20,7 +20,7 @@ import type { EffectiveConfig } from '../domain/config/types';
 import { mapDomError } from '../domain/error-mapper';
 import { createError } from '../domain/errors';
 import type { TagPlayError } from '../domain/errors';
-import { mimeTypeFor, shuffled, sortByName } from '../domain/media/library';
+import { mimeTypeFor, sortByName } from '../domain/media/library';
 import { pickCoverFileName } from '../domain/covers/cover';
 import { baseName } from '../domain/media/path';
 import { ensureAccess, queryAccess } from '../domain/media/permission';
@@ -38,6 +38,7 @@ export interface PlayerPort {
     tracks: readonly PlayerTrack[],
     startIndex?: number,
     startPositionMs?: number,
+    shuffle?: boolean,
   ): Promise<Result<void>>;
   togglePause(): Promise<Result<void>>;
   pause(): Promise<Result<void>>;
@@ -96,7 +97,7 @@ export interface MediaChoice {
 /** What the player is currently playing, so position reports can be stored in the right place. */
 type Current =
   | { type: 'file'; mapping: TagMapping | null }
-  | { type: 'folder'; mapping: TagMapping | null; trackCount: number; resumable: boolean }
+  | { type: 'folder'; mapping: TagMapping | null; trackCount: number }
   | null;
 
 /** A resolved, readable file plus where it came from. */
@@ -353,9 +354,7 @@ export class MediaController {
 
     const sortMode =
       action.sortMode === DEFAULT_SORT_MODE ? settings.defaultSortMode : action.sortMode;
-    const ordered = action.shuffle
-      ? shuffled(audio, this.deps.random)
-      : sortByName(audio, sortMode);
+    const ordered = sortByName(audio, sortMode);
     const folderName = baseName(action.relativeFolderPath) || root.name;
     const tracks: PlayerTrack[] = ordered.map((entry) => ({
       title: entry.name,
@@ -367,20 +366,20 @@ export class MediaController {
       },
     }));
 
-    // A shuffled order is different every time, so a stored index/position would point at a random track.
-    const resumable = !action.shuffle;
-    const startIndex = resumable
-      ? Math.min(Math.max(action.resumeTrackIndex, 0), tracks.length - 1)
-      : 0;
-    const startMs = resumable ? action.resumePositionMs : 0;
+    // Random order (the tag's own flag or the setting) is different every time, so a stored index/position
+    // would point at a random track: a shuffled queue starts at a random track and is not resumed.
+    const shuffle = action.shuffle || settings.shuffle;
+    const startIndex = shuffle
+      ? Math.min(Math.floor(this.deps.random() * tracks.length), tracks.length - 1)
+      : Math.min(Math.max(action.resumeTrackIndex, 0), tracks.length - 1);
+    const startMs = shuffle ? 0 : action.resumePositionMs;
 
     const next: Current = {
       type: 'folder',
       mapping: await this.findMapping(context.tagKey),
       trackCount: tracks.length,
-      resumable,
     };
-    return this.startQueue(next, tracks, startIndex, startMs);
+    return this.startQueue(next, tracks, startIndex, startMs, shuffle);
   }
 
   // --- internals -----------------------------------------------------------------------------------
@@ -395,8 +394,9 @@ export class MediaController {
     tracks: readonly PlayerTrack[],
     startIndex: number,
     startMs: number,
+    shuffle = false,
   ): Promise<Result<void>> {
-    const started = this.player.playQueue(tracks, startIndex, startMs);
+    const started = this.player.playQueue(tracks, startIndex, startMs, shuffle);
     this.current = next;
     return started;
   }
@@ -491,7 +491,7 @@ export class MediaController {
         lastPositionMs: report.finished ? 0 : report.positionMs,
         lastPlayedAt: this.deps.now().toISOString(),
       });
-    } else if (current.resumable) {
+    } else if (report.shuffled !== true) {
       // A finished track resumes at the start of the next one; after the last track the album starts over.
       const nextIndex = report.trackIndex + 1 < current.trackCount ? report.trackIndex + 1 : 0;
       saved = report.finished

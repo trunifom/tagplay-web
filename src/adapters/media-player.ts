@@ -1,6 +1,7 @@
 import { mapDomError } from '../domain/error-mapper';
 import { createError } from '../domain/errors';
 import type { TagPlayError } from '../domain/errors';
+import { shuffled } from '../domain/media/library';
 import type { MediaKind } from '../domain/media/library';
 import { err, ok } from '../domain/result';
 import type { Result } from '../domain/result';
@@ -21,11 +22,16 @@ export interface MediaElementLike {
   removeEventListener(type: string, listener: () => void): void;
 }
 
-/** Live settings (media.seekStepSeconds, media.resumeSaveIntervalSec, kids.maxVolumePercent). */
+/** What happens when a track ends: stop (`off`), play the same track again (`one`), start the queue over (`all`). */
+export type RepeatMode = 'off' | 'one' | 'all';
+
+/** Live settings (media.seekStepSeconds, media.resumeSaveIntervalSec, kids.maxVolumePercent, pwa.media.repeatMode). */
 export interface PlayerSettings {
   seekStepSeconds: number;
   resumeSaveIntervalSec: number;
   maxVolumePercent: number;
+  /** Read at the moment a track ends, so a change applies to the running queue. Missing = `off`. */
+  repeatMode?: RepeatMode;
 }
 
 /** One playable item. The file is only read when the track is actually played (lazy). */
@@ -48,6 +54,10 @@ export interface PlayerSnapshot {
   kind: MediaKind | null;
   positionMs: number;
   durationMs: number;
+  /** The queue is played in random order. */
+  shuffled: boolean;
+  /** Live repeat setting (UI buttons and the lock screen follow it). */
+  repeatMode: RepeatMode;
 }
 
 export type PlayerEvent =
@@ -63,6 +73,8 @@ export interface PositionReport {
   positionMs: number;
   /** True when the track played to its end (resume should start from the beginning next time). */
   finished: boolean;
+  /** The queue is shuffled: `trackIndex` then refers to the random order, so it is not worth saving. */
+  shuffled?: boolean;
 }
 
 export interface MediaPlayerDeps {
@@ -73,6 +85,8 @@ export interface MediaPlayerDeps {
   setIntervalFn?: (task: () => void, ms: number) => NonNullable<unknown>;
   clearIntervalFn?: (handle: NonNullable<unknown>) => void;
   onIssue?: (issue: TagPlayError) => void;
+  /** [0, 1) random source for shuffle; injectable for deterministic tests. */
+  random?: () => number;
 }
 
 /** "Previous" restarts the current track when it already played longer than this (usual player behaviour). */
@@ -89,13 +103,19 @@ const MEDIA_ERR_SRC_NOT_SUPPORTED = 4;
  *   (next track, stop, error, dispose), so memory is never leaked.
  * - Playback starts directly inside the user gesture that triggered it (a click or a Web NFC reading).
  * - The volume is capped at `kids.maxVolumePercent`.
+ * - Repeat (off / one track / whole queue) is read live when a track ends; shuffle can be switched on and off
+ *   while playing (the running track stays, the tracks still to come are reordered).
  * - Errors (missing file, unsupported codec, autoplay refusal) are reported as typed errors; the player
  *   never throws.
  */
 export class MediaPlayer {
   private readonly deps: MediaPlayerDeps;
   private readonly listeners = new Set<PlayerListener>();
+  /** The tracks in play order (the shuffled order while `shuffled` is on). */
   private queue: readonly PlayerTrack[] = [];
+  /** The tracks in their original order, to restore it when shuffle is switched off. */
+  private source: readonly PlayerTrack[] = [];
+  private shuffleOn = false;
   private index = -1;
   private status: PlayerStatus = 'idle';
   private objectUrl: string | null = null;
@@ -144,6 +164,8 @@ export class MediaPlayer {
       kind: track?.kind ?? null,
       positionMs: this.index < 0 ? 0 : Math.round(element.currentTime * MS_PER_SECOND),
       durationMs: Math.round(duration * MS_PER_SECOND),
+      shuffled: this.shuffleOn,
+      repeatMode: this.deps.getSettings().repeatMode ?? 'off',
     };
   }
 
@@ -152,19 +174,60 @@ export class MediaPlayer {
     return this.status === 'loading' || this.status === 'playing' || this.status === 'paused';
   }
 
-  /** Replaces the queue and starts at `startIndex`, jumping to `startPositionMs` (resume). */
+  /**
+   * Replaces the queue and starts at `startIndex`, jumping to `startPositionMs` (resume). With `shuffle` the
+   * start track is played first and the others follow in random order.
+   */
   async playQueue(
     tracks: readonly PlayerTrack[],
     startIndex = 0,
     startPositionMs = 0,
+    shuffle = false,
   ): Promise<Result<void>> {
     if (tracks.length === 0 || startIndex < 0 || startIndex >= tracks.length) {
       return err(createError('ERR_MEDIA_FILE_NOT_FOUND', 'nothing to play'));
     }
     this.reportPosition(false);
     this.stopAfterTrack = false;
+    this.source = tracks;
+    this.shuffleOn = shuffle;
+    if (shuffle) {
+      const first = tracks[startIndex] as PlayerTrack;
+      this.queue = [first, ...this.shuffleOthers(tracks, first)];
+      return this.loadTrack(0, startPositionMs);
+    }
     this.queue = tracks;
     return this.loadTrack(startIndex, startPositionMs);
+  }
+
+  /** True while the queue is played in random order. */
+  isShuffled(): boolean {
+    return this.shuffleOn;
+  }
+
+  /**
+   * Switches random order on or off. The running track keeps playing; the tracks that follow are reordered
+   * (on) or put back into the original order (off). Without a queue only the flag changes.
+   */
+  setShuffle(enabled: boolean): void {
+    if (enabled === this.shuffleOn) return;
+    this.shuffleOn = enabled;
+    const current = this.queue[this.index];
+    if (current !== undefined) {
+      if (enabled) {
+        this.queue = [current, ...this.shuffleOthers(this.source, current)];
+        this.index = 0;
+      } else {
+        this.queue = this.source;
+        this.index = Math.max(0, this.source.indexOf(current));
+      }
+    }
+    this.emit({ type: 'state', snapshot: this.snapshot() });
+  }
+
+  /** Tells the player that a setting it reads live (repeat mode) changed, so listeners redraw. */
+  notifySettingsChanged(): void {
+    this.emit({ type: 'state', snapshot: this.snapshot() });
   }
 
   /** Resumes a paused track. */
@@ -211,8 +274,15 @@ export class MediaPlayer {
     this.emit({ type: 'progress', snapshot: this.snapshot() });
   }
 
+  /** Next track; at the end of the queue it starts over when "repeat all" is on, otherwise nothing happens. */
   async next(): Promise<Result<void>> {
-    if (this.index + 1 >= this.queue.length) return ok(undefined);
+    if (this.index < 0) return ok(undefined);
+    if (this.index + 1 >= this.queue.length) {
+      if (this.deps.getSettings().repeatMode !== 'all' || this.queue.length < 2)
+        return ok(undefined);
+      this.reportPosition(false);
+      return this.loadTrack(0, 0);
+    }
     this.reportPosition(false);
     return this.loadTrack(this.index + 1, 0);
   }
@@ -238,6 +308,7 @@ export class MediaPlayer {
     this.deps.element.pause();
     this.releaseFile();
     this.queue = [];
+    this.source = [];
     this.index = -1;
     this.setStatus('idle');
   }
@@ -361,8 +432,17 @@ export class MediaPlayer {
       this.setStatus('ended');
       return;
     }
+    const repeat = this.deps.getSettings().repeatMode ?? 'off';
+    // One track (or a queue of one under "repeat all") plays again without reloading the file.
+    if (repeat === 'one' || (repeat === 'all' && this.queue.length === 1)) {
+      this.deps.element.currentTime = 0;
+      await this.startElement();
+      return;
+    }
     if (this.index + 1 < this.queue.length) {
       await this.loadTrack(this.index + 1, 0);
+    } else if (repeat === 'all') {
+      await this.loadTrack(0, 0);
     } else {
       this.setStatus('ended');
     }
@@ -406,7 +486,17 @@ export class MediaPlayer {
       trackIndex: this.index,
       positionMs: finished ? 0 : Math.round(this.deps.element.currentTime * MS_PER_SECOND),
       finished,
+      shuffled: this.shuffleOn,
     });
+  }
+
+  /** The tracks except `first`, in random order. */
+  private shuffleOthers(tracks: readonly PlayerTrack[], first: PlayerTrack): PlayerTrack[] {
+    const random = this.deps.random ?? ((): number => Math.random());
+    return shuffled(
+      tracks.filter((track) => track !== first),
+      random,
+    );
   }
 
   /** Revokes the object URL and detaches the source so the browser can free the file. */

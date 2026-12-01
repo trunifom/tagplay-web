@@ -23,6 +23,8 @@ const snap = (status: PlayerSnapshot['status']): PlayerSnapshot => ({
   kind: 'audio',
   positionMs: 0,
   durationMs: 0,
+  shuffled: false,
+  repeatMode: 'off',
 });
 
 class FakePlayer implements ModifierPlayer {

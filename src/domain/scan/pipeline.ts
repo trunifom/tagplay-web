@@ -45,6 +45,8 @@ export type ScanOutcomeEvent =
       mapping: TagMapping;
       source: TagInputKind;
     }
+  /** Edit mode is on: the tag was only looked up (`mapping` is null for a new tag), nothing was played. */
+  | { kind: 'edit_requested'; tag: NormalizedTag; mapping: TagMapping | null; source: TagInputKind }
   /** The tag left the reader. */
   | { kind: 'tag_lost'; source: TagInputKind }
   /** Reading failed or the action failed. */
@@ -106,6 +108,8 @@ export class ScanPipeline {
   private queue: Promise<void> = Promise.resolve();
   /** True after a tag removal paused the playback: the same tag shown again then RESUMES, whatever the same-tag policy. */
   private pausedByRemoval = false;
+  /** Edit mode: a scanned tag is looked up and reported (`edit_requested`) instead of being played. */
+  private editMode = false;
 
   constructor(deps: ScanPipelineDeps) {
     this.deps = deps;
@@ -113,6 +117,18 @@ export class ScanPipeline {
       const { debounceMs, sameTagPolicy } = deps.getSettings();
       return { debounceMs, sameTagPolicy };
     });
+  }
+
+  /**
+   * Switches edit mode on or off. While it is on, a scanned tag runs nothing, is not written to the history and
+   * ignores the debounce time: the UI opens the tag for (re)programming. Random-UID cards are still refused.
+   */
+  setEditMode(enabled: boolean): void {
+    this.editMode = enabled;
+  }
+
+  isEditMode(): boolean {
+    return this.editMode;
   }
 
   /** Subscribes to outcomes (feedback, toasts, history views); returns the unsubscribe function. */
@@ -158,7 +174,7 @@ export class ScanPipeline {
       return;
     }
     if (event.type === 'tag_lost') {
-      if (this.deps.getSettings().pauseOnTagRemoved) {
+      if (!this.editMode && this.deps.getSettings().pauseOnTagRemoved) {
         const paused = await this.deps.playback.pause();
         if (!paused.ok) this.emit({ kind: 'error', error: paused.error, source: event.source });
         else this.pausedByRemoval = true;
@@ -182,6 +198,13 @@ export class ScanPipeline {
     if (!admitted.ok) {
       await this.record(tag, null, '', source, 'error', admitted.error);
       this.emit({ kind: 'rejected', error: admitted.error, tag, source });
+      return;
+    }
+
+    if (this.editMode) {
+      const known = await this.deps.mappings.getByTagKey(tag.tagKey);
+      if (!known.ok) this.emit({ kind: 'error', error: known.error, source });
+      else this.emit({ kind: 'edit_requested', tag, mapping: known.value, source });
       return;
     }
 

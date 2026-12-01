@@ -54,6 +54,8 @@ const settings: MediaSettings = {
   opfsCacheMaxFileMb: 50,
   positionStateMinDurationSec: 5,
   defaultSortMode: 'name_desc',
+  repeatMode: 'off',
+  shuffle: false,
 };
 
 const library: Tree = {
@@ -89,6 +91,7 @@ interface Harness {
     tracks: readonly PlayerTrack[];
     startIndex: number | undefined;
     startPositionMs: number | undefined;
+    shuffle: boolean | undefined;
   }>;
   report: (r: PositionReport) => void;
   mapping: TagMapping | null;
@@ -193,9 +196,9 @@ function build(
     createPlayer: (hooks) => {
       report = hooks.onPosition;
       const port: PlayerPort = {
-        playQueue: async (tracks, startIndex, startPositionMs) => {
+        playQueue: async (tracks, startIndex, startPositionMs, shuffle) => {
           player.beforePlay();
-          played.push({ tracks, startIndex, startPositionMs });
+          played.push({ tracks, startIndex, startPositionMs, shuffle });
           return player.playResult;
         },
         togglePause: player.togglePause,
@@ -484,15 +487,31 @@ describe('MediaController: folder playlists', () => {
     expect(await names(d)).toEqual(['folge_10.mp3', 'folge_02.mp3', 'folge_01.mp3']);
   });
 
-  it('shuffles with the injected random source and then does not resume', async () => {
+  it('asks the player to shuffle (tag flag), starts at a random track and does not resume', async () => {
     const h = build({ roots: [rootHandle(library)] });
     await h.controller.playFolder(
       folder({ shuffle: true, resumeTrackIndex: 2, resumePositionMs: 5000 }),
       ctx,
     );
-    expect(h.played[0]?.startIndex).toBe(0);
-    expect(h.played[0]?.startPositionMs).toBe(0);
+    expect(h.played[0]).toMatchObject({ startIndex: 0, startPositionMs: 0, shuffle: true }); // random() = 0
     expect([...(await names(h))].sort()).toEqual(['folge_01.mp3', 'folge_02.mp3', 'folge_10.mp3']);
+  });
+
+  it('shuffles when the setting pwa.media.shuffle is on, even if the tag has no shuffle flag', async () => {
+    settings.shuffle = true;
+    try {
+      const h = build({ roots: [rootHandle(library)] });
+      await h.controller.playFolder(folder({ resumeTrackIndex: 2 }), ctx);
+      expect(h.played[0]).toMatchObject({ startPositionMs: 0, shuffle: true });
+    } finally {
+      settings.shuffle = false;
+    }
+  });
+
+  it('does not shuffle by default and keeps the sorted order for the player', async () => {
+    const h = build({ roots: [rootHandle(library)] });
+    await h.controller.playFolder(folder(), ctx);
+    expect(h.played[0]?.shuffle).toBe(false);
   });
 
   it('resumes at the stored track and position (clamped to the playlist)', async () => {
@@ -642,9 +661,13 @@ describe('MediaController: resume positions are saved', () => {
     const mapping = makeMapping({ tagKey: ctx.tagKey, action: folder({ shuffle: true }) });
     const h = build({ roots: [rootHandle(library)], mapping });
     await h.controller.playFolder(folder({ shuffle: true }), ctx);
-    h.report({ trackIndex: 1, positionMs: 9000, finished: false });
+    h.report({ trackIndex: 1, positionMs: 9000, finished: false, shuffled: true });
     await flush();
     expect(h.saved.folder).toEqual([]);
+    // the same queue with shuffle switched off in the player is resumable again (index in the original order)
+    h.report({ trackIndex: 1, positionMs: 9000, finished: false, shuffled: false });
+    await flush();
+    expect(h.saved.folder).toEqual([[1, 9000]]);
   });
 
   it('stores nothing without a mapping or before anything was played', async () => {

@@ -42,7 +42,9 @@ export function createMediaStack(ctx: AppContext) {
           seekStepSeconds: config().media.seekStepSeconds,
           resumeSaveIntervalSec: config().media.resumeSaveIntervalSec,
           maxVolumePercent: config().kids.maxVolumePercent,
+          repeatMode: config().pwa.media.repeatMode,
         }),
+        random: () => Math.random(),
         onPosition,
         onIssue: reportIssue,
       });

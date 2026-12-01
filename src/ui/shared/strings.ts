@@ -269,6 +269,11 @@ export const SCAN_TEXT = localized(
     toggled: (label: string): string => `Pause/Weiter: ${label}`,
     unknownTag: (tagKey: string): string => `Neuer Tag erkannt: ${tagKey}`,
     assign: 'Jetzt zuordnen',
+    editMode: 'Bearbeiten-Modus: Tags nicht abspielen, sondern zum Zuordnen öffnen',
+    editHint:
+      'Bearbeiten-Modus an: Lege einen Tag auf, um ihn neu zuzuordnen oder zu programmieren. Es wird nichts abgespielt.',
+    editNew: (tagKey: string): string => `Neuer Tag (${tagKey}) wird zum Zuordnen geöffnet.`,
+    editKnown: (label: string): string => `„${label}“ wird zum Bearbeiten geöffnet.`,
     ignoredDebounced: 'Derselbe Tag wurde gerade erst gelesen.',
     ignoredPolicy: 'Derselbe Tag noch einmal. Laut Einstellung wird er ignoriert.',
     ignoredDisabled: 'Diese Zuordnung ist deaktiviert.',
@@ -306,6 +311,11 @@ export const SCAN_TEXT = localized(
     toggled: (label: string): string => `Pause/Resume: ${label}`,
     unknownTag: (tagKey: string): string => `New tag detected: ${tagKey}`,
     assign: 'Assign now',
+    editMode: 'Edit mode: open tags for assigning instead of playing them',
+    editHint:
+      'Edit mode is on: hold a tag to the phone to assign or reprogram it. Nothing is played.',
+    editNew: (tagKey: string): string => `New tag (${tagKey}) is opened for assigning.`,
+    editKnown: (label: string): string => `“${label}” is opened for editing.`,
     ignoredDebounced: 'That same tag was just read.',
     ignoredPolicy: 'The same tag again. According to the settings, it is ignored.',
     ignoredDisabled: 'This assignment is turned off.',
@@ -360,6 +370,11 @@ export const MEDIA_TEXT = localized(
     play: 'Abspielen',
     pause: 'Pause',
     position: 'Position',
+    shuffleOff: 'Zufall: aus',
+    shuffleOn: 'Zufall: an',
+    repeatOff: 'Wiederholen: aus',
+    repeatAll: 'Wiederholen: ganze Liste',
+    repeatOne: 'Wiederholen: ein Titel',
   } as const,
   {
     title: 'Media',
@@ -388,6 +403,11 @@ export const MEDIA_TEXT = localized(
     statusError: 'Error',
     previous: 'Previous track',
     next: 'Next track',
+    shuffleOff: 'Shuffle: off',
+    shuffleOn: 'Shuffle: on',
+    repeatOff: 'Repeat: off',
+    repeatAll: 'Repeat: whole list',
+    repeatOne: 'Repeat: one track',
     back: (seconds: number): string => `Back ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`,
     forward: (seconds: number): string =>
       `Forward ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`,
@@ -406,6 +426,8 @@ export const YOUTUBE_TEXT = localized(
     openInBrowser: 'Im Browser öffnen',
     close: 'Schließen',
     embedTitle: (title: string): string => `Eingebetteter Player: ${title}`,
+    autoOpenBlocked:
+      'Der Browser hat das automatische Öffnen blockiert. Tippe auf einen der Knöpfe, dann öffnet sich YouTube.',
     backgroundHint:
       'Ohne YouTube-Premium stoppt YouTube bei ausgeschaltetem Bildschirm. Für Hörspiele eignen sich lokale Dateien.',
   } as const,
@@ -416,6 +438,8 @@ export const YOUTUBE_TEXT = localized(
     openInBrowser: 'Open in browser',
     close: 'Close',
     embedTitle: (title: string): string => `Embedded player: ${title}`,
+    autoOpenBlocked:
+      'The browser blocked opening it automatically. Tap one of the buttons and YouTube opens.',
     backgroundHint:
       'Without YouTube Premium, YouTube stops when the screen is off. Local files work better for audio stories.',
   },

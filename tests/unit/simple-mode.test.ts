@@ -45,6 +45,8 @@ describe('feedbackFor', () => {
     ],
     [{ kind: 'ignored', reason: 'debounced', tag: TAG, source: SOURCE }, null],
     [{ kind: 'tag_lost', source: SOURCE }, null],
+    // edit mode is an adult tool: it must stay silent in the kids view
+    [{ kind: 'edit_requested', tag: TAG, mapping: null, source: SOURCE }, null],
   ];
   for (const [outcome, tone] of cases) {
     it(`${outcome.kind} -> ${tone ?? 'silent'}`, () => {
@@ -287,6 +289,8 @@ describe('renderSimpleView', () => {
       kind: null,
       positionMs: 0,
       durationMs: 0,
+      shuffled: false,
+      repeatMode: 'off' as const,
     };
     mappings = [
       makeMapping({

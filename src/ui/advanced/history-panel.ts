@@ -13,6 +13,12 @@ export interface HistoryPanelDeps {
   findMapping(mappingId: string): Promise<TagMapping | null>;
   isBroken(mappingId: string): boolean;
   relink(mapping: TagMapping): void;
+  /** The mapping of a tag key as it is now (a scan from the past may have been assigned since). */
+  findByTagKey?: (tagKey: string) => Promise<TagMapping | null>;
+  /** Opens the assign dialog for a tag without a mapping. With `findByTagKey` and `reprogram` the row offers it. */
+  assign?: (tagKey: string) => void;
+  /** Opens the dialog that replaces what an existing tag does. */
+  reprogram?: (mapping: TagMapping) => void;
   /** Live setting pwa.history.pageSize. */
   getPageSize(): number;
   dialogRoot: HTMLElement;
@@ -97,7 +103,37 @@ export function renderHistoryPanel(root: HTMLElement, deps: HistoryPanelDeps): H
         li.append(repair);
       }
     }
+    await addProgramButton(li, entry);
     return li;
+  }
+
+  /** "Assign" for a tag that has no mapping (any more or yet), "Reassign" for one that has. */
+  async function addProgramButton(li: HTMLLIElement, entry: HistoryEntry): Promise<void> {
+    if (deps.assign === undefined && deps.reprogram === undefined) return;
+    let mapping = entry.mappingId === null ? null : await deps.findMapping(entry.mappingId);
+    if (mapping === null && deps.findByTagKey !== undefined) {
+      mapping = await deps.findByTagKey(entry.tagKey);
+    }
+    if (mapping !== null) {
+      const known = mapping;
+      if (deps.reprogram === undefined) return;
+      const reprogram = deps.reprogram;
+      const button = el('button', STYLE.buttonSecondary, `🔁 ${T.reprogram}`);
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        reprogram(known);
+      });
+      li.append(button);
+      return;
+    }
+    if (deps.assign === undefined) return;
+    const assign = deps.assign;
+    const button = el('button', STYLE.button, `➕ ${T.assign}`);
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      assign(entry.tagKey);
+    });
+    li.append(button);
   }
 
   /**

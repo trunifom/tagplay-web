@@ -238,6 +238,22 @@ export const ENTRY_EN: Record<string, { label: string; help: string }> = {
     label: 'Default sort order',
     help: 'Order in folder playlists.',
   },
+  'pwa.media.repeatMode': {
+    label: 'Repeat',
+    help: 'What happens when a track ends: stop, play the track again and again, or start the whole list over. Also switchable with the repeat button in the player.',
+  },
+  'pwa.media.shuffle': {
+    label: 'Shuffle',
+    help: 'Plays folder playlists in random order. Also switchable with the shuffle button in the player (applies at once to the tracks still to come).',
+  },
+  'pwa.youtube.playerMode': {
+    label: 'YouTube display',
+    help: 'With player: the video plays visibly inside TagPlay (YouTube Music too). Button only: TagPlay shows just the button that opens the YouTube app.',
+  },
+  'pwa.youtube.autoOpenBrowser': {
+    label: 'Open YouTube in the browser automatically',
+    help: 'Tries to open the link in a new browser tab right after the scan. Android often blocks this unless it directly follows a tap; the button stays available then.',
+  },
   'pwa.youtube.useIntentLinks': {
     label: 'Android intent links',
     help: 'Opens the YouTube app directly (with the browser as fallback).',
@@ -436,6 +452,12 @@ export const OPTION_EN: Record<string, Record<string, string>> = {
     replace: 'Replace everything',
   },
   'pwa.media.defaultSortMode': { name: 'Name A-Z', name_desc: 'Name Z-A' },
+  'pwa.media.repeatMode': {
+    off: 'Off (stop at the end)',
+    one: 'Repeat one track',
+    all: 'Repeat the whole list',
+  },
+  'pwa.youtube.playerMode': { embedded: 'Player in TagPlay + button', card: 'Button only' },
   'pwa.library.defaultSort': {
     name: 'Name A-Z',
     name_desc: 'Name Z-A',

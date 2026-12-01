@@ -33,9 +33,13 @@
       "opfsCacheEnabled": true,
       "opfsCacheMaxFileMb": 50,
       "positionStateMinDurationSec": 5,
-      "defaultSortMode": "name"
+      "defaultSortMode": "name",
+      "repeatMode": "off",
+      "shuffle": false
     },
     "youtube": {
+      "playerMode": "embedded",
+      "autoOpenBrowser": false,
       "useIntentLinks": true,
       "openInBrowserFallback": true,
       "embedWidthPx": 320,

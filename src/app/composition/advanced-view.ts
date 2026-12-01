@@ -48,7 +48,20 @@ export function mountAdvancedView(
     layout.showFeedback(messageForError(received.error));
   }
 
+  // Edit mode: a scanned tag is opened for (re)programming instead of being played.
+  actions.pipeline.onOutcome((outcome) => {
+    if (outcome.kind !== 'edit_requested') return;
+    if (outcome.mapping === null) libraryViews.openAssign(outcome.tag.tagKey);
+    else libraryViews.reprogram(outcome.mapping);
+  });
+
   const scanPanel = renderScanPanel(layout.start.scanRoot, {
+    editMode: {
+      isOn: () => actions.pipeline.isEditMode(),
+      set: (enabled) => {
+        actions.pipeline.setEditMode(enabled);
+      },
+    },
     nfc: input.nfc,
     qr: input.qr,
     pipeline: actions.pipeline,
@@ -90,6 +103,12 @@ export function mountAdvancedView(
     player: media.mediaPlayer,
     video: media.video,
     getSeekStepSeconds: () => config().media.seekStepSeconds,
+    // Repeat and shuffle buttons of the player store their choice as settings (so it also holds for the next tag).
+    setPlayMode: {
+      repeat: (mode: 'off' | 'one' | 'all') =>
+        configStore.setOverride('pwa.media.repeatMode', mode),
+      shuffle: (enabled: boolean) => configStore.setOverride('pwa.media.shuffle', enabled),
+    },
   };
   renderMediaPanel(layout.start.mediaRoot, { ...mediaPanelDeps, part: 'player' });
   renderMediaPanel(layout.settings.mediaFoldersRoot, { ...mediaPanelDeps, part: 'folders' });
@@ -146,7 +165,8 @@ export function mountAdvancedView(
     getSettings: () => {
       const { features, media: mediaSettings, pwa } = config();
       return {
-        embeddedYouTubePlayer: features.enableEmbeddedYouTubePlayer,
+        embeddedYouTubePlayer:
+          features.enableEmbeddedYouTubePlayer || pwa.youtube.playerMode === 'embedded',
         youtubePrivacyMode: pwa.youtube.embedPrivacyMode,
         fetchTitles: mediaSettings.fetchOEmbedMetadata,
         youtubeThumbnails: pwa.covers.youtubeThumbnails && mediaSettings.fetchOEmbedMetadata,
@@ -169,6 +189,7 @@ export function mountAdvancedView(
     refresh(): void {
       const snapshot = configStore.getSnapshot();
       renderStatus(layout.settings.statusRoot, snapshot, ctx.environment);
+      media.mediaPlayer.notifySettingsChanged(); // repeat mode may have changed
       scanPanel.refresh(); // feature flags may have changed (QR fallback)
       void simulatorDrawer.refresh(); // simulator follows features.enableTagSimulator
       sleepPanel.refresh(); // preset buttons follow pwa.modifiers.sleepTimerPresetsMin

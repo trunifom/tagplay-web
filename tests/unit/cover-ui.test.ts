@@ -219,6 +219,8 @@ describe('recent tiles and kids tiles with covers', () => {
           kind: null,
           positionMs: 0,
           durationMs: 0,
+          shuffled: false,
+          repeatMode: 'off',
         }),
         togglePause: () => Promise.resolve(ok(undefined)),
         next: () => Promise.resolve(ok(undefined)),

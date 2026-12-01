@@ -54,6 +54,9 @@ sequenceDiagram
 | Resume | ändert `updatedAt` nicht; bei Shuffle kein Ordner-Resume |
 | Scan-Pipeline | `isActive()` entscheidet zwischen Toggle und Neustart (ADR-009) |
 
+## Wiederholen und Zufall (Entscheidung)
+Wiederholen (aus / ein Titel / ganze Liste) und Zufall sind Sache des **Players**, nicht des Controllers: Der Player kennt das Trackende (`ended`) und die Queue, liest `repeatMode` live aus der Konfiguration und kann Zufall zur Laufzeit ein- und ausschalten, ohne den laufenden Titel zu unterbrechen (er haelt die Originalreihenfolge in `source`). Der Controller entscheidet nur beim Start (`action.shuffle || pwa.media.shuffle`) und speichert bei gemischter Queue keine Position (`PositionReport.shuffled`). Beides sind **Web-Einstellungen** (`pwa.media.*`): Eine eigene Wiederhol-Art pro Tag haette das geteilte Aktionsschema (`TagAction`) und damit den Vertrag mit der Android-App aendern muessen.
+
 ## Grenzen des Browsers (ehrlich dokumentiert)
 - Der Medienordner-Zugriff bleibt über Neustarts als Handle erhalten, die **Berechtigung** wird aber oft wieder `prompt`. Das löst "Zugriff erneuern" per Klick oder die Berechtigungsanfrage beim NFC-Scan aus.
 - Chrome ohne Gerät-Display: Wiedergabe im Hintergrund hängt von der PWA/Browser-Einstellung ab; lokale Dateien funktionieren am zuverlässigsten (Pflichtenheft 2.2).

@@ -134,6 +134,213 @@ beforeEach(() => {
   player.subscribe((event) => events.push(event));
 });
 
+/** Plays the queue until the track at `index` is the running one (the fake element needs "playing" each time). */
+async function playThrough(count: number): Promise<void> {
+  for (let i = 0; i < count; i += 1) {
+    element.startPlaying(100);
+    element.end();
+    await flush();
+  }
+}
+
+describe('MediaPlayer: repeat mode', () => {
+  it('stops after the last track by default (repeat off)', async () => {
+    await player.playQueue([track('A'), track('B')]);
+    await playThrough(2);
+    expect(player.snapshot().status).toBe('ended');
+    expect(player.snapshot().repeatMode).toBe('off');
+  });
+
+  it('"one" plays the same track again without reloading the file', async () => {
+    settings.repeatMode = 'one';
+    await player.playQueue([track('A'), track('B')]);
+    element.startPlaying(100);
+    element.currentTime = 99;
+    element.end();
+    await flush();
+    expect(element.currentTime).toBe(0);
+    expect(element.playCalls).toBe(2); // the first start and the repeat
+    expect(urls.created).toHaveLength(1); // same file, no reload
+    expect(player.snapshot().trackIndex).toBe(0);
+    // ... again and again
+    element.startPlaying(100);
+    element.end();
+    await flush();
+    expect(element.playCalls).toBe(3);
+    expect(player.snapshot().trackIndex).toBe(0);
+  });
+
+  it('"all" continues with the next track and starts the queue over after the last one', async () => {
+    settings.repeatMode = 'all';
+    await player.playQueue([track('A'), track('B')]);
+    await playThrough(1);
+    expect(player.snapshot()).toMatchObject({ trackIndex: 1, title: 'B' });
+    await playThrough(1);
+    expect(player.snapshot()).toMatchObject({ trackIndex: 0, title: 'A' });
+    expect(player.snapshot().status).not.toBe('ended');
+  });
+
+  it('"all" with a single track repeats that track', async () => {
+    settings.repeatMode = 'all';
+    await player.playQueue([track('A')]);
+    element.startPlaying(100);
+    element.end();
+    await flush();
+    expect(element.currentTime).toBe(0);
+    expect(urls.created).toHaveLength(1);
+  });
+
+  it('the repeat setting is read live, at the moment a track ends', async () => {
+    await player.playQueue([track('A'), track('B')]);
+    element.startPlaying(100);
+    settings.repeatMode = 'one';
+    element.end();
+    await flush();
+    expect(player.snapshot().trackIndex).toBe(0);
+  });
+
+  it('the sleep timer ("finish this track") wins over repeat', async () => {
+    settings.repeatMode = 'one';
+    await player.playQueue([track('A'), track('B')]);
+    element.startPlaying(100);
+    player.stopAfterCurrentTrack(true);
+    element.end();
+    await flush();
+    expect(player.snapshot().status).toBe('ended');
+  });
+
+  it('"next" wraps around at the end only with "repeat all"', async () => {
+    await player.playQueue([track('A'), track('B')], 1);
+    element.startPlaying(100);
+    unwrap(await player.next());
+    expect(player.snapshot().trackIndex).toBe(1); // repeat off: nothing happens
+    settings.repeatMode = 'all';
+    unwrap(await player.next());
+    expect(player.snapshot().trackIndex).toBe(0);
+  });
+
+  it('"next" is harmless without a queue and with a single track', async () => {
+    settings.repeatMode = 'all';
+    expect((await player.next()).ok).toBe(true);
+    await player.playQueue([track('A')]);
+    element.startPlaying(100);
+    unwrap(await player.next());
+    expect(player.snapshot().trackIndex).toBe(0);
+  });
+
+  it('notifySettingsChanged() lets listeners redraw with the new repeat mode', async () => {
+    await player.playQueue([track('A')]);
+    events.length = 0;
+    settings.repeatMode = 'all';
+    player.notifySettingsChanged();
+    const last = events.at(-1);
+    expect(last?.type === 'state' && last.snapshot.repeatMode).toBe('all');
+  });
+});
+
+describe('MediaPlayer: shuffle', () => {
+  const names = (): string[] => {
+    const seen: string[] = [];
+    return seen;
+  };
+  void names;
+
+  /** Plays the queue to the end and returns the titles in play order. */
+  async function order(count: number): Promise<string[]> {
+    const titles: string[] = [player.snapshot().title];
+    for (let i = 1; i < count; i += 1) {
+      element.startPlaying(100);
+      element.end();
+      await flush();
+      titles.push(player.snapshot().title);
+    }
+    return titles;
+  }
+
+  const abc = (): PlayerTrack[] => [track('A'), track('B'), track('C'), track('D')];
+
+  it('plays in the original order without shuffle', async () => {
+    await player.playQueue(abc());
+    expect(await order(4)).toEqual(['A', 'B', 'C', 'D']);
+    expect(player.isShuffled()).toBe(false);
+  });
+
+  it('starts with the chosen track and plays the others in random order', async () => {
+    const shufflePlayer = new MediaPlayer({
+      element,
+      url: { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined },
+      getSettings: () => settings,
+      random: () => 0, // Fisher-Yates with 0 rotates the list: deterministic
+    });
+    await shufflePlayer.playQueue(abc(), 2, 0, true);
+    expect(shufflePlayer.isShuffled()).toBe(true);
+    expect(shufflePlayer.snapshot()).toMatchObject({
+      title: 'C',
+      trackIndex: 0,
+      trackCount: 4,
+      shuffled: true,
+    });
+    const titles: string[] = [shufflePlayer.snapshot().title];
+    for (let i = 1; i < 4; i += 1) {
+      element.startPlaying(100);
+      element.end();
+      await flush();
+      titles.push(shufflePlayer.snapshot().title);
+    }
+    expect([...titles].sort()).toEqual(['A', 'B', 'C', 'D']); // every track exactly once
+    expect(titles[0]).toBe('C');
+  });
+
+  it('switching shuffle on keeps the running track and reorders the rest; off restores the order', async () => {
+    await player.playQueue(abc(), 1); // playing B
+    element.startPlaying(100);
+    player.setShuffle(true);
+    expect(player.snapshot()).toMatchObject({
+      title: 'B',
+      trackIndex: 0,
+      shuffled: true,
+      trackCount: 4,
+    });
+    player.setShuffle(false);
+    expect(player.snapshot()).toMatchObject({ title: 'B', trackIndex: 1, shuffled: false });
+    // the rest plays in the original order again
+    element.end();
+    await flush();
+    expect(player.snapshot().title).toBe('C');
+  });
+
+  it('setShuffle to the current value does nothing; without a queue it only sets the flag', () => {
+    events.length = 0;
+    player.setShuffle(false);
+    expect(events).toEqual([]);
+    player.setShuffle(true);
+    expect(player.isShuffled()).toBe(true);
+    expect(player.snapshot().trackCount).toBe(0);
+  });
+
+  it('marks position reports of a shuffled queue (they are not resumable)', async () => {
+    await player.playQueue(abc(), 0, 0, true);
+    element.startPlaying(100);
+    element.currentTime = 5;
+    await player.pause();
+    expect(positions.at(-1)?.shuffled).toBe(true);
+  });
+
+  it('stop() forgets the queue, so a later shuffle switch has nothing to reorder', async () => {
+    await player.playQueue(abc());
+    player.stop();
+    player.setShuffle(true);
+    expect(player.snapshot().trackCount).toBe(0);
+  });
+
+  it('uses Math.random when no random source is injected', async () => {
+    const spy = vi.spyOn(Math, 'random').mockReturnValue(0);
+    await player.playQueue(abc(), 0, 0, true);
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+  });
+});
+
 describe('MediaPlayer: starting playback', () => {
   it('loads the file lazily, creates an object URL, caps the volume and calls play() right away', async () => {
     const result = await player.playQueue([track('Folge 1')]);
@@ -207,7 +414,12 @@ describe('MediaPlayer: pause, resume and position reports', () => {
     element.currentTime = 33.4;
     unwrap(await player.togglePause());
     expect(player.snapshot().status).toBe('paused');
-    expect(positions.at(-1)).toEqual({ trackIndex: 0, positionMs: 33_400, finished: false });
+    expect(positions.at(-1)).toEqual({
+      trackIndex: 0,
+      positionMs: 33_400,
+      finished: false,
+      shuffled: false,
+    });
     unwrap(await player.togglePause());
     expect(element.playCalls).toBe(2);
   });
@@ -231,7 +443,12 @@ describe('MediaPlayer: pause, resume and position reports', () => {
     expect(intervals[0]?.ms).toBe(10_000);
     element.currentTime = 12;
     intervals[0]?.task();
-    expect(positions.at(-1)).toEqual({ trackIndex: 0, positionMs: 12_000, finished: false });
+    expect(positions.at(-1)).toEqual({
+      trackIndex: 0,
+      positionMs: 12_000,
+      finished: false,
+      shuffled: false,
+    });
     await player.pause();
     expect(intervals[0]?.cleared).toBe(true);
   });

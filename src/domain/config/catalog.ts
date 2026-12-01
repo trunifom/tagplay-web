@@ -551,6 +551,38 @@ export const SETTINGS_CATALOG: readonly SettingEntry[] = [
     control: choice(['name', 'Name A–Z'], ['name_desc', 'Name Z–A']),
   },
   {
+    path: 'pwa.media.repeatMode',
+    category: 'web',
+    label: 'Wiederholen',
+    help: 'Was passiert, wenn ein Titel zu Ende ist: stoppen, den Titel immer wieder spielen oder die ganze Liste von vorn beginnen. Auch mit dem Wiederholen-Knopf im Player umschaltbar.',
+    control: choice(
+      ['off', 'Aus (am Ende stoppen)'],
+      ['one', 'Einen Titel wiederholen'],
+      ['all', 'Ganze Liste wiederholen'],
+    ),
+  },
+  {
+    path: 'pwa.media.shuffle',
+    category: 'web',
+    label: 'Zufallswiedergabe',
+    help: 'Spielt Ordner-Playlists in zufälliger Reihenfolge. Auch mit dem Zufall-Knopf im Player umschaltbar (wirkt sofort auf die noch kommenden Titel).',
+    control: bool(),
+  },
+  {
+    path: 'pwa.youtube.playerMode',
+    category: 'web',
+    label: 'YouTube-Anzeige',
+    help: 'Mit Player: Das Video läuft sichtbar direkt in TagPlay (auch YouTube Music). Nur Knopf: TagPlay zeigt nur den Knopf zum Öffnen in der YouTube-App.',
+    control: choice(['embedded', 'Player in TagPlay + Knopf'], ['card', 'Nur Knopf zum Öffnen']),
+  },
+  {
+    path: 'pwa.youtube.autoOpenBrowser',
+    category: 'web',
+    label: 'YouTube automatisch im Browser öffnen',
+    help: 'Versucht beim Scannen sofort, den Link in einem neuen Browser-Tab zu öffnen. Android blockiert das oft, wenn es nicht direkt auf einen Fingertipp folgt; dann bleibt der Knopf.',
+    control: bool(),
+  },
+  {
     path: 'pwa.youtube.useIntentLinks',
     category: 'web',
     label: 'Android-Intent-Links',

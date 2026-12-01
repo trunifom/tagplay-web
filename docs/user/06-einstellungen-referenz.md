@@ -114,6 +114,8 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 | Max. Dateigroesse im Zwischenspeicher | 50 MB | 1 bis 500 MB |
 | Positionsanzeige ab Dauer (`positionStateMinDurationSec`) | 5 s | 0 bis 600 s |
 | Standard-Sortierung (`defaultSortMode`) | name | name, name_desc |
+| Wiederholen (`pwa.media.repeatMode`) | off | off (am Ende stoppen), one (ein Titel immer wieder), all (ganze Liste). Auch mit dem Wiederholen-Knopf im Player |
+| Zufallswiedergabe (`pwa.media.shuffle`) | aus | an/aus: Ordner-Playlists in zufaelliger Reihenfolge. Auch mit dem Zufall-Knopf im Player (wirkt sofort auf die kommenden Titel) |
 
 Dazu gelten die allgemeinen Medien-Einstellungen (Vor-/Zurueckspringen, Speicherintervall) und `storage.pwaOpfsCacheLimitMb` (Gesamtgroesse des Zwischenspeichers, Standard 250 MB).
 
@@ -124,6 +126,8 @@ Hinweis: Die Entprell-Grenzen (500 bis 5000 ms) stammen aus den NFC-Profilen der
 ### YouTube, Steuerkarten und Teilen (nur Web-App)
 | Einstellung | Standard | Erlaubt |
 | --- | --- | --- |
+| YouTube-Anzeige (`pwa.youtube.playerMode`) | embedded | embedded (Player in TagPlay + Knopf), card (nur Knopf zum Oeffnen) |
+| YouTube automatisch im Browser oeffnen (`pwa.youtube.autoOpenBrowser`) | aus | an/aus: versucht beim Scannen sofort einen neuen Tab; Android blockiert das oft, dann bleibt der Knopf |
 | Intent-Links auf Android (`pwa.youtube.useIntentLinks`) | an | an/aus |
 | Browser als Ausweichziel (`openInBrowserFallback`) | an | an/aus |
 | Player-Breite (`embedWidthPx`) | 320 px | 200 bis 1920 |
