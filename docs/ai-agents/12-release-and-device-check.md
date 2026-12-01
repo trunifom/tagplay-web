@@ -12,6 +12,12 @@
 
 Browser: `npx playwright install chromium` oder `PW_CHANNEL=msedge` / `chrome` (PowerShell: `$env:PW_CHANNEL='msedge'`).
 
+## Veroeffentlichung (GitHub Pages)
+- `.github/workflows/pages.yml` baut bei jedem Push auf `main` mit `BASE_PATH=/<Repository>/` und deployt `dist/` mit `actions/deploy-pages`. Einmalig noetig: Settings -> Pages -> Source "GitHub Actions" (Anleitung: docs/user/10-installation-und-test-auf-dem-handy.md).
+- `BASE_PATH` (Env) wird in `src/pwa/base-path.ts` normalisiert (`/x/`; ungueltige Werte brechen den Build ab) und setzt Vite-`base`, Manifest (`start_url`, `scope`, `share_target.action`) und den Pfad, den `ShareController` als Share-Route erkennt (`import.meta.env.BASE_URL`). Ohne `BASE_PATH` ist alles wie vorher (`/`).
+- **Keine absoluten Pfade im Code** (`'/icons/...'`, `fetch('/...')`, `location.pathname === '/'`): sie brechen unter einem Unterpfad. Relative URLs oder `import.meta.env.BASE_URL` verwenden.
+- Den Unterpfad testen: `BASE_PATH=/tagplay-web/ npm run test:e2e:offline` (PowerShell: `$env:BASE_PATH='/tagplay-web/'`). Die Offline-Tests lesen `BASE_PATH` selbst.
+
 ## Regeln
 1. **Offline-Tests laufen nur gegen den Build:** Im Dev-Server gibt es keinen Service Worker. Jeder Test startet in frischem Browser-Kontext; warten, bis `navigator.serviceWorker.controller` gesetzt ist (nach dem ersten Reload).
 2. **Live-Objekte nicht cachen:** `window.location` aendert sich sofort bei `history.replaceState`. `ShareController.consumeLocation` liest Pfad und Query *vor* dem Aufraeumen (Fehler wurde vom Offline-Test gefunden; Unit-Test mit Live-Objekt vorhanden).

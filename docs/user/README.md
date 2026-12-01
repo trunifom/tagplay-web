@@ -9,4 +9,5 @@ Aufgebaut nach dem Diataxis-Framework fuer Eltern, Kinder und Alltagsnutzer:
 - 04-medien-und-youtube.md - Lokale Ordner und Player, Cache; YouTube-Karte, Teilen aus YouTube, Schlummer-Timer und Steuerkarten, Hintergrundwiedergabe
 - 07-fehlerbehebung-faq.md - Bedeutung der Meldungen (NFC, Random-UID, YouTube, Einstellungen) und Diagnose
 - 09-bibliothek-verlauf-und-einstellungen.md - Tag zuordnen, Bibliothek (Suche, Filter), Verlauf, Tag-Inspektor, Einstellungen zuruecksetzen/exportieren
+- 10-installation-und-test-auf-dem-handy.md - **Von GitHub aufs Handy:** Veröffentlichen mit GitHub Pages, Link, Installieren, Schnelltest, USB-Weg, Updates, Fehlerbehebung
 - 06-einstellungen-referenz.md - So funktionieren Einstellungen (Standard, Umgebung, eigene Aenderungen), alle Werte und Grenzen

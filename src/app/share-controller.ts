@@ -13,6 +13,8 @@ export interface ShareControllerDeps {
   mappings: { create(input: NewMapping): Promise<Result<TagMapping>> };
   /** Live setting pwa.share.enabled. */
   isEnabled: () => boolean;
+  /** URL path the app is served under (Vite BASE_URL); default "/". */
+  basePath?: string;
 }
 
 /** Display names used when the sharing app sent no title. */
@@ -83,8 +85,9 @@ export class ShareController {
   ): Result<ShareIntent | null> {
     // Read the query first: `window.location` is a live object, and replaceUrl() changes it at once.
     const { pathname, search } = location;
-    if (!isShareTargetPath(pathname)) return ok(null);
-    replaceUrl('/');
+    const basePath = this.deps.basePath ?? '/';
+    if (!isShareTargetPath(pathname, basePath)) return ok(null);
+    replaceUrl(basePath);
     if (!this.deps.isEnabled()) return ok(null);
     const share = parseShareParams(search);
     if (!share.ok) return share;

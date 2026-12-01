@@ -22,14 +22,20 @@ export const SHARE_TARGET = {
   params: { title: 'title', text: 'text', url: 'url' },
 } as const;
 
-export function createManifest(colors: ManifestColors) {
+/** The share target below a base path ("/" -> "/share-target", "/tagplay-web/" -> "/tagplay-web/share-target"). */
+export function shareTargetFor(basePath: string) {
+  return { ...SHARE_TARGET, action: `${basePath}share-target` };
+}
+
+/** `basePath` is the URL path the app is served under ("/" or "/<repository>/" on GitHub Pages). */
+export function createManifest(colors: ManifestColors, basePath = '/') {
   return {
     name: 'TagPlay',
     short_name: 'TagPlay',
     description: 'Local-First NFC Media & Action Player',
     lang: 'de',
-    start_url: '/',
-    scope: '/',
+    start_url: basePath,
+    scope: basePath,
     display: 'standalone' as const,
     orientation: 'any' as const,
     theme_color: colors.primary,
@@ -44,6 +50,6 @@ export function createManifest(colors: ManifestColors) {
         purpose: 'maskable',
       },
     ],
-    share_target: SHARE_TARGET,
+    share_target: basePath === '/' ? SHARE_TARGET : shareTargetFor(basePath),
   };
 }

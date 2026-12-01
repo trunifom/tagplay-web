@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 ### Added
+- Veroeffentlichung auf GitHub Pages: `.github/workflows/pages.yml` baut bei jedem Push auf `main` und deployt die PWA unter `https://<Benutzer>.github.io/<Repository>/` (HTTPS ist fuer Web NFC und Kamera noetig). Einmalig: Settings -> Pages -> Source "GitHub Actions".
+- Basispfad-Unterstuetzung: Umgebungsvariable `BASE_PATH` (normalisiert in `src/pwa/base-path.ts`, ungueltige Werte brechen den Build ab) setzt Vite-`base`, Manifest (`start_url`, `scope`, `share_target.action`) und die Share-Route (`ShareController` mit `basePath`, `isShareTargetPath(pathname, basePath)`). Standard bleibt `/`; der Offline-E2E-Test laeuft mit `BASE_PATH=/tagplay-web/` gruen.
+- Benutzerhandbuch `docs/user/10-installation-und-test-auf-dem-handy.md`: ausfuehrliche Schritt-fuer-Schritt-Anleitung von GitHub bis zum Geraetetest (Pages einschalten, Link, Installation, Schnelltest, USB-Weg, Updates, Fehlerbehebung, Datenschutz); README mit Kurzfassung.
 - Lighthouse-Pruefung des Produktions-Builds: `npm run lighthouse` (nach `npm run build`; CHROME_PATH auf einen Chromium-Browser setzen) startet `vite preview`, laeuft mit Lighthouse 12 (per npx, keine Abhaengigkeit) und prueft Mindestwerte (Performance 85, Barrierefreiheit 95, Best Practices 95, SEO 90). Gemessen: Performance 96-98, Barrierefreiheit 100, Best Practices 100, SEO 100.
 - `public/robots.txt` (erlaubt alles): behebt die einzige Lighthouse-SEO-Beanstandung (ungueltige robots.txt, vorher 91 Punkte).
 - Weitere Browser fuer die E2E-Tests: `PW_BROWSERS=chromium,firefox,webkit` (Standard: nur Chromium) waehlt die Playwright-Projekte (Pixel 7, Desktop Firefox im Handy-Fenster, iPhone 14 = WebKit); `npm run test:e2e:browsers` startet die Suite in Firefox und WebKit; CI-Job `cross-browser` (informativ, `continue-on-error`). Einmalig: `npx playwright install firefox webkit`.

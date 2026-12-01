@@ -4,7 +4,9 @@
 
 > Aktueller Stand (Task P1-08): Die App ist installierbar, erkennt Tags (NFC, QR-Code, Simulator), spielt lokale Medien und oeffnet YouTube, hat Kindermodus mit Elternsperre sowie einen Erweiterten Modus mit Bibliothek, Verlauf und Einstellungen. Der Test auf echter Hardware folgt in P1-09.
 
-## Auf dem Handy ausprobieren (Entwicklung)
+## Auf dem Handy ausprobieren
+Der einfachste Weg ist die veröffentlichte Version auf GitHub Pages (Link, Einrichtung, Installation): [10-installation-und-test-auf-dem-handy.md](10-installation-und-test-auf-dem-handy.md). Für die Entwicklung geht es auch per USB-Kabel:
+
 Mit USB-Kabel: `adb reverse tcp:5173 tcp:5173`, dann `http://localhost:5173` in Chrome oeffnen. Die vollstaendige Pruefliste fuer einen Testlauf steht in `docs/project-management/06-geraetetest-checkliste.md`.
 
 ## App installieren

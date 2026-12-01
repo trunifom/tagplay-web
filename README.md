@@ -32,6 +32,32 @@ Der aktuelle Fortschritt steht in [docs/project-management/02-aufgabenplan-wbs.m
 - **Kindermodus & Elternsperre:** Eine eigene Kinderansicht (Symbole, grosse Kacheln, Scan-Ring mit Vibration/Ton, Krabblermodus) und eine Elternsperre mit Rechenaufgabe, Gedulds-Geste, PIN oder Admin-Tag inklusive Fehlversuch-Sperre.
 - **Backup:** Export/Import als JSON v1 mit Vorschau, Konfliktmodi *Zusammenführen / Überschreiben / Vollständig ersetzen*, atomarem Import und Rollback.
 
+## Auf dem Smartphone ausprobieren (GitHub Pages)
+
+Die App ist eine PWA: Sie läuft im Browser und wird über Chrome installiert (kein APK). Web NFC gibt es nur in **Chrome ab Version 132 auf Android**, und nur bei geöffneter App. Auf dem iPhone ist kein NFC-Zugriff im Browser möglich. Web NFC und Kamera brauchen eine sichere Adresse (`https://` oder `localhost`); GitHub Pages liefert sie.
+
+**Einmalig einrichten**
+
+1. Code hochladen: `git push -u origin main` (im Ordner `tagplay-web`).
+2. Auf GitHub: Repository → **Settings** → **Pages** → **Build and deployment** → **Source: GitHub Actions**.
+3. Reiter **Actions** → "Deploy to GitHub Pages" → die Schritte *build* und *deploy* müssen grün werden (1 bis 3 Minuten). Beim ersten Push vor Schritt 2 ggf. über **Run workflow** neu starten.
+4. Der Link steht unter Settings → Pages ("Your site is live at …"):
+
+   **https://trunifom.github.io/tagplay-web/**
+
+   (Muster: `https://<Benutzer>.github.io/<Repository>/`.) GitHub Pages ist im kostenlosen Tarif nur für **öffentliche** Repositories verfügbar.
+
+**Auf dem Handy**
+
+1. NFC am Handy einschalten, Chrome öffnen, den Link aufrufen.
+2. Chrome-Menü ⋮ → **App installieren**, dann TagPlay über das neue Symbol starten.
+3. Im Reiter *Start & Scan* **NFC-Scan starten**, einen NTAG-Sticker an die Rückseite halten.
+4. Ablauf der echten Tests: [docs/project-management/06-geraetetest-checkliste.md](docs/project-management/06-geraetetest-checkliste.md).
+
+Die ausführliche Schritt-für-Schritt-Anleitung (mit Fehlerbehebung, Updates, USB-Weg ohne GitHub, Datenschutz) steht im Benutzerhandbuch: [docs/user/10-installation-und-test-auf-dem-handy.md](docs/user/10-installation-und-test-auf-dem-handy.md).
+
+Der Veröffentlichungs-Workflow ist [.github/workflows/pages.yml](.github/workflows/pages.yml). Er baut mit `BASE_PATH=/<Repository>/`, weil GitHub Project Pages unter einem Unterpfad liegen. Lokal (`npm run dev`, `npm run build`) gilt weiter der Pfad `/`.
+
 ## Schnellstart
 
 Voraussetzung: Node.js 20 oder neuer.
@@ -42,7 +68,7 @@ npm run verify   # Abnahme-Gate: typecheck, lint, format:check, Tests mit Covera
 npm run dev      # http://localhost:5173
 ```
 
-Für echte Web-NFC-Tests auf einem Android-Smartphone (Chrome) per USB:
+Für echte Web-NFC-Tests auf einem Android-Smartphone (Chrome) per USB, ohne GitHub (Details: [Anleitung](docs/user/10-installation-und-test-auf-dem-handy.md#7-alternative-test-per-usb-kabel-ohne-github)):
 
 ```bash
 adb reverse tcp:5173 tcp:5173
@@ -64,6 +90,7 @@ Danach `http://localhost:5173` im Chrome des Smartphones öffnen (Debugging übe
 | `npm run test:e2e:offline` | Playwright gegen den Produktions-Build (Service Worker, Offline-Start) |
 | `npm run verify` | alles zusammen - muss immer 100 % grün sein |
 | `npm run verify:full` | `verify` + beide Playwright-Suiten |
+| `BASE_PATH=/tagplay-web/ npm run build` | Build für einen Unterpfad (GitHub Pages); ohne `BASE_PATH` gilt `/` (PowerShell: `$env:BASE_PATH='/tagplay-web/'`) |
 
 ## Konfiguration: Code und GUI
 

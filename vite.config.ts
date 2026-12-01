@@ -4,6 +4,7 @@ import { defineConfig } from 'vitest/config';
 import fs from 'node:fs';
 import { configSyncPlugin } from './scripts/vite-plugin-config-sync.ts';
 import { cspString } from './src/pwa/csp.ts';
+import { normalizeBasePath } from './src/pwa/base-path.ts';
 import { createManifest } from './src/pwa/manifest.ts';
 
 interface ThemeFile {
@@ -16,7 +17,11 @@ const lightTheme = uiThemes.themes.light;
 const appVersion = (JSON.parse(fs.readFileSync('./package.json', 'utf8')) as { version: string })
   .version;
 
+// URL path the app is served under: "/" locally, "/<repository>/" on GitHub Pages (set BASE_PATH when building).
+const base = normalizeBasePath(process.env['BASE_PATH']);
+
 export default defineConfig({
+  base,
   define: { __APP_VERSION__: JSON.stringify(appVersion) },
   plugins: [
     configSyncPlugin(),
@@ -37,7 +42,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png'],
       // share_target included: see src/pwa/manifest.ts
-      manifest: createManifest({ primary: lightTheme.primary, background: lightTheme.background }),
+      manifest: createManifest(
+        { primary: lightTheme.primary, background: lightTheme.background },
+        base,
+      ),
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest}'],
       },

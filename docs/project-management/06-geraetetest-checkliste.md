@@ -3,6 +3,8 @@
 Diese Punkte lassen sich nur mit einem echten Android-Smartphone pruefen (Chrome, NFC). Der Rest ist durch Vitest und Playwright abgedeckt. Bitte Ergebnis eintragen (OK / Fehler + Notiz) und das ausgefuellte Blatt im Abnahmeprotokoll (P1-09) vermerken.
 
 ## Vorbereitung
+Einfachster Weg: die App von GitHub Pages installieren (Link und Einrichtung in [docs/user/10-installation-und-test-auf-dem-handy.md](../user/10-installation-und-test-auf-dem-handy.md)) und mit Schritt 4 weitermachen. Die Schritte 2 und 3 brauchst du nur fuer den USB-Weg.
+
 1. Smartphone: Entwickleroptionen und USB-Debugging an, NFC an, Chrome ab Version 132.
 2. PC: `npm run dev` starten. Telefon per USB verbinden und `adb reverse tcp:5173 tcp:5173` ausfuehren.
 3. Im Chrome des Telefons `http://localhost:5173` oeffnen (Debugging: `chrome://inspect`). `localhost` zaehlt als sicherer Kontext, deshalb funktioniert Web NFC.

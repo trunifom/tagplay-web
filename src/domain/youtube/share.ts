@@ -21,8 +21,10 @@ const TRAILING_PUNCTUATION = /[.,;:!?)\]}…]+$/;
 /** Share sheets append the link to a sentence ("Watch this: https://..."); strip it for the title. */
 const MAX_TITLE_LENGTH = MAX_LABEL_LENGTH;
 
-export function isShareTargetPath(pathname: string): boolean {
-  return pathname === SHARE_TARGET_PATH || pathname === `${SHARE_TARGET_PATH}/`;
+/** `basePath` is the path the app is served under ("/" or "/<repository>/"); the route lives below it. */
+export function isShareTargetPath(pathname: string, basePath = '/'): boolean {
+  const route = `${basePath}${SHARE_TARGET_PATH.slice(1)}`;
+  return pathname === route || pathname === `${route}/`;
 }
 
 /**

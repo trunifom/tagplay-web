@@ -13,6 +13,7 @@ Dieses Repository implementiert App 1 (Phase 1: Tasks P1-01 bis P1-09) gemaess d
 - Weitere Browser (Firefox, WebKit): npm run test:e2e:browsers (einmalig npx playwright install firefox webkit)
 - Lighthouse gegen den Produktions-Build: npm run lighthouse (vorher npm run build, CHROME_PATH setzen)
 - Formatieren: npm run format
+- Unterpfad-Build (GitHub Pages): Umgebungsvariable BASE_PATH, z. B. BASE_PATH=/tagplay-web/ npm run build. Veroeffentlichung: .github/workflows/pages.yml (Details: docs/ai-agents/12-release-and-device-check.md)
 - Config-Sync einzeln: npm run sync:config (validiert config/*.json und erzeugt src/generated/project-config.json; laeuft automatisch vor dev, build, typecheck und test:unit sowie als Vite-Plugin)
 - Dev-Server: npm run dev (http://localhost:5173, fuer echte Web-NFC-Tests: adb reverse tcp:5173 tcp:5173)
 

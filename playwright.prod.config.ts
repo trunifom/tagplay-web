@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { normalizeBasePath } from './src/pwa/base-path';
 
 /**
  * Browser tests against the production build (P1-09): service worker, offline start, installability.
@@ -20,7 +21,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run build && npx vite preview --port 4173 --strictPort',
-    url: 'http://localhost:4173',
+    url: `http://localhost:4173${normalizeBasePath(process.env['BASE_PATH'])}`,
     reuseExistingServer: false,
     timeout: 240_000,
   },

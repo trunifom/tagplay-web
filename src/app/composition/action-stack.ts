@@ -83,6 +83,7 @@ export function createActionStack(ctx: AppContext, media: MediaStack, input: Inp
   const shareController = new ShareController({
     mappings: services.mappings,
     isEnabled: () => config().pwa.share.enabled,
+    basePath: import.meta.env.BASE_URL,
   });
 
   const webhookController = new WebhookController({
