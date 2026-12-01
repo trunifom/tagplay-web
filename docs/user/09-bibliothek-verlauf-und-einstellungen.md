@@ -7,7 +7,7 @@ Der Erweiterte Modus hat vier Bereiche in der Leiste am unteren Rand. Die Wahl w
 2. Die Karte zeigt "Neuer Tag erkannt". Tippe auf **Jetzt zuordnen** - auch wenn der Tag schon wieder weg ist.
 3. Waehle, was der Tag tun soll:
    - **YouTube / YouTube Music Link**: Link einfuegen. Tracking-Anhaengsel werden entfernt.
-   - **Lokale Datei**: "Medienordner durchsuchen" und eine Datei waehlen (vorher unter "Einstellungen & Daten" einen Medienordner hinzufuegen).
+   - **Lokale Datei**: "Medienordner durchsuchen" und eine Datei waehlen (vorher unter "Einstellungen & Daten" -> Karte "Medienordner" -> "Medienordner waehlen" einen Ordner hinzufuegen). Ist noch kein Ordner gewaehlt, bleibt die Liste leer und der Dialog sagt dir, was zu tun ist. Fehlt der Knopf "Medienordner waehlen" ganz, kann dein Browser keine Ordner auswaehlen (noetig: Chrome ab Version 132); dann geht nur ein YouTube-Link.
    - **Lokaler Ordner als Playlist**: einen Ordner mit Audiodateien waehlen.
    - **Schlummer-Timer**, **Wiedergabe steuern** oder **Admin-Karte**.
 4. Optional einen Namen eingeben (sonst wird einer aus Datei oder Link gebildet) und **Zuordnen** tippen.

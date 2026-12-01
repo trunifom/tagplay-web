@@ -61,6 +61,7 @@ export function createLibraryViews(
       currentLabel: existing?.label,
       currentSummary: existing ? actionSummary(existing.action) : undefined,
       browse: () => media.mediaController.browse(),
+      pickerSupported: () => media.mediaController.isPickerSupported(),
       fileAction: (path, kind) => media.mediaController.fileAction(path, kind),
       folderAction: (path) => media.mediaController.folderAction(path),
       youtubeAction,

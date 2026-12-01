@@ -791,9 +791,8 @@ describe('MediaController: browsing and building actions (assign dialog)', () =>
   it('returns the access error when no folder can be read, and an error without folders', async () => {
     const blocked = build({ roots: [rootHandle({}, 'Alt', 'denied', 'denied')] });
     expect(errorCode(await blocked.controller.browse())).toBe('ERR_MEDIA_PERMISSION_REVOKED');
-    expect(errorCode(await build({ roots: [] }).controller.browse())).toBe(
-      'ERR_MEDIA_FILE_NOT_FOUND',
-    );
+    // no folder at all is an empty list (the dialog explains how to add one), not a "file not found" error
+    expect(unwrap(await build({ roots: [] }).controller.browse())).toEqual([]);
   });
 
   it('reports a failing folder list', async () => {

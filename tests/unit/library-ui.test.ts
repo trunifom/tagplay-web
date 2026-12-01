@@ -416,6 +416,22 @@ describe('assign dialog', () => {
     expect(root.textContent).toContain('unvollständig');
   });
 
+  it('without any media folder the empty list explains how to add one (no error), and says so when the browser cannot pick folders', async () => {
+    browse.mockResolvedValue(ok([]));
+    open({ pickerSupported: () => true });
+    chooseType('file');
+    button(root, 'Medienordner durchsuchen')?.click();
+    await flush();
+    expect(root.querySelector<HTMLElement>('[role=alert]')?.hidden).toBe(true);
+    expect(root.textContent).toContain('„Einstellungen & Daten“');
+    root.replaceChildren();
+    open({ pickerSupported: () => false });
+    chooseType('file');
+    button(root, 'Medienordner durchsuchen')?.click();
+    await flush();
+    expect(root.textContent).toContain('Dieser Browser kann keine Ordner auswählen');
+  });
+
   it('says so when there is nothing to choose and shows access errors', async () => {
     browse.mockResolvedValue(ok([]));
     open();
@@ -423,6 +439,7 @@ describe('assign dialog', () => {
     button(root, 'Medienordner durchsuchen')?.click();
     await flush();
     expect(root.textContent).toContain('Keine abspielbaren Dateien');
+    expect(root.textContent).toContain('Medienordner');
     await submitForm();
     expect(alertText()?.textContent).toContain('zuerst eine Datei');
     browse.mockResolvedValue(err(createError('ERR_MEDIA_PERMISSION_REVOKED')));

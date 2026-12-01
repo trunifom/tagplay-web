@@ -27,6 +27,12 @@
 | Button "Medienordner waehlen" fehlt | Dein Browser kann keine Ordner auswaehlen. Nutze Chrome ab Version 132. |
 | Musik stoppt bei ausgeschaltetem Bildschirm | Browser-/Geraeteeinstellung: Akku-Optimierung fuer Chrome/TagPlay ausschalten. Lokale Dateien laufen am zuverlaessigsten. |
 
+## Lokale Dateien: "Medienordner durchsuchen" findet nichts
+| Meldung | Was zu tun ist |
+| --- | --- |
+| "Keine abspielbaren Dateien gefunden ... noch kein Medienordner gewaehlt" | Unter **Einstellungen & Daten** -> **Medienordner** -> **Medienordner waehlen** einen Ordner mit Musik auswaehlen und den Zugriff erlauben. Danach im Zuordnen-Dialog erneut "Medienordner durchsuchen". |
+| "Dieser Browser kann keine Ordner auswaehlen" | Chrome ab Version 132 auf Android (oder ein Computer) nutzen; sonst nur YouTube-Links zuordnen. |
+
 ## Mehrfach-Scan
 Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie lange gewartet wird, stellst du bei "Entprellzeit" ein (Standard 2 Sekunden). Was beim erneuten Scan desselben Tags passiert (ignorieren, Pause umschalten, neu starten), legt "Gleicher Tag erneut" fest. Siehe [06-einstellungen-referenz.md](06-einstellungen-referenz.md).
 

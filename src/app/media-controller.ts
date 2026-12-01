@@ -176,14 +176,13 @@ export class MediaController {
   /**
    * Lists the playable files and folders of every remembered media folder. Must be called from a click
    * (a folder may need its permission renewed). Folders that cannot be read are skipped; only when none
-   * can be read the first (most actionable) error is returned.
+   * can be read the first (most actionable) error is returned. Without any media folder the list is simply
+   * empty (the assign dialog then explains how to add one) - it is not a "file not found" error.
    */
   async browse(): Promise<Result<MediaChoice[]>> {
     const rows = await this.deps.roots.list();
     if (!rows.ok) return rows;
-    if (rows.value.length === 0) {
-      return err(createError('ERR_MEDIA_FILE_NOT_FOUND', 'no media folder has been chosen yet'));
-    }
+    if (rows.value.length === 0) return ok([]);
     const settings = this.deps.getSettings();
     const choices: MediaChoice[] = [];
     let firstError: TagPlayError | null = null;

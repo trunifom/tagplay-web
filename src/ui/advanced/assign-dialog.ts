@@ -20,8 +20,10 @@ export interface AssignDialogDeps {
   currentLabel?: string;
   /** What the tag does now (reprogram mode shows it, so the user knows what gets replaced). */
   currentSummary?: string;
-  /** Scans the media folders (from a click, may ask for permission). */
+  /** Scans the media folders (from a click, may ask for permission). An empty list means: no folder or no files. */
   browse(): Promise<Result<MediaChoice[]>>;
+  /** False when the browser cannot pick folders at all (then the empty list says so). Default: true. */
+  pickerSupported?: () => boolean;
   fileAction(relativePath: string, kind: 'audio' | 'video'): Promise<Result<TagAction>>;
   folderAction(relativeFolderPath: string): TagAction;
   /** Turns a pasted YouTube / YouTube Music link into an action (or a friendly error). */
@@ -192,7 +194,9 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
         }
       }
       if (options.length === 0) {
-        status.textContent = T.noMedia;
+        const noFolderAtAll = list.length === 0;
+        status.textContent =
+          noFolderAtAll && deps.pickerSupported?.() === false ? T.pickerUnsupported : T.noMedia;
         select.hidden = true;
         chosen = null;
         return;

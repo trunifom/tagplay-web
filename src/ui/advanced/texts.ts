@@ -246,7 +246,9 @@ export const ASSIGN_TEXT = localized(
     loadMedia: 'Medienordner durchsuchen',
     loading: 'Suche läuft …',
     noMedia:
-      'Keine abspielbaren Dateien gefunden. Medienordner unter „Einstellungen & Daten“ hinzufügen.',
+      'Keine abspielbaren Dateien gefunden. Falls noch kein Medienordner gewählt ist: unter „Einstellungen & Daten“ → „Medienordner“ einen Ordner hinzufügen.',
+    pickerUnsupported:
+      'Dieser Browser kann keine Ordner auswählen, deshalb sind lokale Dateien hier nicht möglich. Nutze Chrome ab Version 132 auf Android (oder einen Computer) oder ordne einen YouTube-Link zu.',
     truncated: 'Der Ordner ist sehr groß, die Liste ist unvollständig.',
     rootFolder: '(Hauptordner)',
     minutes: 'Dauer in Minuten',
@@ -302,7 +304,10 @@ export const ASSIGN_TEXT = localized(
     chooseFolder: 'Folder',
     loadMedia: 'Search media folders',
     loading: 'Searching …',
-    noMedia: 'No playable files found. Add a media folder under “Settings & Data”.',
+    noMedia:
+      'No playable files found. If no media folder is chosen yet: add one under “Settings & Data” → “Media folders”.',
+    pickerUnsupported:
+      'This browser cannot pick folders, so local files are not possible here. Use Chrome 132 or later on Android (or a computer), or assign a YouTube link.',
     truncated: 'The folder is very large, the list is incomplete.',
     rootFolder: '(Main folder)',
     minutes: 'Duration in minutes',
