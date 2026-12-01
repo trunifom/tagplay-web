@@ -66,7 +66,7 @@ Unterstuetzte Endungen (einstellbar): Audio mp3, m4a, m4b (Hoerbuecher), aac, og
 ### Wiedergabe pro Tag einstellen (Wiederholen und Zufall)
 In den Einstellungen legst du **allgemeine Standardwerte** fest (Gruppe "Web-App": "Wiederholen", "Zufallswiedergabe"). **Jeder einzelne Tag** kann davon abweichen, z. B. ein Lieblingslied endlos wiederholen, waehrend alles andere nur einmal laeuft:
 1. Bibliothek -> beim Tag **Bearbeiten** (oder beim Zuordnen eines neuen Tags).
-2. Im Block **Wiedergabe-Optionen** waehlen:
+2. Den Bereich **3 · Wiedergabe - erweitert** antippen (er klappt auf; hat der Tag schon eigene Werte, ist er von selbst offen und die Kopfzeile nennt "N eigene" sowie in einer Zeile, was eingestellt ist). Ein graues **(i)** neben der Bezeichnung erklaert das Feld mit einem Beispiel. **Alles auf Standard** setzt den Bereich zurueck. Waehlen:
    - **Wiederholen:** *Standard* (folgt der allgemeinen Einstellung; die Auswahl nennt sie, z. B. "Standard (aktuell: aus)") - bei einer Datei: *Einmal abspielen* oder *Endlos wiederholen*; bei einem Ordner: *Nach dem letzten Titel stoppen*, *Jeden Titel endlos wiederholen* oder *Ganze Playlist endlos wiederholen*.
    - **Reihenfolge** (nur Ordner): *Standard*, *Zufaellige Reihenfolge* oder *Immer der Reihe nach* (gilt auch dann, wenn allgemein Zufall an ist).
 3. **Speichern.** Die Aktion (Datei/Ordner) bleibt dabei unveraendert; es muss nichts neu eingerichtet werden.

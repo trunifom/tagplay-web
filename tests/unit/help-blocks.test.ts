@@ -6,6 +6,7 @@ import {
   createDisclosure,
   createHelpToggle,
   helpField,
+  stepSection,
   uniqueId,
 } from '../../src/ui/shared/help';
 
@@ -112,6 +113,15 @@ describe('disclosure', () => {
     const disclosure = createDisclosure('T');
     disclosure.setCount(2);
     expect(disclosure.element.textContent).toContain('2 custom');
+  });
+});
+
+describe('step section', () => {
+  it('numbers the step in a heading and holds the content', () => {
+    const step = stepSection(2, 'Aussehen');
+    step.body.append('Inhalt');
+    expect(step.element.querySelector('h3')?.textContent).toBe('2 · Aussehen');
+    expect(step.element.textContent).toContain('Inhalt');
   });
 });
 

@@ -14,6 +14,7 @@ import {
 import type { LibraryFilter, LibrarySort } from '../../domain/library/filter';
 import type { Result } from '../../domain/result';
 import { STYLE, coverImage, el, shortTagKey } from '../shared/dom';
+import { stepSection } from '../shared/help';
 import { messageForError } from '../shared/strings';
 import { renderPlaybackOptions } from './playback-options';
 import type { GeneralPlayback } from './playback-options';
@@ -333,7 +334,6 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
       'flex flex-col gap-1 rounded-xl border border-[var(--tp-text-secondary)]/40 p-3',
     );
     actionBox.append(
-      el('span', 'text-sm font-bold', E.actionTitle),
       el('span', 'font-semibold', `${badge.icon} ${T.badges[badge.key as keyof typeof T.badges]}`),
       el('span', `break-all ${STYLE.subtle}`, actionSummary(mapping.action)),
       el('span', STYLE.subtle, `${E.tagLabel}: ${shortTagKey(mapping.tagKey)}`),
@@ -355,6 +355,7 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
             folder: mapping.action.type === 'local_folder_playlist',
             initial: initialOptions,
             general: deps.getGeneralPlayback(),
+            title: `3 · ${P.title}`,
           })
         : null;
 
@@ -480,15 +481,22 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
       coverRemove,
       el('span', STYLE.subtle, E.coverHint),
     );
-    form.append(
-      heading,
+    // Three numbered steps: what the tag does, how it looks, how it plays (advanced, collapsible).
+    const stepWhat = stepSection(1, E.actionTitle);
+    stepWhat.body.append(actionBox);
+    const stepLook = stepSection(2, E.stepLook);
+    stepLook.body.append(
       labelField,
-      actionBox,
-      ...(optionsField === null ? [] : [optionsField.element]),
       enabledLabel,
       iconField,
       colorField,
       ...(deps.covers === undefined ? [] : [coverBox]),
+    );
+    form.append(
+      heading,
+      stepWhat.element,
+      stepLook.element,
+      ...(optionsField === null ? [] : [optionsField.element]),
       message,
       row,
     );

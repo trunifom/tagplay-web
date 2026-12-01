@@ -185,6 +185,7 @@ export const EDIT_TEXT = localized(
     coverNone: 'Kein Bild',
     coverFailed: 'Das Bild konnte nicht verwendet werden.',
     actionTitle: 'Was macht dieser Tag?',
+    stepLook: 'Name und Aussehen',
     changeAction: 'Anderes zuordnen …',
     tagLabel: 'Tag',
     save: 'Speichern',
@@ -207,6 +208,7 @@ export const EDIT_TEXT = localized(
     coverNone: 'No image',
     coverFailed: 'The image could not be used.',
     actionTitle: 'What does this tag do?',
+    stepLook: 'Name and look',
     changeAction: 'Assign something else …',
     tagLabel: 'Tag',
     save: 'Save',
@@ -217,11 +219,20 @@ export const EDIT_TEXT = localized(
 /** Per-tag playback options (repeat, random order) in the edit and assign dialogs. */
 export const PLAY_OPTIONS_TEXT = localized(
   {
-    title: 'Wiedergabe-Optionen',
+    title: 'Wiedergabe – erweitert',
     intro:
-      'Diese Optionen gelten nur für diesen Tag. „Standard“ übernimmt die allgemeine Einstellung (unter „Einstellungen & Daten“).',
+      'Gilt nur für diesen Tag. „Standard“ übernimmt die allgemeine Einstellung (Tab „Einstellungen“).',
     repeat: 'Wiederholen',
     shuffle: 'Reihenfolge',
+    resetAll: 'Alles auf Standard',
+    summaryDefault: 'Standard',
+    summaryRepeatFile: { off: 'einmal', one: 'endlos', all: 'endlos' },
+    summaryRepeatFolder: { off: 'einmal', one: 'Titel endlos', all: 'Playlist endlos' },
+    summaryShuffle: { on: 'zufällig', off: 'der Reihe nach' },
+    repeatHelpFile:
+      'Soll der Titel nach dem Ende wieder von vorn beginnen? Beispiel: ein Einschlaflied endlos.',
+    repeatHelpFolder:
+      'Was passiert nach dem letzten Titel? Beispiel: „Ganze Playlist endlos“ spielt den Ordner immer wieder von vorn.',
     generalRepeat: { off: 'aus', one: 'ein Titel', all: 'ganze Playlist' },
     generalRepeatFile: { off: 'aus', one: 'endlos', all: 'endlos' },
     generalShuffle: { on: 'zufällig', off: 'der Reihe nach' },
@@ -244,11 +255,19 @@ export const PLAY_OPTIONS_TEXT = localized(
     badgeShuffle: { on: '🔀 Zufall', off: '➡ Reihenfolge' },
   } as const,
   {
-    title: 'Playback options',
-    intro:
-      'These options only apply to this tag. “Default” follows the general setting (under “Settings & Data”).',
+    title: 'Playback – advanced',
+    intro: 'Only applies to this tag. “Default” follows the general setting (“Settings” tab).',
     repeat: 'Repeat',
     shuffle: 'Order',
+    resetAll: 'Reset all to default',
+    summaryDefault: 'default',
+    summaryRepeatFile: { off: 'once', one: 'endless', all: 'endless' },
+    summaryRepeatFolder: { off: 'once', one: 'track endless', all: 'playlist endless' },
+    summaryShuffle: { on: 'random', off: 'in order' },
+    repeatHelpFile:
+      'Should the track start over after it ends? Example: a lullaby on endless repeat.',
+    repeatHelpFolder:
+      'What happens after the last track? Example: “Repeat the whole playlist endlessly” plays the folder over and over.',
     generalRepeat: { off: 'off', one: 'one track', all: 'whole playlist' },
     generalRepeatFile: { off: 'off', one: 'endless', all: 'endless' },
     generalShuffle: { on: 'random', off: 'in order' },
@@ -273,6 +292,8 @@ export const ASSIGN_TEXT = localized(
     titleNew: 'Tag zuordnen',
     titleRelink: 'Neu verknüpfen',
     titleReprogram: 'Tag neu programmieren',
+    stepAction: 'Aktion wählen',
+    stepName: 'Name',
     currentAction: (summary: string): string => `Bisher: ${summary}`,
     labelHintReprogram: 'Leer lassen: der bisherige Name bleibt.',
     reprogrammed: (label: string): string => `„${label}“ wurde neu programmiert.`,
@@ -335,6 +356,8 @@ export const ASSIGN_TEXT = localized(
     titleNew: 'Assign tag',
     titleRelink: 'Relink',
     titleReprogram: 'Reprogram tag',
+    stepAction: 'Choose action',
+    stepName: 'Name',
     currentAction: (summary: string): string => `Currently: ${summary}`,
     labelHintReprogram: 'Leave empty: the current name stays.',
     tag: 'Tag',

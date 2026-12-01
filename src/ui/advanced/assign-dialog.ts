@@ -10,10 +10,11 @@ import type { TagPlayError } from '../../domain/errors';
 import type { Result } from '../../domain/result';
 import { youtubeUrlOf } from '../../domain/youtube/action-url';
 import { STYLE, el, shortTagKey } from '../shared/dom';
+import { stepSection } from '../shared/help';
 import { messageForError } from '../shared/strings';
 import { renderPlaybackOptions } from './playback-options';
 import type { GeneralPlayback, PlaybackOptionsField } from './playback-options';
-import { ASSIGN_TEXT as T } from './texts';
+import { ASSIGN_TEXT as T, PLAY_OPTIONS_TEXT as P } from './texts';
 
 type AssignType = keyof typeof T.types;
 
@@ -175,13 +176,22 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
   const actions = el('div', 'flex flex-wrap justify-end gap-2');
   actions.append(cancel, save);
 
+  // Numbered steps: choose the action, (name), advanced playback options. Relinking has no name step.
+  const stepAction = stepSection(1, T.stepAction);
+  stepAction.body.append(typeField, form);
+  const stepName = relink ? null : stepSection(2, T.stepName);
+  stepName?.body.append(labelField);
+  /** Where the playback options of a file/folder form are drawn (after the name, as the last step). */
+  const optionsSlot = el('div');
+  const optionsStep = relink ? 2 : 3;
+
   card.append(
     title,
     tagInfo,
     nowInfo,
-    ...(relink ? [] : [labelField]),
-    typeField,
-    form,
+    stepAction.element,
+    ...(stepName === null ? [] : [stepName.element]),
+    optionsSlot,
     message,
     actions,
   );
@@ -244,8 +254,9 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
         folder: kind === 'folder',
         initial,
         general: deps.getGeneralPlayback(),
+        title: `${optionsStep} · ${P.title}`,
       });
-      form.append(optionsField.element);
+      optionsSlot.append(optionsField.element);
     }
 
     const fill = (list: MediaChoice[]): void => {
@@ -372,6 +383,7 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
     suggestedTitle = '';
     labelInput.placeholder = '';
     form.replaceChildren();
+    optionsSlot.replaceChildren();
     message.hidden = true;
     urlInput = minutesInput = finishBox = null;
     commandSelect = null;

@@ -143,6 +143,24 @@ export function createDisclosure(title: string): Disclosure {
   };
 }
 
+export interface StepSection {
+  element: HTMLElement;
+  /** Put the content of the step here. */
+  body: HTMLElement;
+}
+
+/**
+ * One numbered step of a dialog ("1 · What is played"). The numbers give long forms a clear thread: every dialog
+ * reads top to bottom as a short sequence. The heading is a real `<h3>` so assistive technology can jump to it.
+ */
+export function stepSection(step: number, title: string): StepSection {
+  const element = el('section', 'flex flex-col gap-3');
+  element.append(el('h3', 'text-base font-bold', `${step} · ${title}`));
+  const body = el('div', 'flex flex-col gap-3');
+  element.append(body);
+  return { element, body };
+}
+
 /** A row of small read-only chips (e.g. "endless · random"); empty input gives an empty row. */
 export function chipRow(texts: readonly string[]): HTMLElement {
   const row = el('div', 'flex flex-wrap items-center gap-2');

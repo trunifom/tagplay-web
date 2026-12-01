@@ -259,16 +259,88 @@ describe('playback options block (UI)', () => {
     expect(field.read()).toEqual({ repeat: 'all', shuffle: 'on' });
     (shuffle as HTMLSelectElement).value = 'off';
     expect(field.read().shuffle).toBe('off');
-    expect(field.element.textContent).toContain('Wiedergabe-Optionen');
+    expect(field.element.textContent).toContain('Wiedergabe – erweitert');
   });
 
-  it('is a labelled group so a screen reader announces it', () => {
+  it('is a collapsible section named by its heading; closed while nothing deviates', () => {
     const field = renderPlaybackOptions({
       folder: true,
       initial: { repeat: null, shuffle: 'default' },
       general,
     });
-    expect(field.element.tagName).toBe('FIELDSET');
-    expect(field.element.querySelector('legend')?.textContent).toBe('Wiedergabe-Optionen');
+    const details = field.element as HTMLDetailsElement;
+    expect(details.tagName).toBe('DETAILS');
+    expect(details.open).toBe(false);
+    expect(details.querySelector('summary')?.textContent).toContain('Wiedergabe – erweitert');
+  });
+
+  it('summarises the state in the closed header and counts what deviates', () => {
+    const field = renderPlaybackOptions({
+      folder: true,
+      initial: { repeat: null, shuffle: 'default' },
+      general,
+      title: '3 · Wiedergabe – erweitert',
+    });
+    document.body.append(field.element);
+    const summary = field.element.querySelector('summary') as HTMLElement;
+    expect(summary.textContent).toContain('3 · Wiedergabe – erweitert');
+    expect(summary.textContent).toContain('Wiederholen: Standard · Reihenfolge: Standard');
+    expect(summary.textContent).not.toContain('eigene');
+
+    const [repeat, shuffle] = selects(field.element);
+    (repeat as HTMLSelectElement).value = 'all';
+    (shuffle as HTMLSelectElement).value = 'on';
+    field.element.querySelector('div')?.dispatchEvent(new Event('change', { bubbles: true }));
+    (repeat as HTMLSelectElement).dispatchEvent(new Event('change', { bubbles: true }));
+    expect(summary.textContent).toContain('Wiederholen: Playlist endlos · Reihenfolge: zufällig');
+    expect(summary.textContent).toContain('2 eigene');
+  });
+
+  it('opens by itself when the tag deviates and resets everything to "Standard"', () => {
+    const field = renderPlaybackOptions({
+      folder: true,
+      initial: { repeat: 'one', shuffle: 'off' },
+      general,
+    });
+    document.body.append(field.element);
+    const details = field.element as HTMLDetailsElement;
+    expect(details.open).toBe(true);
+    expect(details.querySelector('summary')?.textContent).toContain(
+      'Wiederholen: Titel endlos · Reihenfolge: der Reihe nach',
+    );
+    const reset = [...field.element.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Alles auf Standard',
+    ) as HTMLButtonElement;
+    expect(reset.hidden).toBe(false);
+    reset.click();
+    expect(field.read()).toEqual({ repeat: null, shuffle: 'default' });
+    expect(details.querySelector('summary')?.textContent).not.toContain('eigene');
+    expect(reset.hidden).toBe(true);
+  });
+
+  it('explains each field behind an (i) button', () => {
+    const field = renderPlaybackOptions({
+      folder: true,
+      initial: { repeat: null, shuffle: 'default' },
+      general,
+    });
+    document.body.append(field.element);
+    const infos = [...field.element.querySelectorAll('button[aria-expanded]')] as HTMLElement[];
+    expect(infos.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Hilfe: Wiederholen',
+      'Hilfe: Reihenfolge',
+    ]);
+    infos[0]?.click();
+    expect(field.element.textContent).toContain('Beispiel: „Ganze Playlist endlos“');
+  });
+
+  it('shows the file wording for a single file', () => {
+    const field = renderPlaybackOptions({
+      folder: false,
+      initial: { repeat: 'one', shuffle: 'default' },
+      general,
+    });
+    expect(field.element.querySelector('summary')?.textContent).toContain('Wiederholen: endlos');
+    expect(field.element.querySelectorAll('button[aria-expanded]')).toHaveLength(1);
   });
 });

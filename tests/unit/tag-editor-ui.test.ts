@@ -91,7 +91,9 @@ describe('library: edit dialog', () => {
     await mount();
     await open('Pumuckl');
     const text = dialogRoot.textContent ?? '';
-    expect(text).toContain('Was macht dieser Tag?');
+    expect(text).toContain('1 · Was macht dieser Tag?');
+    expect(text).toContain('2 · Name und Aussehen');
+    expect(text).toContain('3 · Wiedergabe – erweitert');
     expect(text).toContain('Ordner');
     expect(text).toContain('Hoerspiele/Pumuckl');
     expect(text).toContain('Tag:');
@@ -100,8 +102,8 @@ describe('library: edit dialog', () => {
   it('offers repeat and random order for a folder, preselected, and sends only a change', async () => {
     await mount();
     await open('Pumuckl');
-    expect(dialogRoot.textContent).toContain('Wiedergabe-Optionen');
-    const [repeat, shuffle] = selects();
+    expect(dialogRoot.textContent).toContain('Wiedergabe – erweitert');
+    const [repeat, shuffle] = selects().slice(-2);
     expect(repeat?.value).toBe(''); // default
     expect(shuffle?.value).toBe('default');
     // a plain rename does not touch the action
@@ -113,7 +115,7 @@ describe('library: edit dialog', () => {
   it('sends the chosen options when they changed', async () => {
     await mount();
     await open('Pumuckl');
-    const options = selects().slice(0, 2);
+    const options = selects().slice(-2);
     (options[0] as HTMLSelectElement).value = 'all';
     (options[1] as HTMLSelectElement).value = 'on';
     dialogRoot.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
@@ -124,7 +126,7 @@ describe('library: edit dialog', () => {
   it('a single file offers only the repeat choice and shows the stored one', async () => {
     await mount();
     await open('Tanz');
-    const options = selects().slice(0, 1);
+    const options = selects().slice(-1);
     expect(options[0]?.value).toBe('one');
     expect(dialogRoot.textContent).not.toContain('Zufällige Reihenfolge');
   });
@@ -132,14 +134,14 @@ describe('library: edit dialog', () => {
   it('has no playback options for YouTube tags, but shows the link target', async () => {
     await mount();
     await open('Video');
-    expect(dialogRoot.textContent).not.toContain('Wiedergabe-Optionen');
+    expect(dialogRoot.textContent).not.toContain('Wiedergabe – erweitert');
     expect(dialogRoot.textContent).toContain('dQw4w9WgXcQ');
   });
 
   it('hides the options without the general settings dependency', async () => {
     await mount({ getGeneralPlayback: undefined });
     await open('Pumuckl');
-    expect(dialogRoot.textContent).not.toContain('Wiedergabe-Optionen');
+    expect(dialogRoot.textContent).not.toContain('Wiedergabe – erweitert');
   });
 
   it('"Assign something else" closes the editor and opens the reassign dialog', async () => {
@@ -233,6 +235,16 @@ describe('assign dialog: starts filled with the current action', () => {
     );
   });
 
+  it('is a short numbered sequence: action, name, advanced playback options', () => {
+    open(folder);
+    const headings = [...root.querySelectorAll('h3')].map((h) => h.textContent);
+    expect(headings).toEqual(['1 · Aktion wählen', '2 · Name']);
+    expect(root.querySelector('summary')?.textContent).toContain('3 · Wiedergabe – erweitert');
+    // the advanced block is the last part of the form (after the name)
+    const order = [...root.querySelectorAll('h3, details')].map((n) => n.tagName);
+    expect(order).toEqual(['H3', 'H3', 'DETAILS']);
+  });
+
   it('timer, control and webhook forms are pre-filled', () => {
     open({ type: 'modifier_sleep_timer', durationMinutes: 45, finishCurrentTrack: false });
     expect(typeSelect().value).toBe('sleep');
@@ -324,7 +336,7 @@ describe('assign dialog: starts filled with the current action', () => {
 
   it('without the general settings the options block is not offered', () => {
     open(folder, { getGeneralPlayback: undefined });
-    expect(root.textContent).not.toContain('Wiedergabe-Optionen');
+    expect(root.textContent).not.toContain('Wiedergabe – erweitert');
   });
 
   it('switching to another type shows its own empty form, not the old one', () => {
