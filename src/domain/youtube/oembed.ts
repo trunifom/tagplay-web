@@ -8,7 +8,7 @@ export interface OEmbedInfo {
   authorName: string | null;
 }
 
-export const OEMBED_ENDPOINT = 'https://www.youtube.com/oembed';
+const OEMBED_ENDPOINT = 'https://www.youtube.com/oembed';
 
 /**
  * The oEmbed request URL for a parsed link. Videos use the plain watch URL (also for YouTube Music: the

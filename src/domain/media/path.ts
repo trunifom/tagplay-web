@@ -3,7 +3,7 @@ import { err, ok } from '../result';
 import type { Result } from '../result';
 
 /** Separator used in stored relative paths (identical to the JSON v1 `relativePath` of both apps). */
-export const PATH_SEPARATOR = '/';
+const PATH_SEPARATOR = '/';
 
 /**
  * Builds a child path by plain concatenation: `parentPath + "/" + entry.name`.

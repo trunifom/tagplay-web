@@ -32,7 +32,7 @@ export interface ResizeOptions {
 }
 
 /** Files above this size are refused before they are decoded (a phone photo is 2-8 MB). */
-export const MAX_SOURCE_BYTES = 25 * 1024 * 1024;
+const MAX_SOURCE_BYTES = 25 * 1024 * 1024;
 const QUALITY_STEP = 0.2;
 const MIN_QUALITY = 0.3;
 

@@ -7,7 +7,7 @@ import { createError } from '../errors';
 import { err, ok } from '../result';
 import type { Result } from '../result';
 import { PLAYLIST_ID_PATTERN, VIDEO_ID_PATTERN } from './url-parser';
-import type { ParsedYouTubeUrl, YouTubeService } from './url-parser';
+import type { YouTubeService } from './url-parser';
 
 /** What to open: a video, a playlist or a video inside a playlist. */
 export interface YouTubeTarget {
@@ -65,16 +65,6 @@ export function targetFromAction(
         startSeconds: null,
       };
   }
-}
-
-/** Converts a parsed (shared) link into a target. */
-export function targetFromParsed(parsed: ParsedYouTubeUrl): YouTubeTarget {
-  return {
-    service: parsed.service,
-    videoId: parsed.videoId,
-    playlistId: parsed.playlistId,
-    startSeconds: parsed.startSeconds,
-  };
 }
 
 /** Path and query for a target, e.g. `/watch?v=ID&list=PL&t=90`. IDs are re-validated here (defence in depth). */

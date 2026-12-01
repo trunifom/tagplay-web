@@ -4,7 +4,6 @@ import {
   YOUTUBE_PACKAGES,
   buildYouTubeLink,
   targetFromAction,
-  targetFromParsed,
 } from '../../src/domain/youtube/intent';
 import type { YouTubeTarget } from '../../src/domain/youtube/intent';
 import {
@@ -12,7 +11,6 @@ import {
   isShareTargetPath,
   parseShareParams,
 } from '../../src/domain/youtube/share';
-import { parseYouTubeUrl } from '../../src/domain/youtube/url-parser';
 import { errorCode, unwrap } from './db-helper';
 
 const ID = 'dQw4w9WgXcQ';
@@ -135,11 +133,6 @@ describe('targets from actions and parsed links', () => {
         autoplayHint: true,
       }),
     ).toEqual(target({ videoId: null, playlistId: PL }));
-  });
-
-  it('maps a parsed link', () => {
-    const parsed = unwrap(parseYouTubeUrl(`https://youtu.be/${ID}?t=90&si=x`, ['https']));
-    expect(targetFromParsed(parsed)).toEqual(target({ startSeconds: 90 }));
   });
 });
 

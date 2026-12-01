@@ -19,8 +19,6 @@ const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 
 /** Longest accepted data URI (characters). A 256 px JPEG is about 20-40 kB, so this is generous but bounded. */
 export const MAX_COVER_DATA_URI_LENGTH = 200_000;
-/** Edge length (px) cover images are scaled down to before they are stored. */
-export const COVER_MAX_EDGE_PX = 256;
 
 const DATA_URI_PATTERN = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 

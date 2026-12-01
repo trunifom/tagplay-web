@@ -47,6 +47,7 @@
 - P1-09: JSON-v1-Export aus dem echten App-Ablauf (tests/e2e/backup-export.spec.ts) mit Schema-Validierung; Archiv docs/project-management/archiv (Sample fuer Phase 2).
 - P1-09: Realgeraete-Checkliste (docs/project-management/06-geraetetest-checkliste.md), `npm run verify:full`, Playbook 12.
 ### Changed
+- Aufraeumen: ungenutzter Code entfernt (`targetFromParsed` in `domain/youtube/intent.ts`, Konstante `COVER_MAX_EDGE_PX`); die Konstanten `MAX_SOURCE_BYTES`, `PATH_SEPARATOR`, `OEMBED_ENDPOINT` sind nicht mehr exportiert. Keine Verhaltensaenderung.
 - Bereichs-Zuruecksetzen: "Web-App" setzt jetzt die einzelnen `pwa.*`-Wurzeln zurueck (ohne `pwa.appearance`, das zu "Design & Bedienung" gehoert); neue `pwa`-Wurzeln muessen in genau einem Bereich stehen (catalog.test.ts prueft das).
 - Content Security Policy: `connect-src` erlaubt jetzt `https:` (jeder https-Server), weil ein Webhook ein frei gewaehlter Server sein kann. Bewusster Kompromiss, siehe Risiko R-18 und docs/architecture/05.
 - Webhook-Aktion: `method` ist jetzt auf GET und POST beschraenkt (Backup-Validierung).
