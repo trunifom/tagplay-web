@@ -732,6 +732,25 @@ describe('BackupService: undo the last import', () => {
     expect(await ctx.db.mappings.count()).toBe(1); // the import itself went through
   });
 
+  it('drops an OLDER copy when the new one cannot be stored (undo must not roll back past the import)', async () => {
+    unwrap(await service.importBackup(incomingText('first'), 'merge'));
+    expect(unwrap(await service.undoInfo())).not.toBeNull();
+    vi.spyOn(ctx.db.kv, 'bulkPut').mockRejectedValueOnce(new Error('quota'));
+    expect(
+      unwrap(await service.importBackup(incomingText('second'), 'overwrite')).undoAvailable,
+    ).toBe(false);
+    expect(unwrap(await service.undoInfo())).toBeNull();
+    expect(errorCode(await service.undoLastImport())).toBe('ERR_ACTION_UNAVAILABLE');
+  });
+
+  it('reports it when the older copy cannot be dropped either', async () => {
+    vi.spyOn(ctx.db.kv, 'bulkPut').mockRejectedValue(new Error('quota'));
+    vi.spyOn(ctx.db.kv, 'bulkDelete').mockRejectedValue(new Error('locked'));
+    const report = unwrap(await service.importBackup(incomingText(), 'merge'));
+    expect(report.undoAvailable).toBe(false);
+    expect(issues.filter((issue) => issue.code === 'ERR_STORAGE_UNAVAILABLE')).toHaveLength(2);
+  });
+
   it('treats a damaged copy as "nothing to undo" and reports storage failures', async () => {
     await ctx.db.kv.put({ key: 'backup.undo', value: { createdAt: 5 } });
     expect(errorCode(await service.undoLastImport())).toBe('ERR_ACTION_UNAVAILABLE');

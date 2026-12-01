@@ -83,16 +83,87 @@ describe('saveTextFile with the File System Access save dialog', () => {
     ).toBe('ERR_STORAGE_QUOTA_EXCEEDED');
   });
 
-  it('does not treat non-Error throw values as cancellation', async () => {
+  it('does not treat non-Error throw values as cancellation (falls back to a download)', async () => {
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
     const env = makeEnv({
       showSaveFilePicker: async () => {
         // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw 'AbortError';
       },
     });
+    expect(unwrap(await saveTextFile('a.json', '{}', 'application/json', env))).toBe('saved');
+    expect(click).toHaveBeenCalledTimes(1);
+    click.mockRestore();
+  });
+
+  it('falls back to the download link when the dialog cannot be opened (expired user gesture)', async () => {
+    const clicked: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clicked.push(this.download);
+    });
+    const env = makeEnv({
+      showSaveFilePicker: async () => {
+        throw new DOMException('must be handling a user gesture', 'SecurityError');
+      },
+    });
+    expect(unwrap(await saveTextFile('b.json', '{}', 'application/json', env))).toBe('saved');
+    expect(clicked).toEqual(['b.json']);
+    click.mockRestore();
+  });
+
+  it('aborts the stream when writing fails, so the file is not left locked', async () => {
+    const abort = vi.fn(async () => undefined);
+    const env = makeEnv({
+      showSaveFilePicker: async () => ({
+        createWritable: async () => ({
+          write: async () => {
+            throw new Error('disk full');
+          },
+          close: async () => undefined,
+          abort,
+        }),
+      }),
+    });
     expect(errorCode(await saveTextFile('a.json', '{}', 'application/json', env))).toBe(
       'ERR_STORAGE_UNAVAILABLE',
     );
+    expect(abort).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the original error when abort itself fails', async () => {
+    const env = makeEnv({
+      showSaveFilePicker: async () => ({
+        createWritable: async () => ({
+          write: async () => {
+            throw new DOMException('full', 'QuotaExceededError');
+          },
+          close: async () => undefined,
+          abort: async () => {
+            throw new Error('abort failed');
+          },
+        }),
+      }),
+    });
+    expect(errorCode(await saveTextFile('a.json', '{}', 'application/json', env))).toBe(
+      'ERR_STORAGE_QUOTA_EXCEEDED',
+    );
+  });
+
+  it('returns a typed error when the writable cannot be created', async () => {
+    const env = makeEnv({
+      showSaveFilePicker: async () => ({
+        createWritable: async () => {
+          throw new DOMException('denied', 'NotAllowedError');
+        },
+      }),
+    });
+    expect(await saveTextFile('a.json', '{}', 'application/json', env)).toMatchObject({
+      ok: false,
+    });
   });
 });
 

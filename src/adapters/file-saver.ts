@@ -6,6 +6,8 @@ import type { Result } from '../domain/result';
 export interface WritableLike {
   write(data: string): Promise<void>;
   close(): Promise<void>;
+  /** Discards the pending write and releases the file lock (FileSystemWritableFileStream.abort). */
+  abort?(): Promise<void>;
 }
 
 export interface SaveFileHandleLike {
@@ -45,10 +47,51 @@ const defaultDefer = (task: () => void): void => {
   setTimeout(task, 0);
 };
 
+/** Writes through a save-dialog handle; on any failure the stream is aborted so the file lock and swap file are released. */
+async function writeWithPicker(
+  handle: SaveFileHandleLike,
+  content: string,
+): Promise<Result<SaveOutcome>> {
+  const writable = await handle.createWritable();
+  try {
+    await writable.write(content);
+    await writable.close(); // mandatory flush to disk
+    return ok('saved');
+  } catch (error) {
+    // Best effort: a failed abort must not hide the original write error.
+    await writable.abort?.().catch(() => undefined);
+    return err(mapDomError(error, 'storage'));
+  }
+}
+
+/** Classic download through a temporary link (works everywhere, no dialog). */
+function downloadWithAnchor(
+  fileName: string,
+  content: string,
+  mimeType: string,
+  env: SaveFileEnv,
+): Result<SaveOutcome> {
+  const blob = new Blob([content], { type: mimeType });
+  const objectUrl = env.url.createObjectURL(blob);
+  const link = env.document.createElement('a');
+  link.href = objectUrl;
+  link.download = fileName;
+  env.document.body.append(link);
+  link.click();
+  link.remove();
+  (env.defer ?? defaultDefer)(() => {
+    env.url.revokeObjectURL(objectUrl);
+  });
+  return ok('saved');
+}
+
 /**
  * Saves text as a file. Prefers the File System Access save dialog; falls back to a download link.
- * - The writable stream is ALWAYS closed after writing: only `close()` flushes the data to disk.
+ * - The writable stream is ALWAYS closed after writing (only `close()` flushes the data to disk); when writing fails it
+ *   is aborted instead, so the file stays unlocked for a retry.
  * - Cancelling the dialog is not an error (`'cancelled'`).
+ * - If the dialog itself cannot be opened (e.g. SecurityError because the user gesture expired while the export was
+ *   prepared) the download link is used instead, so the export does not fail needlessly.
  * - Every other failure is returned as a typed error; the function never throws.
  */
 export async function saveTextFile(
@@ -59,28 +102,19 @@ export async function saveTextFile(
 ): Promise<Result<SaveOutcome>> {
   try {
     if (env.showSaveFilePicker !== undefined) {
-      const handle = await env.showSaveFilePicker({
-        suggestedName: fileName,
-        types: [{ description: 'TagPlay', accept: { [mimeType]: ['.json'] } }],
-      });
-      const writable = await handle.createWritable();
-      await writable.write(content);
-      await writable.close(); // mandatory flush to disk
-      return ok('saved');
+      let handle: SaveFileHandleLike | null = null;
+      try {
+        handle = await env.showSaveFilePicker({
+          suggestedName: fileName,
+          types: [{ description: 'TagPlay', accept: { [mimeType]: ['.json'] } }],
+        });
+      } catch (error) {
+        if (isAbortError(error)) return ok('cancelled');
+        // Dialog unavailable: fall through to the download link below.
+      }
+      if (handle !== null) return await writeWithPicker(handle, content);
     }
-
-    const blob = new Blob([content], { type: mimeType });
-    const objectUrl = env.url.createObjectURL(blob);
-    const link = env.document.createElement('a');
-    link.href = objectUrl;
-    link.download = fileName;
-    env.document.body.append(link);
-    link.click();
-    link.remove();
-    (env.defer ?? defaultDefer)(() => {
-      env.url.revokeObjectURL(objectUrl);
-    });
-    return ok('saved');
+    return downloadWithAnchor(fileName, content, mimeType, env);
   } catch (error) {
     // The user closing the save dialog throws AbortError - that is a normal outcome, not a failure.
     if (isAbortError(error)) return ok('cancelled');

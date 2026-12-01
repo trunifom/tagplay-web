@@ -383,6 +383,10 @@ export class BackupService {
     });
     if (!stored.ok) {
       this.deps.onIssue?.(stored.error);
+      // The new copy could not be written (e.g. quota). An older copy must not stay: "undo" would silently roll back
+      // past this import and lose it. Best effort - if this fails too, nothing more can be done.
+      const cleaned = await guard(() => db.kv.bulkDelete([KV_IMPORT_UNDO, KV_IMPORT_UNDO_INFO]));
+      if (!cleaned.ok) this.deps.onIssue?.(cleaned.error);
       return false;
     }
     return keep;

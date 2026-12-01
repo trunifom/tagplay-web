@@ -33,6 +33,8 @@
 - Medienzugriff-Assistent: Ein Hinweis (Verwaltung) bzw. ein grosser Knopf "Freigeben" (Kinderansicht) erneuert alle Medienordner mit einem Tipp, wenn Chrome die Berechtigung nach einem Neustart vergessen hat; prueft beim Start, beim Zurueckkehren zur App und nach einem Scan-Fehler.
 - Datenbank Schema v3: Tabellen `kv` (App-Zustand) und `covers` (Cover-Bilder); Upgrade von v2 ohne Datenverlust getestet.
 ### Fixed
+- Backup "Import rueckgaengig": Konnte die neue Sicherheitskopie nicht gespeichert werden (z. B. Speicher voll), blieb die Kopie des vorherigen Imports liegen; "rueckgaengig" haette dann still ueber den letzten Import hinaus zurueckgesetzt. Die alte Kopie wird jetzt in diesem Fall verworfen.
+- Datei-Export (`file-saver`): Schlug das Schreiben fehl, blieb der Schreibstrom offen und die Datei gesperrt (ein sofortiger zweiter Export konnte scheitern); der Strom wird jetzt abgebrochen (`abort`). Laesst sich der Speichern-Dialog nicht oeffnen (z. B. abgelaufene Nutzergeste), faellt der Export auf den Download-Link zurueck statt zu scheitern.
 - Zuordnen-Dialog: Die Status-Zeile unter dem Link-Feld hat jetzt reservierten Platz. Erscheint der Text beim Verlassen des Feldes, verschob sich der Knopf "Zuordnen" und ein Klick ging verloren (in WebKit reproduziert, durch den Browser-Test gefunden).
 - Nach einem Backup-Import wurde die Bibliothek nicht aktualisiert (`onChanged` war nicht verdrahtet).
 - main.ts aufgeteilt: src/app/composition/ (AppContext, Media-/Eingabe-/Aktions-Stack, Layout, Bibliotheks-Ansichten, Verwaltung, Kinderansicht); main.ts hat jetzt ca. 130 statt 660 Zeilen, Verhalten unveraendert (alle Tests und Browser-Tests gruen).
