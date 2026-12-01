@@ -38,8 +38,13 @@ export interface PlayTimeTrackerDeps {
 }
 
 const TICK_MS = 1000;
-/** A tick that arrives much later (sleeping tab) must not book hours of play. */
-const MAX_TICK_SECONDS = 5;
+/**
+ * Longest stretch one tick may book. A hidden tab or a locked screen makes the browser slow the timer down to about
+ * one tick per minute while the audio keeps playing; that time is real play time and must be counted (a smaller cap
+ * would let the daily limit be sat out with the screen off). A tick later than this (frozen tab, suspended device)
+ * still must not book hours.
+ */
+const MAX_TICK_SECONDS = 65;
 const SAVE_EVERY_SECONDS = 10;
 
 /**
@@ -157,7 +162,17 @@ export class PlayTimeTracker {
     if (this.unsavedSeconds > 0) void this.save();
   }
 
-  private tick(): void {
+  /**
+   * Books the time since the last tick and writes the counter. Call when the page is hidden or closed: a reload or a
+   * killed tab would otherwise lose up to ten seconds of play per cycle. Never throws; a storage failure is reported.
+   */
+  async flush(): Promise<void> {
+    if (this.timer !== null) this.book();
+    if (this.unsavedSeconds > 0) await this.save();
+  }
+
+  /** Adds the time since the previous booking (kids mode only). */
+  private book(): void {
     const nowMs = this.deps.nowMs();
     const elapsed = Math.min(MAX_TICK_SECONDS, Math.max(0, (nowMs - this.lastTickMs) / 1000));
     this.lastTickMs = nowMs;
@@ -165,6 +180,11 @@ export class PlayTimeTracker {
     this.rollDay();
     this.seconds += elapsed;
     this.unsavedSeconds += elapsed;
+  }
+
+  private tick(): void {
+    this.book();
+    if (!this.deps.isKidsMode()) return;
     if (this.unsavedSeconds >= SAVE_EVERY_SECONDS) void this.save();
     const reason = this.restReason();
     if (reason !== null) {
@@ -175,12 +195,14 @@ export class PlayTimeTracker {
   }
 
   private async save(): Promise<Result<void>> {
+    const pending = this.unsavedSeconds;
     this.unsavedSeconds = 0;
     const saved = await this.deps.kv.set(KV_PLAY_TIME, {
       date: this.day,
       seconds: Math.floor(this.seconds),
     });
     if (!saved.ok) {
+      this.unsavedSeconds += pending; // not written: try again with the next save
       this.deps.onIssue?.(saved.error);
       return saved;
     }

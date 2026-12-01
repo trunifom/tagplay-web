@@ -168,6 +168,8 @@ Webhooks sind nur nutzbar, wenn der Schalter "Webhooks" unter "Funktionen & Diag
 | Laengste Wartezeit (`pwa.webhooks.maxTimeoutMs`) | 10000 ms | 1000 bis 60000 |
 | Webhooks im Kindermodus (`pwa.webhooks.allowInKidsMode`) | aus | an/aus |
 
+Die Server-Liste prueft nur die Adresse des Tags. Antwortet ein erlaubter Server mit einer Weiterleitung, folgt der Browser ihr (technisch nicht anders moeglich, siehe Risiko R-18). Die Rueckfrage "Senden?" gilt nach 60 Sekunden ohne Antwort als "Nein", damit ein vergessener Dialog nicht alle weiteren Scans blockiert.
+
 ### Kindersicherung: Spielzeit und Ruhezeit (nur Web-App)
 Gilt nur im Kindermodus.
 

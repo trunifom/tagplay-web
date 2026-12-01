@@ -10,5 +10,5 @@
   5. **Moduswechsel nur ueber den ConfigStore** (`ui.mode`), der Admin-Tag nutzt denselben Weg ueber den `ParentalController`.
   6. **Kinderansicht als eigene Wurzel** (`src/ui/simple`): Symbole, Single-Tap, grosse Ziele aus Theme-Tokens, freundliche Fehler ohne Codes, Krabblermodus (Tasten `disabled`, NFC bleibt aktiv).
   7. **Playwright** fuer die Browser-Abnahme (Pixel-7-Profil, dev-Server), Komponententests weiter mit jsdom.
-- Konsequenzen: Fehlversuch-Zaehler leben nur im Speicher; die PIN schuetzt vor Kindern, nicht vor Angreifern (R-14). Web NFC braucht einen ersten Tipp (R-15).
+- Konsequenzen: Fehlversuch-Zaehler und Sperre werden im Key-Value-Speicher abgelegt (ueberleben Neuladen; ergaenzt nach dem Code-Review); die PIN schuetzt vor Kindern, nicht vor Angreifern (R-14). Web NFC braucht einen ersten Tipp (R-15).
 - Verworfen: PIN im Klartext oder mit schnellem Hash (zu schwach); Sperre ueber Server oder Konto (Local-First); Moduswechsel per eigenem Zustand ausserhalb des ConfigStore (kein Live-Update, kein Profil); Kiosk per Fullscreen-API allein (umgehbar, Verhalten uneinheitlich).

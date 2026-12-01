@@ -155,12 +155,59 @@ describe('PlayTimeTracker', () => {
     expect(tracker.status().usedSeconds).toBe(0);
   });
 
-  it('does not book a long gap as play time (sleeping tab)', async () => {
+  it('does not book a very long gap as play time (frozen tab)', async () => {
     const tracker = make();
     await tracker.init();
     listener(state('playing'));
     tick(3600);
-    expect(tracker.status().usedSeconds).toBe(5);
+    expect(tracker.status().usedSeconds).toBe(65);
+  });
+
+  it('books a throttled background timer in full (one tick a minute while the audio keeps playing)', async () => {
+    const tracker = make();
+    await tracker.init();
+    listener(state('playing'));
+    for (let i = 0; i < 5; i += 1) tick(60);
+    expect(tracker.status().usedSeconds).toBe(300);
+  });
+
+  it('flush books the time since the last tick and writes the counter at once', async () => {
+    const tracker = make();
+    await tracker.init();
+    listener(state('playing'));
+    tick(3);
+    nowMs += 4000; // 4 s since the last tick, the page is being hidden
+    await tracker.flush();
+    expect(set).toHaveBeenLastCalledWith(KV_PLAY_TIME, { date: localDateKey(clock), seconds: 7 });
+    set.mockClear();
+    await tracker.flush(); // nothing new
+    expect(set).not.toHaveBeenCalled();
+  });
+
+  it('flush does nothing while nothing is playing and counts nothing outside the kids mode', async () => {
+    const tracker = make();
+    await tracker.init();
+    await tracker.flush();
+    expect(set).not.toHaveBeenCalled();
+    kidsMode = false;
+    listener(state('playing'));
+    nowMs += 4000;
+    await tracker.flush();
+    expect(tracker.status().usedSeconds).toBe(0);
+  });
+
+  it('a save that failed is retried with the next save, the seconds are not lost', async () => {
+    const tracker = make();
+    await tracker.init();
+    listener(state('playing'));
+    set.mockResolvedValueOnce(err(createError('ERR_STORAGE_UNAVAILABLE')));
+    for (let i = 0; i < 10; i += 1) tick(1); // the 10th second triggers the failing save
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(onIssue).toHaveBeenCalledTimes(1);
+    tick(1);
+    await tracker.flush(); // the 10 unsaved seconds are still pending
+    expect(set).toHaveBeenLastCalledWith(KV_PLAY_TIME, { date: localDateKey(clock), seconds: 11 });
   });
 
   it('stops playback that starts during quiet hours or with an empty budget', async () => {

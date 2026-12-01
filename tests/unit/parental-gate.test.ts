@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { Pbkdf2PinHasher } from '../../src/adapters/pin-hasher';
 import type { CryptoLike } from '../../src/adapters/pin-hasher';
 import { AttemptLimiter } from '../../src/domain/parental/attempt-limiter';
+import type { AttemptState, AttemptStore } from '../../src/domain/parental/attempt-limiter';
+import { createError } from '../../src/domain/errors';
+import type { TagPlayError } from '../../src/domain/errors';
+import { err, ok } from '../../src/domain/result';
 import { createMathChallenge, isCorrectAnswer } from '../../src/domain/parental/challenge';
 import { ParentalGate } from '../../src/domain/parental/gate';
 import type { GateChallenge, GateSettings } from '../../src/domain/parental/gate';
@@ -246,5 +250,200 @@ describe('Pbkdf2PinHasher: stored iteration counts are bounded', () => {
     expect(await hasher.verify('1234', 'pbkdf2-sha256$2000000000$AAAA$AAAA')).toBe(false);
     expect(await hasher.verify('1234', 'pbkdf2-sha256$1000001$AAAA$AAAA')).toBe(false);
     expect(performance.now() - started).toBeLessThan(500);
+  });
+});
+
+/** In-memory stand-in for the key-value table; `failLoad` / `failSave` simulate storage problems. */
+interface MemoryStore {
+  state: AttemptState | null;
+  failLoad: boolean;
+  failSave: boolean;
+  saves: number;
+  api: AttemptStore;
+}
+
+function memoryStore(initial: AttemptState | null = null): MemoryStore {
+  const store: MemoryStore = {
+    state: initial,
+    failLoad: false,
+    failSave: false,
+    saves: 0,
+    api: {
+      load: () =>
+        Promise.resolve(
+          store.failLoad ? err(createError('ERR_STORAGE_UNAVAILABLE')) : ok(store.state),
+        ),
+      save: (next: AttemptState) => {
+        store.saves += 1;
+        if (store.failSave) return Promise.resolve(err(createError('ERR_STORAGE_UNAVAILABLE')));
+        store.state = next;
+        return Promise.resolve(ok(undefined));
+      },
+    },
+  };
+  return store;
+}
+
+const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe('attempt limiter: state that survives a reload', () => {
+  const settings = () => ({ maxFailedAttempts: 3, lockoutSeconds: 30 });
+
+  it('stores the counter and the lock, and a new instance (page reload) continues with them', async () => {
+    const store = memoryStore();
+    let now = 1_000_000;
+    const first = new AttemptLimiter(settings, () => now, store.api);
+    await first.restore();
+    first.recordFailure();
+    first.recordFailure();
+    await flush();
+    expect(store.state).toEqual({ failures: 2, lockedUntilMs: 0 });
+
+    const second = new AttemptLimiter(settings, () => now, store.api); // reload
+    await second.restore();
+    expect(second.attemptsLeft()).toBe(1);
+    second.recordFailure(); // third wrong answer -> lock
+    await flush();
+    expect(second.lockedForMs()).toBe(30_000);
+
+    now += 10_000;
+    const third = new AttemptLimiter(settings, () => now, store.api); // reload during the lock
+    await third.restore();
+    expect(third.lockedForMs()).toBe(20_000);
+
+    now += 20_000;
+    const fourth = new AttemptLimiter(settings, () => now, store.api); // reload after the lock ended
+    await fourth.restore();
+    expect(fourth.lockedForMs()).toBe(0);
+  });
+
+  it('writes only real changes: a success without anything to clear stores nothing', async () => {
+    const store = memoryStore();
+    const limiter = new AttemptLimiter(settings, () => 0, store.api);
+    await limiter.restore();
+    limiter.recordSuccess();
+    await flush();
+    expect(store.saves).toBe(0);
+    limiter.recordFailure();
+    limiter.recordSuccess();
+    await flush();
+    expect(store.state).toEqual({ failures: 0, lockedUntilMs: 0 });
+  });
+
+  it('shortens a lock that is longer than one lock period (clock was moved back)', async () => {
+    const store = memoryStore({ failures: 0, lockedUntilMs: 99_000_000 });
+    const limiter = new AttemptLimiter(settings, () => 1000, store.api);
+    await limiter.restore();
+    expect(limiter.lockedForMs()).toBe(30_000);
+  });
+
+  it('ignores damaged stored values and starts clean', async () => {
+    for (const bad of [
+      { failures: -1, lockedUntilMs: 0 },
+      { failures: 1.5, lockedUntilMs: 0 },
+      { failures: 1, lockedUntilMs: Number.NaN },
+      { failures: 1, lockedUntilMs: -5 },
+    ]) {
+      const limiter = new AttemptLimiter(settings, () => 0, memoryStore(bad).api);
+      await limiter.restore();
+      expect(limiter.attemptsLeft()).toBe(3);
+    }
+  });
+
+  it('keeps working in memory and reports when the storage fails', async () => {
+    const issues: TagPlayError[] = [];
+    const store = memoryStore();
+    store.failLoad = true;
+    store.failSave = true;
+    const limiter = new AttemptLimiter(
+      settings,
+      () => 0,
+      store.api,
+      (issue) => issues.push(issue),
+    );
+    await limiter.restore();
+    limiter.recordFailure();
+    await flush();
+    expect(limiter.attemptsLeft()).toBe(2);
+    expect(issues.map((issue) => issue.code)).toEqual([
+      'ERR_STORAGE_UNAVAILABLE',
+      'ERR_STORAGE_UNAVAILABLE',
+    ]);
+  });
+
+  it('works without a store and without an issue hook', async () => {
+    const limiter = new AttemptLimiter(settings, () => 0);
+    await limiter.restore();
+    limiter.recordFailure();
+    expect(limiter.attemptsLeft()).toBe(2);
+    const quiet = new AttemptLimiter(settings, () => 0, memoryStore().api);
+    await quiet.restore();
+    const failing = memoryStore();
+    failing.failLoad = true;
+    failing.failSave = true;
+    const silent = new AttemptLimiter(settings, () => 0, failing.api);
+    await silent.restore();
+    silent.recordFailure();
+    await flush();
+    expect(silent.attemptsLeft()).toBe(2);
+  });
+});
+
+describe('ParentalGate: attempts survive a reload and run one after the other', () => {
+  const gateSettings: GateSettings = {
+    parentalGateType: 'pin',
+    pinHash: 'h:4711',
+    holdDurationMs: 3000,
+    maxFailedAttempts: 3,
+    lockoutSeconds: 30,
+    mathMaxOperand: 20,
+    unlockSessionMinutes: 5,
+  };
+  const pin: GateChallenge = { type: 'pin', length: 4 };
+  const makeGate = (store: AttemptStore, wall: () => number) =>
+    new ParentalGate({
+      getSettings: () => gateSettings,
+      nowMs: () => 0, // monotonic clock restarts with the page: must not matter for the lock
+      wallMs: wall,
+      attempts: store,
+      random: () => 0,
+      hasher: fakeHasher(),
+    });
+
+  it('a child cannot guess the PIN by reloading after every few wrong answers', async () => {
+    const store = memoryStore();
+    const wall = () => 5_000_000;
+    for (let round = 0; round < 3; round += 1) {
+      const gate = makeGate(store.api, wall); // "reload"
+      await gate.verify(pin, { type: 'pin', pin: '0000' });
+      await flush();
+    }
+    const reloaded = makeGate(store.api, wall);
+    const result = await reloaded.verify(pin, { type: 'pin', pin: '4711' }); // even the right PIN
+    expect(errorCode(result)).toBe('ERR_PARENTAL_GATE_FAILED');
+    expect(reloaded.isUnlocked()).toBe(false);
+    expect(reloaded.lockedForMs()).toBeGreaterThan(0);
+  });
+
+  it('parallel attempts cannot all pass the lock check before the first failure is counted', async () => {
+    const store = memoryStore();
+    const gate = makeGate(store.api, () => 1000);
+    const results = await Promise.all(
+      Array.from({ length: 8 }, () => gate.verify(pin, { type: 'pin', pin: '0000' })),
+    );
+    const detail = results.map((r) => (r.ok ? 'ok' : (r.error.technicalDetail ?? '')));
+    expect(detail.filter((d) => d === 'wrong answer')).toHaveLength(3); // exactly the allowed attempts
+    expect(detail.filter((d) => d.startsWith('locked'))).toHaveLength(5);
+  });
+
+  it('a failing attempt in the queue does not block the next one', async () => {
+    const store = memoryStore();
+    const gate = makeGate(store.api, () => 1000);
+    const [bad, good] = await Promise.all([
+      gate.verify(pin, { type: 'hold', heldMs: 1 }), // mismatching response type
+      gate.verify(pin, { type: 'pin', pin: '4711' }),
+    ]);
+    expect(bad.ok).toBe(false);
+    expect(good.ok).toBe(true);
   });
 });

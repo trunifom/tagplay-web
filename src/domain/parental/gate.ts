@@ -1,8 +1,10 @@
 import type { ParentalGateType } from '../config/types';
 import { createError } from '../errors';
+import type { TagPlayError } from '../errors';
 import { err, ok } from '../result';
 import type { Result } from '../result';
 import { AttemptLimiter } from './attempt-limiter';
+import type { AttemptStore } from './attempt-limiter';
 import { createMathChallenge, isCorrectAnswer } from './challenge';
 import type { MathChallenge, RandomSource } from './challenge';
 import { PIN_LENGTH, isValidPin } from './pin';
@@ -35,7 +37,13 @@ export interface GateSettings {
 
 export interface ParentalGateDeps {
   getSettings: () => GateSettings;
+  /** Monotonic clock for the unlock session. */
   nowMs: () => number;
+  /** Wall clock (epoch ms) for the persisted lock; defaults to `nowMs` (then the lock cannot survive a reload). */
+  wallMs?: () => number;
+  /** Where the wrong-answer counter is kept across reloads (optional). */
+  attempts?: AttemptStore;
+  onIssue?: (error: TagPlayError) => void;
   random: RandomSource;
   hasher: PinHasher;
 }
@@ -53,9 +61,19 @@ const fail = (detail: string) => err(createError('ERR_PARENTAL_GATE_FAILED', det
 export class ParentalGate {
   private readonly limiter: AttemptLimiter;
   private unlockedUntilMs = 0;
+  /** Restoring the stored counter; every attempt waits for it. */
+  private readonly ready: Promise<void>;
+  /** Attempts run strictly one after the other (see verify). */
+  private attempts: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly deps: ParentalGateDeps) {
-    this.limiter = new AttemptLimiter(() => deps.getSettings(), deps.nowMs);
+    this.limiter = new AttemptLimiter(
+      () => deps.getSettings(),
+      deps.wallMs ?? deps.nowMs,
+      deps.attempts,
+      deps.onIssue,
+    );
+    this.ready = this.limiter.restore();
   }
 
   /** The type that is really used (pin without hash -> math_challenge). */
@@ -81,8 +99,19 @@ export class ParentalGate {
     }
   }
 
-  /** Verifies a response. On success the unlock session starts. */
-  async verify(challenge: GateChallenge, response: GateResponse): Promise<Result<void>> {
+  /**
+   * Verifies a response. On success the unlock session starts.
+   * Attempts are serialised: the hash check is asynchronous, and without the queue several attempts started at once
+   * (double tap, key repeat) would all pass the lock check before the first wrong answer was counted.
+   */
+  verify(challenge: GateChallenge, response: GateResponse): Promise<Result<void>> {
+    const run = this.attempts.then(() => this.verifyNow(challenge, response));
+    this.attempts = run.catch(() => undefined);
+    return run;
+  }
+
+  private async verifyNow(challenge: GateChallenge, response: GateResponse): Promise<Result<void>> {
+    await this.ready;
     const lockedMs = this.limiter.lockedForMs();
     if (lockedMs > 0) return fail(`locked for ${Math.ceil(lockedMs / 1000)} s`);
 

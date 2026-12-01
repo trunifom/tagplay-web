@@ -6,7 +6,7 @@ Leitfaden fuer KI-Agenten. Tests: parental-gate, parental-controller, simple-mod
 | Datei | Aufgabe |
 | --- | --- |
 | src/domain/parental/challenge.ts | Rechenaufgabe (+/-, Operanden 2..`mathMaxOperand`, nie negativ) mit injizierbarem Zufall. |
-| src/domain/parental/attempt-limiter.ts | Sperre nach `maxFailedAttempts` Fehlversuchen fuer `lockoutSeconds` (Uhr injiziert). |
+| src/domain/parental/attempt-limiter.ts | Sperre nach `maxFailedAttempts` Fehlversuchen fuer `lockoutSeconds` (Uhr injiziert). Mit `AttemptStore` (src/app/attempt-store.ts, KV-Schluessel `parental.attempts`) ueberlebt der Stand ein Neuladen; dafuer braucht der Limiter eine Wanduhr (`wallMs` = `Date.now`), nicht die monotone Uhr. |
 | src/domain/parental/pin.ts | `PIN_LENGTH = 4`, `isValidPin`, `PinHasher`-Schnittstelle. |
 | src/domain/parental/gate.ts | `ParentalGate`: `challenge()`, `verify()`, Entsperr-Sitzung (`unlockSessionMinutes`), `lock()`. Fehler: ERR_PARENTAL_GATE_FAILED. |
 | src/adapters/pin-hasher.ts | PBKDF2-SHA256 mit Zufalls-Salt; Format `pbkdf2-sha256$iter$salt$hash`, konstante Vergleichszeit. |
@@ -21,7 +21,7 @@ Leitfaden fuer KI-Agenten. Tests: parental-gate, parental-controller, simple-mod
 1. **Kinderansicht ohne Technik:** keine Menues, keine UIDs, keine Loesch-/Bearbeiten-Knoepfe, keine Fehlercodes. Fehler erscheinen als Symbol (Antenne = "nochmal versuchen", Schloss = gesperrt) plus ein kurzer Satz aus texts.ts.
 2. **Nur Single-Taps:** kein Doppel-Tap, kein Drag, keine Wischgesten (`touch-action: manipulation`). Tippflaechen kommen aus `--tp-touch-target-simple` (>= 64 px, Standard 72) und `--tp-gap-simple` (>= 12 px).
 3. **Gate nie schwaechen:** `pin` ohne gespeicherten Hash faellt auf die Rechenaufgabe zurueck (`effectiveType`); `setGateType('pin')` ohne PIN wird abgelehnt; `clearPin` setzt den Sperrtyp zuerst zurueck. Das verhindert Aussperren.
-4. **Fehlversuche begrenzen:** jede falsche Antwort zaehlt; nach Limit ist auch die richtige Antwort bis Ablauf der Sperre ungueltig. Zu kurzes Halten und nicht passende Antworttypen zaehlen nicht (versehentliche Beruehrung).
+4. **Fehlversuche begrenzen:** jede falsche Antwort zaehlt; nach Limit ist auch die richtige Antwort bis Ablauf der Sperre ungueltig. Zu kurzes Halten und nicht passende Antworttypen zaehlen nicht (versehentliche Beruehrung). Pruefungen laufen in `ParentalGate.verify` strikt nacheinander (Warteschlange), sonst koennten parallele Aufrufe die Sperre vor dem ersten gezaehlten Fehlversuch passieren. Beim Wechsel in den Kindermodus (main.ts) werden YouTube-Karte und Erweitert-Dialoge geschlossen.
 5. **PIN nur als Hash:** weder PIN noch Hash werden geloggt oder angezeigt; das Feld wird nach dem Absenden geleert.
 6. **Admin-Tag:** `modifier_admin_mode` ruft `unlockWithAdminTag` (Kindermodus -> Erweitert, ohne Frage) bzw. `enterKidsMode` (zurueck, sperrt das Gate wieder).
 7. **Moduswechsel** laeuft nur ueber ConfigStore-Override `ui.mode` (live, ueberlebt Neustart). `main.ts` zeigt `simpleRoot` oder `advancedRoot`; das einzelne `<video>`-Element wandert je nach Modus zwischen Medien-Panel und Kinderansicht; die YouTube-Karte gilt in beiden Modi.

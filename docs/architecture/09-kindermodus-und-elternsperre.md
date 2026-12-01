@@ -43,7 +43,7 @@ sequenceDiagram
 ## Entscheidungen im Detail
 - **Gate in der Domaene:** `ParentalGate` ist browserfrei (Uhr, Zufall und Hasher sind injiziert) und deshalb vollstaendig testbar; WebCrypto steckt im Adapter.
 - **Nie aussperren:** Sperrtyp `pin` ohne Hash wirkt wie die Rechenaufgabe; die UI kann `pin` ohne PIN gar nicht erst waehlen.
-- **Fehlversuche:** Zaehler und Sperre liegen im Speicher (Neuladen setzt sie zurueck). Das ist bewusst einfach: der Schutz richtet sich gegen Kinder, nicht gegen Angreifer mit Zugriff auf den Browser (siehe R-14).
+- **Fehlversuche:** Zaehler und laufende Sperre liegen im Key-Value-Speicher (`parental.attempts`, Wanduhr) und ueberleben ein Neuladen; sonst koennte ein Kind nach jeweils wenigen Versuchen neu laden und die PIN unbegrenzt raten. Fallen Laden oder Speichern aus, laeuft der Zaehler im Speicher weiter und das Problem wird gemeldet (nie aussperren). Der Schutz richtet sich weiterhin gegen Kinder, nicht gegen Angreifer mit Zugriff auf den Browser (siehe R-14).
 - **Moduswechsel ueber den ConfigStore:** `ui.mode` ist ein normaler Override; dadurch ist der Modus live, persistent und Teil des Einstellungsprofils.
 - **Zwei Wurzeln, ein Videoelement:** `main.ts` blendet je Modus eine Wurzel aus; das `<video>`-Element zieht zwischen Medien-Panel und Kinderansicht um, die YouTube-Karte liegt ausserhalb beider.
 - **Feedback getrennt von der Pipeline:** `feedbackFor(outcome)` ist eine reine Funktion; Vibration und Ton laufen ueber Adapter-Schnittstellen und duerfen nie einen Scan stoeren.

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { askWebhookConfirm } from '../../src/ui/shared/webhook-confirm';
 
 afterEach(() => {
@@ -37,5 +37,41 @@ describe('askWebhookConfirm', () => {
       ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(await escaped).toBe(false);
     expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+  });
+
+  it('counts a click on the backdrop as "no", but not a click inside the dialog', async () => {
+    const answer = askWebhookConfirm(document.body, REQUEST);
+    const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement;
+    dialog.click(); // inside: nothing happens
+    expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
+    (dialog.parentElement as HTMLElement).click(); // the backdrop
+    expect(await answer).toBe(false);
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+  });
+
+  it('counts an unanswered question as "no" after the timeout, so it cannot block later scans', async () => {
+    vi.useFakeTimers();
+    try {
+      const answer = askWebhookConfirm(document.body, REQUEST, 5000);
+      await vi.advanceTimersByTimeAsync(4999);
+      expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await answer).toBe(false);
+      expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('answers once: a late timeout does not change an answer already given', async () => {
+    vi.useFakeTimers();
+    try {
+      const answer = askWebhookConfirm(document.body, REQUEST, 5000);
+      button('Senden').click();
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(await answer).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

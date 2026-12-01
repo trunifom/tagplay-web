@@ -9,6 +9,7 @@ import { ShareController } from '../share-controller';
 import { YouTubeController } from '../youtube-controller';
 import { WebhookController } from '../webhook-controller';
 import { PlayTimeTracker } from '../play-time-tracker';
+import { createAttemptStore } from '../attempt-store';
 import { createError } from '../../domain/errors';
 import type { ActionType } from '../../domain/actions/tag-action';
 import type { RestReason } from '../../domain/kids/safety';
@@ -47,6 +48,10 @@ export function createActionStack(ctx: AppContext, media: MediaStack, input: Inp
       ...config().pwa.parental,
     }),
     nowMs: () => performance.now(),
+    // The wrong-answer counter and a running lock survive a reload (wall clock, key-value table).
+    wallMs: () => Date.now(),
+    attempts: createAttemptStore(services.kv),
+    onIssue: reportIssue,
     random: () => Math.random(),
     hasher: pinHasher,
   });
@@ -118,6 +123,13 @@ export function createActionStack(ctx: AppContext, media: MediaStack, input: Inp
     now: () => new Date(),
     nowMs: () => performance.now(),
     onIssue: reportIssue,
+  });
+  // Hiding or closing the page must not lose the seconds since the last save (the counter is saved every 10 s).
+  window.addEventListener('pagehide', () => {
+    void playTime.flush();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') void playTime.flush();
   });
   const RESTRICTED: ReadonlySet<ActionType> = new Set([
     'local_audio',

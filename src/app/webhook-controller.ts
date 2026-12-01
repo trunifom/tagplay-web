@@ -42,6 +42,8 @@ export function hostAllowed(host: string, allowed: readonly string[]): boolean {
  * 3. The address must be https without credentials and (when `allowedHosts` is not empty) on the host list.
  * 4. The user confirms (per tag flag or `confirmBeforeSend`); declining is a normal outcome, not an error.
  * 5. The request is cancelled after the tag's timeout, capped by `maxTimeoutMs`.
+ *    A `no-cors` request must follow redirects (the Fetch standard rejects any other redirect mode), so an allowed
+ *    host could forward the request to another host; the host list checks the address of the tag only (risk R-18).
  * The request uses `no-cors` because home-automation endpoints rarely send CORS headers: a sent request
  * cannot be told apart from an answered one, so only network failures and timeouts are reported
  * (ERR_WEBHOOK_FAILED). The address stays out of logs and error details; only the host is mentioned.

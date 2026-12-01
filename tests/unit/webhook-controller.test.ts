@@ -61,6 +61,9 @@ describe('WebhookController', () => {
       referrerPolicy: 'no-referrer',
       cache: 'no-store',
     });
+    // The Fetch standard forbids any redirect mode but "follow" together with "no-cors": setting one would make
+    // every webhook fail with a TypeError (found by the browser test).
+    expect(init?.redirect).toBeUndefined();
     expect(init?.headers).toBeUndefined();
     expect(init?.body).toBeUndefined();
   });

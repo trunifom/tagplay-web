@@ -94,11 +94,18 @@ const TRIGGER_BY_SOURCE: Record<TagInputKind, HistoryEntry['triggeredBy']> = {
  *   write history -> run action. Every step reports failures as outcomes; nothing throws.
  * Events are processed strictly one after another so rapid scans keep their order.
  */
+/** True for actions that play local media, the only ones a repeated scan can pause, resume or restart. */
+function isLocalPlayback(action: TagAction): boolean {
+  return action.type.startsWith('local_');
+}
+
 export class ScanPipeline {
   private readonly deps: ScanPipelineDeps;
   private readonly debounce: DebounceStateMachine;
   private readonly listeners = new Set<ScanOutcomeListener>();
   private queue: Promise<void> = Promise.resolve();
+  /** True after a tag removal paused the playback: the same tag shown again then RESUMES, whatever the same-tag policy. */
+  private pausedByRemoval = false;
 
   constructor(deps: ScanPipelineDeps) {
     this.deps = deps;
@@ -154,6 +161,7 @@ export class ScanPipeline {
       if (this.deps.getSettings().pauseOnTagRemoved) {
         const paused = await this.deps.playback.pause();
         if (!paused.ok) this.emit({ kind: 'error', error: paused.error, source: event.source });
+        else this.pausedByRemoval = true;
       }
       this.emit({ kind: 'tag_lost', source: event.source });
       return;
@@ -184,7 +192,17 @@ export class ScanPipeline {
       decision.kind === 'toggle_pause' ||
       (decision.kind === 'ignore' && decision.reason === 'same_tag_policy');
     if (repeatsIdlePlayer && !this.deps.playback.isActive()) decision = { kind: 'start' };
-    if (decision.kind === 'ignore') {
+    // The playback was paused because the tag was taken away: showing it again means "continue", also with the
+    // "ignore" policy (otherwise the playback would stay paused for good).
+    if (
+      this.pausedByRemoval &&
+      decision.kind === 'ignore' &&
+      decision.reason === 'same_tag_policy'
+    ) {
+      decision = { kind: 'toggle_pause' };
+    }
+    this.pausedByRemoval = false;
+    if (decision.kind === 'ignore' && decision.reason === 'debounced') {
       this.emit({ kind: 'ignored', reason: decision.reason, tag, source });
       return;
     }
@@ -205,6 +223,14 @@ export class ScanPipeline {
     if (!mapping.enabled) {
       this.debounce.markNotStarted();
       this.emit({ kind: 'ignored', reason: 'disabled', tag, source });
+      return;
+    }
+
+    // Toggle / restart / ignore describe what to do with a RUNNING PLAYBACK. Every other action (admin card, "next"
+    // card, sleep timer, webhook, YouTube card) is simply run again - an admin card must always switch the mode.
+    if (decision.kind !== 'start' && !isLocalPlayback(mapping.action)) decision = { kind: 'start' };
+    if (decision.kind === 'ignore') {
+      this.emit({ kind: 'ignored', reason: decision.reason, tag, source });
       return;
     }
 

@@ -22,6 +22,7 @@ let store: ConfigStore;
 let services: StorageServices;
 let simulator: TagSimulatorAdapter;
 let pipeline: ScanPipeline;
+let registry: ActionExecutorRegistry;
 let outcomes: ScanOutcomeEvent[];
 let executed: string[];
 let clockMs: number;
@@ -45,7 +46,7 @@ beforeEach(async () => {
     newId: makeIds('e2e'),
   });
 
-  const registry = new ActionExecutorRegistry();
+  registry = new ActionExecutorRegistry();
   executed = [];
   registry.register('modifier_admin_mode', async (_action, context) => {
     executed.push(context.tagKey);
@@ -149,11 +150,22 @@ describe('scan flow with a real database', () => {
   });
 
   it('debounces a quick second tap and toggles after the window (live setting nfc.debounceMs)', async () => {
+    registry.register('local_audio', async (_action, context) => {
+      executed.push(context.tagKey);
+      return ok(undefined);
+    });
     unwrap(
       await services.mappings.create({
         tagKey: 'uid:0485C85A402B80',
         label: 'A',
-        action: { type: 'modifier_admin_mode' },
+        action: {
+          type: 'local_audio',
+          relativePath: 'a.mp3',
+          fileName: 'a.mp3',
+          fileSizeBytes: 1,
+          mimeType: 'audio/mpeg',
+          resumePlayback: true,
+        },
       }),
     );
     await tap('ntag215', 0);

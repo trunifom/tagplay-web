@@ -129,6 +129,13 @@ async function main(): Promise<void> {
 
     const simple = config.ui.mode === 'simple';
     if (previousMode === 'simple' && !simple) void libraryViews.refresh(); // panels were skipped meanwhile
+    if (previousMode !== 'simple' && simple) {
+      // Entering the kids mode: whatever the adult left open must not stay reachable. The YouTube card (an embedded
+      // player or an app link would get around `kids.blockExternalLinks`) and the administration dialogs (assign,
+      // relink, import, ...) go away; the parental gate and the webhook question live in other containers.
+      actions.youtubeController.dismiss();
+      layout.dialogRoot.replaceChildren();
+    }
     previousMode = config.ui.mode;
     layout.advancedRoot.hidden = simple;
     kids.show(simple);

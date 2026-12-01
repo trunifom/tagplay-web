@@ -19,6 +19,16 @@ const profiles = toEffective(composeLayered(loadBundle(), 'prod')).nfcProfiles;
 const NTAG_UID = '04:11:22:33:44:55:66';
 const NTAG_KEY = 'uid:04112233445566';
 
+/** A repeated scan can only pause, resume or restart local media, so most tests use a local audio mapping. */
+const AUDIO = {
+  type: 'local_audio',
+  relativePath: 'a.mp3',
+  fileName: 'a.mp3',
+  fileSizeBytes: 1,
+  mimeType: 'audio/mpeg',
+  resumePlayback: true,
+} as const;
+
 interface Harness {
   pipeline: ScanPipeline;
   outcomes: ScanOutcomeEvent[];
@@ -119,10 +129,7 @@ const kinds = (): string[] => h.outcomes.map((o) => o.kind);
 
 beforeEach(() => {
   h = build();
-  h.mappings.set(
-    NTAG_KEY,
-    makeMapping({ tagKey: NTAG_KEY, label: 'Pumuckl', action: { type: 'modifier_admin_mode' } }),
-  );
+  h.mappings.set(NTAG_KEY, makeMapping({ tagKey: NTAG_KEY, label: 'Pumuckl', action: AUDIO }));
 });
 
 describe('ScanPipeline: known tag', () => {
@@ -131,7 +138,7 @@ describe('ScanPipeline: known tag', () => {
     expect(kinds()).toEqual(['started']);
     expect(h.executed).toEqual([
       {
-        action: { type: 'modifier_admin_mode' },
+        action: AUDIO,
         context: { tagKey: NTAG_KEY, triggeredBy: 'nfc' },
       },
     ]);
@@ -311,9 +318,7 @@ describe('ScanPipeline: mapping state and action failures', () => {
     h.executor.has.mockReturnValue(false);
     await h.pipeline.handle(tag());
     const outcome = h.outcomes[0];
-    expect(outcome?.kind === 'unsupported_action' && outcome.actionType).toBe(
-      'modifier_admin_mode',
-    );
+    expect(outcome?.kind === 'unsupported_action' && outcome.actionType).toBe('local_audio');
     expect(h.executor.execute).not.toHaveBeenCalled();
   });
 
@@ -525,5 +530,78 @@ describe('ScanPipeline: same tag while nothing is playing', () => {
     h.clock.ms = 300;
     await h.pipeline.handle(tag());
     expect(kinds()).toEqual(['started', 'ignored']);
+  });
+});
+
+describe('ScanPipeline: repeated scans of cards that are not local media', () => {
+  const NON_MEDIA: Array<[string, TagMapping['action']]> = [
+    ['admin card', { type: 'modifier_admin_mode' }],
+    ['playback control card', { type: 'modifier_playback_control', command: 'next' }],
+    [
+      'sleep timer card',
+      { type: 'modifier_sleep_timer', durationMinutes: 15, finishCurrentTrack: false },
+    ],
+  ];
+
+  it.each(NON_MEDIA)('runs a %s again instead of toggling the playback', async (_name, action) => {
+    h.mappings.set(NTAG_KEY, makeMapping({ tagKey: NTAG_KEY, action }));
+    await h.pipeline.handle(tag());
+    h.clock.ms = 5000;
+    await h.pipeline.handle(tag());
+    expect(kinds()).toEqual(['started', 'started']);
+    expect(h.executed).toHaveLength(2);
+    expect(h.playback.togglePause).not.toHaveBeenCalled();
+  });
+
+  it('also runs it again with the policy "ignore" and "restart"', async () => {
+    h.mappings.set(
+      NTAG_KEY,
+      makeMapping({ tagKey: NTAG_KEY, action: { type: 'modifier_admin_mode' } }),
+    );
+    for (const policy of ['ignore', 'restart'] as const) {
+      h.settings.sameTagPolicy = policy;
+      h.outcomes.length = 0;
+      h.clock.ms += 5000;
+      await h.pipeline.handle(tag());
+      h.clock.ms += 5000;
+      await h.pipeline.handle(tag());
+      expect(kinds().at(-1)).toBe('started');
+    }
+  });
+
+  it('still debounces a quick double scan of such a card', async () => {
+    h.mappings.set(
+      NTAG_KEY,
+      makeMapping({ tagKey: NTAG_KEY, action: { type: 'modifier_admin_mode' } }),
+    );
+    await h.pipeline.handle(tag());
+    h.clock.ms = 100;
+    await h.pipeline.handle(tag());
+    expect(kinds()).toEqual(['started', 'ignored']);
+  });
+});
+
+describe('ScanPipeline: resuming after a tag removal', () => {
+  it('continues with the policy "ignore" when the tag comes back after it paused the playback', async () => {
+    h.settings.sameTagPolicy = 'ignore';
+    h.settings.pauseOnTagRemoved = true;
+    await h.pipeline.handle(tag());
+    await h.pipeline.handle({ type: 'tag_lost', source: 'simulator' });
+    h.clock.ms = 5000;
+    await h.pipeline.handle(tag());
+    expect(h.playback.togglePause).toHaveBeenCalledTimes(1);
+    expect(kinds()).toEqual(['started', 'tag_lost', 'toggled']);
+  });
+
+  it('forgets the pending resume once another scan happened', async () => {
+    h.settings.sameTagPolicy = 'ignore';
+    h.settings.pauseOnTagRemoved = true;
+    await h.pipeline.handle(tag());
+    await h.pipeline.handle({ type: 'tag_lost', source: 'simulator' });
+    h.clock.ms = 5000;
+    await h.pipeline.handle(tag()); // resumes (consumes the flag)
+    h.clock.ms = 10000;
+    await h.pipeline.handle(tag()); // same tag, nothing paused it: ignored by the policy
+    expect(kinds().at(-1)).toBe('ignored');
   });
 });
