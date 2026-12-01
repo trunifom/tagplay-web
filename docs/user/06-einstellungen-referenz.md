@@ -57,9 +57,9 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 | Einstellung | Standard | Erlaubt |
 | --- | --- | --- |
 | Position merken | an | an/aus |
-| Speicherintervall | 10 s | mind. 1 s |
-| Vor-/Zurueckspringen | 15 s | mind. 1 s |
-| Standard-Schlummerzeit | 30 min | mind. 1 min |
+| Speicherintervall | 10 s | 1 bis 120 s |
+| Vor-/Zurueckspringen | 15 s | 1 bis 120 s |
+| Standard-Schlummerzeit | 30 min | 1 bis 1440 min (24 h) |
 | YouTube oeffnen | native_app | native_app, embedded_iframe |
 
 ### Speicher und Verlauf
@@ -67,8 +67,8 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 | --- | --- | --- |
 | Verlaufseintraege (`historyMaxEntries`) | 500 | 50 bis 2000 |
 | Unbekannte Tags im Verlauf | an | an/aus |
-| Backup-Erinnerung | 30 Tage | mind. 0 |
-| Cache-Limit (OPFS) | 250 MB | mind. 0 |
+| Backup-Erinnerung | 30 Tage | 0 bis 365 (0 = aus) |
+| Cache-Limit (OPFS) | 250 MB | 0 bis 5000 MB |
 
 ### Diagnose und Experimentelles
 | Einstellung | Standard | Erlaubt |

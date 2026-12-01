@@ -1,7 +1,7 @@
 import { createError } from '../errors';
 import { err, ok } from '../result';
 import type { Result } from '../result';
-import { PLAYLIST_ID_PATTERN, VIDEO_ID_PATTERN } from '../youtube/url-parser';
+import { MAX_START_SECONDS, PLAYLIST_ID_PATTERN, VIDEO_ID_PATTERN } from '../youtube/url-parser';
 
 export interface PlatformHints {
   pwaOrigin?: string | null;
@@ -110,6 +110,7 @@ type FieldKind =
   | 'text'
   | 'bool'
   | 'uint'
+  | 'startSeconds'
   | 'posint'
   | 'videoId'
   | 'playlistId'
@@ -144,7 +145,7 @@ const FIELD_RULES: Record<ActionType, Record<string, FieldRule>> = {
   },
   youtube_video: {
     videoId: { kind: 'videoId' },
-    startSeconds: { kind: 'uint', optional: true },
+    startSeconds: { kind: 'startSeconds', optional: true },
     openMode: { kind: ['native_app', 'embedded_iframe'] },
   },
   youtube_music_track: {
@@ -211,6 +212,10 @@ function isValid(kind: FieldKind, value: unknown): boolean {
       return typeof value === 'boolean';
     case 'uint':
       return Number.isInteger(value) && (value as number) >= 0;
+    case 'startSeconds':
+      return (
+        Number.isInteger(value) && (value as number) >= 0 && (value as number) <= MAX_START_SECONDS
+      );
     case 'posint':
       return Number.isInteger(value) && (value as number) >= 1;
     case 'videoId':
@@ -227,6 +232,16 @@ function isValid(kind: FieldKind, value: unknown): boolean {
         )
       );
   }
+}
+
+/** Copies only the known, valid fields of the platform hints. */
+function pickHints(value: Record<string, unknown>): Record<string, string | null> {
+  const clean: Record<string, string | null> = {};
+  for (const key of ['pwaOrigin', 'androidContentUri']) {
+    const hint = value[key];
+    if (typeof hint === 'string' || hint === null) clean[key] = hint;
+  }
+  return clean;
 }
 
 /**
@@ -250,7 +265,8 @@ export function validateTagAction(raw: unknown): Result<TagAction> {
       if (rule.optional !== true) return fail(`${type}.${field}: required`);
       if (value === null) clean[field] = null;
     } else if (isValid(rule.kind, value)) {
-      clean[field] = value;
+      // Platform hints are copied field by field: unknown keys of an imported file must not reach the store.
+      clean[field] = rule.kind === 'hints' ? pickHints(value as Record<string, unknown>) : value;
     } else {
       return fail(`${type}.${field}: invalid value`);
     }

@@ -26,6 +26,16 @@ const BROKEN_LINK_CODES: ReadonlySet<ErrorCode> = new Set([
 ]);
 
 /**
+ * Instant of an ISO timestamp. Imported backups may carry any offset ("+02:00") and any number of fractional digits,
+ * for which comparing the TEXT gives wrong answers ("...10:00:00Z" sorts after "...10:00:00.500Z"). An unreadable
+ * value sorts as the oldest.
+ */
+function timeOf(iso: string): number {
+  const time = Date.parse(iso);
+  return Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time;
+}
+
+/**
  * Mapping ids whose most recent scan failed because the media could not be reached. Needs the history in any
  * order; a later successful scan of the same mapping clears the flag again.
  */
@@ -34,7 +44,9 @@ export function brokenMappingIds(history: readonly HistoryEntry[]): Set<string> 
   for (const entry of history) {
     if (entry.mappingId === null) continue;
     const seen = latest.get(entry.mappingId);
-    if (seen === undefined || entry.scannedAt > seen.scannedAt) latest.set(entry.mappingId, entry);
+    if (seen === undefined || timeOf(entry.scannedAt) > timeOf(seen.scannedAt)) {
+      latest.set(entry.mappingId, entry);
+    }
   }
   const broken = new Set<string>();
   for (const [id, entry] of latest) {
@@ -197,9 +209,9 @@ export function sortLibrary(mappings: readonly TagMapping[], order: LibrarySort)
     case 'name_desc':
       return copy.sort((a, b) => byName(b, a));
     case 'newest':
-      return copy.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || byName(a, b));
+      return copy.sort((a, b) => timeOf(b.createdAt) - timeOf(a.createdAt) || byName(a, b));
     case 'oldest':
-      return copy.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || byName(a, b));
+      return copy.sort((a, b) => timeOf(a.createdAt) - timeOf(b.createdAt) || byName(a, b));
     case 'type':
       return copy.sort((a, b) => a.action.type.localeCompare(b.action.type) || byName(a, b));
   }

@@ -26,16 +26,26 @@ export function oembedRequestUrl(
   return `${OEMBED_ENDPOINT}?format=json&url=${encodeURIComponent(target)}`;
 }
 
-/** Removes control characters and collapses whitespace; shortens to the label limit with an ellipsis. */
+/**
+ * Control characters, invisible formatting characters and the bidirectional overrides (U+202A-202E, U+2066-2069:
+ * they can make a foreign title read backwards or hide text) are replaced by a space.
+ */
+const UNWANTED =
+  // eslint-disable-next-line no-control-regex
+  /[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
+
+/**
+ * Removes unwanted characters and collapses whitespace; shortens to the label limit with an ellipsis. The text is
+ * cut by code points, never inside a surrogate pair (an emoji).
+ */
 export function cleanTitle(raw: string): string {
-  const noControls = Array.from(raw, (char) => {
-    const code = char.charCodeAt(0);
-    return code < 32 || code === 127 ? ' ' : char;
-  }).join('');
-  const text = noControls.replace(/\s+/g, ' ').trim();
-  return text.length <= MAX_LABEL_LENGTH
-    ? text
-    : `${text.slice(0, MAX_LABEL_LENGTH - 1).trimEnd()}…`;
+  const text = raw.replace(UNWANTED, ' ').replace(/\s+/g, ' ').trim();
+  const chars = Array.from(text);
+  if (chars.length <= MAX_LABEL_LENGTH) return text;
+  return `${chars
+    .slice(0, MAX_LABEL_LENGTH - 1)
+    .join('')
+    .trimEnd()}…`;
 }
 
 /** Validates the JSON of an oEmbed answer. Returns `null` for anything unusable (missing/empty title). */

@@ -16,6 +16,8 @@ export interface ShareIntent {
 }
 
 const URL_IN_TEXT = /https:\/\/[^\s<>"']+/i;
+/** Punctuation that ends a sentence right after a link ("... https://youtu.be/ID.") is not part of it. */
+const TRAILING_PUNCTUATION = /[.,;:!?)\]}…]+$/;
 /** Share sheets append the link to a sentence ("Watch this: https://..."); strip it for the title. */
 const MAX_TITLE_LENGTH = MAX_LABEL_LENGTH;
 
@@ -32,7 +34,10 @@ export function isShareTargetPath(pathname: string): boolean {
 export function parseShareParams(search: string): Result<ShareIntent> {
   const params = new URLSearchParams(search);
   const text = params.get('text') ?? '';
-  const candidate = params.get('url') ?? URL_IN_TEXT.exec(text)?.[0];
+  // Chrome sends declared but unused fields as empty strings: an empty "url" must not hide the link in "text".
+  const urlParam = params.get('url')?.trim() ?? '';
+  const candidate =
+    urlParam !== '' ? urlParam : URL_IN_TEXT.exec(text)?.[0]?.replace(TRAILING_PUNCTUATION, '');
   if (candidate === undefined) {
     return err(createError('ERR_YT_INVALID_URL', 'no link in the shared content'));
   }

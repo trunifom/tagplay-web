@@ -28,6 +28,8 @@ const SCHEME = /^([a-z][a-z0-9+.-]*):/i;
 const TIME_PATTERN = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/;
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 3600;
+/** Longest start offset accepted (24 h). Larger values are nonsense (or overflow into "1e+23") and are dropped. */
+export const MAX_START_SECONDS = 86_400;
 
 const invalid = (detail: string): Result<never> => err(createError('ERR_YT_INVALID_URL', detail));
 
@@ -36,11 +38,12 @@ function parseStartSeconds(params: URLSearchParams): number | null {
   const match = raw === null || raw === '' ? null : TIME_PATTERN.exec(raw);
   if (match === null) return null;
   const [, hours, minutes, seconds] = match;
-  return (
+  const total =
     Number(hours ?? 0) * SECONDS_PER_HOUR +
     Number(minutes ?? 0) * SECONDS_PER_MINUTE +
-    Number(seconds ?? 0)
-  );
+    Number(seconds ?? 0);
+  // An implausible offset is ignored (the video starts at 0) instead of producing a broken link.
+  return Number.isSafeInteger(total) && total <= MAX_START_SECONDS ? total : null;
 }
 
 function canonicalUrl(
