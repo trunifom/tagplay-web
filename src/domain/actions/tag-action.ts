@@ -14,6 +14,21 @@ export const TAG_REPEAT_MODES: readonly TagRepeatMode[] = ['off', 'one', 'all'];
 /** Random order of a folder playlist: `default` follows the general setting. */
 export type TagShuffleMode = 'default' | 'on' | 'off';
 export const TAG_SHUFFLE_MODES: readonly TagShuffleMode[] = ['default', 'on', 'off'];
+/**
+ * What a repeated scan of the same tag does while it plays (per tag; a missing value means the general setting
+ * `nfc.sameTagPolicy`). `stop` and `next` exist only per tag (the shared general setting has three values).
+ */
+export type TagRescanMode = 'toggle_pause' | 'stop' | 'restart' | 'next' | 'ignore';
+export const TAG_RESCAN_MODES: readonly TagRescanMode[] = [
+  'toggle_pause',
+  'stop',
+  'restart',
+  'next',
+  'ignore',
+];
+/** What happens when the tag leaves the reader (per tag; missing = general setting `nfc.pauseOnTagRemoved`). */
+export type TagRemoveMode = 'pause' | 'continue';
+export const TAG_REMOVE_MODES: readonly TagRemoveMode[] = ['pause', 'continue'];
 
 export type PlaybackCommand = 'toggle_pause' | 'stop' | 'next' | 'previous' | 'volume_cap_toggle';
 
@@ -26,6 +41,10 @@ export interface LocalAudioAction {
   resumePlayback: boolean;
   /** Web extension (optional, ignored by older readers): repeat behaviour of this tag. */
   repeatMode?: TagRepeatMode | null;
+  /** Web extension (optional): what scanning the same tag again does while it plays. */
+  rescanMode?: TagRescanMode | null;
+  /** Web extension (optional): what removing the tag from the reader does. */
+  removeMode?: TagRemoveMode | null;
   platformHints?: PlatformHints;
 }
 
@@ -38,6 +57,8 @@ export interface LocalVideoAction {
   resumePlayback: boolean;
   preferredPiP: boolean;
   repeatMode?: TagRepeatMode | null;
+  rescanMode?: TagRescanMode | null;
+  removeMode?: TagRemoveMode | null;
   platformHints?: PlatformHints;
 }
 
@@ -52,6 +73,8 @@ export interface LocalFolderPlaylistAction {
   repeatMode?: TagRepeatMode | null;
   /** Web extension (optional): "off" forces the album order even when the general shuffle is on. */
   shuffleMode?: TagShuffleMode | null;
+  rescanMode?: TagRescanMode | null;
+  removeMode?: TagRemoveMode | null;
 }
 
 export interface YouTubeVideoAction {
@@ -147,6 +170,8 @@ const LOCAL_FILE_FIELDS: Record<string, FieldRule> = {
   resumePlayback: { kind: 'bool' },
   platformHints: { kind: 'hints', optional: true },
   repeatMode: { kind: TAG_REPEAT_MODES, optional: true },
+  rescanMode: { kind: TAG_RESCAN_MODES, optional: true },
+  removeMode: { kind: TAG_REMOVE_MODES, optional: true },
 };
 
 const FIELD_RULES: Record<ActionType, Record<string, FieldRule>> = {
@@ -161,6 +186,8 @@ const FIELD_RULES: Record<ActionType, Record<string, FieldRule>> = {
     resumePositionMs: { kind: 'uint' },
     repeatMode: { kind: TAG_REPEAT_MODES, optional: true },
     shuffleMode: { kind: TAG_SHUFFLE_MODES, optional: true },
+    rescanMode: { kind: TAG_RESCAN_MODES, optional: true },
+    removeMode: { kind: TAG_REMOVE_MODES, optional: true },
   },
   youtube_video: {
     videoId: { kind: 'videoId' },

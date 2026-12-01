@@ -171,6 +171,10 @@ export interface EffectiveConfig {
       /** Give up the title lookup (oEmbed) after this many milliseconds. */
       oembedTimeoutMs: number;
     };
+    tagEditor: {
+      /** Offer "When the tag is removed" (pause / keep playing) in the per-tag playback options. Rarely needed on a phone. */
+      showRemoveBehavior: boolean;
+    };
     library: {
       /** Initial sort order of the library. */
       defaultSort: 'name' | 'name_desc' | 'newest' | 'oldest' | 'type';

@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  DEFAULT_PLAYBACK_OPTIONS,
   isLocalMediaAction,
   overriddenOptions,
   playbackOptionsOf,
+  removeModeOf,
+  rescanModeOf,
   resolveShuffle,
   supportsShuffle,
   withPlaybackOptions,
@@ -16,6 +19,7 @@ import type {
   TagAction,
 } from '../../src/domain/actions/tag-action';
 import { classifyFile, mimeTypeFor } from '../../src/domain/media/library';
+import type { SameTagPolicy } from '../../src/domain/config/types';
 import { youtubeUrlOf } from '../../src/domain/youtube/action-url';
 import { renderPlaybackOptions } from '../../src/ui/advanced/playback-options';
 import { errorCode, unwrap } from './db-helper';
@@ -49,12 +53,24 @@ const admin: TagAction = { type: 'modifier_admin_mode' };
 
 describe('playback options of an action', () => {
   it('reads the options of local media; other actions have none', () => {
-    expect(playbackOptionsOf(audio)).toEqual({ repeat: null, shuffle: 'default' });
+    expect(playbackOptionsOf(audio)).toEqual({
+      repeat: null,
+      shuffle: 'default',
+      rescan: null,
+      remove: null,
+    });
     expect(playbackOptionsOf({ ...video, repeatMode: 'one' })).toEqual({
       repeat: 'one',
       shuffle: 'default',
+      rescan: null,
+      remove: null,
     });
-    expect(playbackOptionsOf(folder)).toEqual({ repeat: null, shuffle: 'default' });
+    expect(playbackOptionsOf(folder)).toEqual({
+      repeat: null,
+      shuffle: 'default',
+      rescan: null,
+      remove: null,
+    });
     expect(playbackOptionsOf(admin)).toBeNull();
     expect(isLocalMediaAction(admin)).toBe(false);
     expect(isLocalMediaAction(folder)).toBe(true);
@@ -70,15 +86,42 @@ describe('playback options of an action', () => {
   });
 
   it('writes the options and removes what is back at "default"', () => {
-    const repeated = withPlaybackOptions(audio, { repeat: 'one', shuffle: 'default' });
+    const repeated = withPlaybackOptions(audio, {
+      repeat: 'one',
+      shuffle: 'default',
+      rescan: null,
+      remove: null,
+    });
     expect(repeated).toEqual({ ...audio, repeatMode: 'one' });
-    expect(withPlaybackOptions(repeated, { repeat: null, shuffle: 'default' })).toEqual(audio);
+    expect(
+      withPlaybackOptions(repeated, {
+        repeat: null,
+        shuffle: 'default',
+        rescan: null,
+        remove: null,
+      }),
+    ).toEqual(audio);
 
-    const random = withPlaybackOptions(folder, { repeat: 'all', shuffle: 'on' });
+    const random = withPlaybackOptions(folder, {
+      repeat: 'all',
+      shuffle: 'on',
+      rescan: null,
+      remove: null,
+    });
     expect(random).toMatchObject({ repeatMode: 'all', shuffle: true, shuffleMode: 'on' });
-    const ordered = withPlaybackOptions(random, { repeat: 'all', shuffle: 'off' });
+    const ordered = withPlaybackOptions(random, {
+      repeat: 'all',
+      shuffle: 'off',
+      rescan: null,
+      remove: null,
+    });
     expect(ordered).toMatchObject({ shuffle: false, shuffleMode: 'off' });
-    const back = withPlaybackOptions(ordered, { repeat: null, shuffle: 'default' });
+    const back = withPlaybackOptions(ordered, {
+      repeat: null,
+      shuffle: 'default',
+      rescan: null,
+      remove: null,
+    });
     expect(back).toEqual(folder);
     expect('shuffleMode' in back).toBe(false);
     // the resume position is not touched
@@ -86,11 +129,15 @@ describe('playback options of an action', () => {
   });
 
   it('leaves other actions unchanged', () => {
-    expect(withPlaybackOptions(admin, { repeat: 'one', shuffle: 'on' })).toBe(admin);
+    expect(
+      withPlaybackOptions(admin, { repeat: 'one', shuffle: 'on', rescan: null, remove: null }),
+    ).toBe(admin);
   });
 
   it('a single file has no random order: the shuffle part is ignored', () => {
-    expect(withPlaybackOptions(audio, { repeat: null, shuffle: 'on' })).toEqual(audio);
+    expect(
+      withPlaybackOptions(audio, { repeat: null, shuffle: 'on', rescan: null, remove: null }),
+    ).toEqual(audio);
   });
 
   it('lets the tag win over the general shuffle setting', () => {
@@ -101,12 +148,46 @@ describe('playback options of an action', () => {
   });
 
   it('reports which options a tag overrides', () => {
-    expect(overriddenOptions(folder)).toEqual({ repeat: false, shuffle: false });
-    expect(overriddenOptions({ ...folder, repeatMode: 'all', shuffleMode: 'on' })).toEqual({
-      repeat: true,
-      shuffle: true,
+    const none = { repeat: false, shuffle: false, rescan: false, remove: false };
+    expect(overriddenOptions(folder)).toEqual(none);
+    expect(
+      overriddenOptions({
+        ...folder,
+        repeatMode: 'all',
+        shuffleMode: 'on',
+        rescanMode: 'next',
+        removeMode: 'continue',
+      }),
+    ).toEqual({ repeat: true, shuffle: true, rescan: true, remove: true });
+    expect(overriddenOptions(admin)).toEqual(none);
+  });
+
+  it('reads and writes the scan-again and when-removed options', () => {
+    const own = withPlaybackOptions(folder, {
+      repeat: null,
+      shuffle: 'default',
+      rescan: 'next',
+      remove: 'continue',
     });
-    expect(overriddenOptions(admin)).toEqual({ repeat: false, shuffle: false });
+    expect(own).toMatchObject({ rescanMode: 'next', removeMode: 'continue' });
+    expect(playbackOptionsOf(own)).toMatchObject({ rescan: 'next', remove: 'continue' });
+    expect(rescanModeOf(own)).toBe('next');
+    expect(removeModeOf(own)).toBe('continue');
+    expect(rescanModeOf(admin)).toBeNull();
+    expect(removeModeOf(admin)).toBeNull();
+    expect(rescanModeOf(folder)).toBeNull();
+    // back at "default" the fields disappear again (an old reader sees the old tag)
+    const back = withPlaybackOptions(own, DEFAULT_PLAYBACK_OPTIONS);
+    expect(back).toEqual(folder);
+    expect('rescanMode' in back).toBe(false);
+    expect('removeMode' in back).toBe(false);
+  });
+
+  it('"next track" needs a playlist: it is dropped for a single file', () => {
+    const file = withPlaybackOptions(audio, { ...DEFAULT_PLAYBACK_OPTIONS, rescan: 'next' });
+    expect(file).toEqual(audio);
+    const stop = withPlaybackOptions(audio, { ...DEFAULT_PLAYBACK_OPTIONS, rescan: 'stop' });
+    expect(stop).toMatchObject({ rescanMode: 'stop' });
   });
 });
 
@@ -126,6 +207,22 @@ describe('validation of the optional fields', () => {
       relativeFolderPath: '',
     });
     expect(errorCode(validateTagAction({ ...folder, relativeFolderPath: 5 }))).toBe(
+      'ERR_BACKUP_INVALID_JSON',
+    );
+  });
+
+  it('accepts and keeps rescanMode and removeMode, rejects unknown values', () => {
+    const checked = unwrap(
+      validateTagAction({ ...folder, rescanMode: 'next', removeMode: 'pause' }),
+    );
+    expect(checked).toMatchObject({ rescanMode: 'next', removeMode: 'pause' });
+    expect(unwrap(validateTagAction({ ...audio, rescanMode: 'stop' }))).toMatchObject({
+      rescanMode: 'stop',
+    });
+    expect(errorCode(validateTagAction({ ...audio, rescanMode: 'dance' }))).toBe(
+      'ERR_BACKUP_INVALID_JSON',
+    );
+    expect(errorCode(validateTagAction({ ...folder, removeMode: 'explode' }))).toBe(
       'ERR_BACKUP_INVALID_JSON',
     );
   });
@@ -206,24 +303,29 @@ describe('more audio formats', () => {
 
 describe('playback options block (UI)', () => {
   beforeEach(() => document.body.replaceChildren());
-  const general = { repeat: 'off', shuffle: false } as const;
+  const baseGeneral = {
+    rescan: 'toggle_pause' as SameTagPolicy,
+    pauseOnRemove: true,
+    showRemove: false,
+  } as const;
+  const general = { ...baseGeneral, repeat: 'off', shuffle: false } as const;
   const selects = (root: HTMLElement) => [...root.querySelectorAll('select')];
 
   it('a file offers "Default" and "endless", names the general setting and returns null for default', () => {
     const field = renderPlaybackOptions({
       folder: false,
-      initial: { repeat: null, shuffle: 'default' },
-      general: { repeat: 'all', shuffle: false },
+      initial: { repeat: null, shuffle: 'default', rescan: null, remove: null },
+      general: { ...baseGeneral, repeat: 'all', shuffle: false },
     });
     document.body.append(field.element);
-    expect(selects(field.element)).toHaveLength(1); // no random order for a single file
+    expect(selects(field.element)).toHaveLength(2); // repeat and scan again; no random order for a single file
     const options = [...(selects(field.element)[0]?.options ?? [])].map((o) => o.textContent);
     expect(options).toEqual([
       'Standard (aktuell: endlos)',
       'Einmal abspielen, dann stoppen',
       'Endlos wiederholen',
     ]);
-    expect(field.read()).toEqual({ repeat: null, shuffle: 'default' });
+    expect(field.read()).toEqual({ repeat: null, shuffle: 'default', rescan: null, remove: null });
     const select = selects(field.element)[0] as HTMLSelectElement;
     select.value = 'one';
     expect(field.read().repeat).toBe('one');
@@ -232,7 +334,7 @@ describe('playback options block (UI)', () => {
   it('a stored "all" is shown as "endless" for a single file', () => {
     const field = renderPlaybackOptions({
       folder: false,
-      initial: { repeat: 'all', shuffle: 'default' },
+      initial: { repeat: 'all', shuffle: 'default', rescan: null, remove: null },
       general,
     });
     expect((selects(field.element)[0] as HTMLSelectElement).value).toBe('one');
@@ -241,8 +343,8 @@ describe('playback options block (UI)', () => {
   it('a folder offers repeat one/all and random order, preselected with what the tag has', () => {
     const field = renderPlaybackOptions({
       folder: true,
-      initial: { repeat: 'all', shuffle: 'on' },
-      general: { repeat: 'one', shuffle: true },
+      initial: { repeat: 'all', shuffle: 'on', rescan: null, remove: null },
+      general: { ...baseGeneral, repeat: 'one', shuffle: true },
     });
     const [repeat, shuffle] = selects(field.element);
     expect([...(repeat?.options ?? [])].map((o) => o.textContent)).toEqual([
@@ -256,7 +358,7 @@ describe('playback options block (UI)', () => {
       'Zufällige Reihenfolge',
       'Immer der Reihe nach',
     ]);
-    expect(field.read()).toEqual({ repeat: 'all', shuffle: 'on' });
+    expect(field.read()).toEqual({ repeat: 'all', shuffle: 'on', rescan: null, remove: null });
     (shuffle as HTMLSelectElement).value = 'off';
     expect(field.read().shuffle).toBe('off');
     expect(field.element.textContent).toContain('Wiedergabe – erweitert');
@@ -265,7 +367,7 @@ describe('playback options block (UI)', () => {
   it('is a collapsible section named by its heading; closed while nothing deviates', () => {
     const field = renderPlaybackOptions({
       folder: true,
-      initial: { repeat: null, shuffle: 'default' },
+      initial: { repeat: null, shuffle: 'default', rescan: null, remove: null },
       general,
     });
     const details = field.element as HTMLDetailsElement;
@@ -277,7 +379,7 @@ describe('playback options block (UI)', () => {
   it('summarises the state in the closed header and counts what deviates', () => {
     const field = renderPlaybackOptions({
       folder: true,
-      initial: { repeat: null, shuffle: 'default' },
+      initial: { repeat: null, shuffle: 'default', rescan: null, remove: null },
       general,
       title: '3 · Wiedergabe – erweitert',
     });
@@ -299,7 +401,7 @@ describe('playback options block (UI)', () => {
   it('opens by itself when the tag deviates and resets everything to "Standard"', () => {
     const field = renderPlaybackOptions({
       folder: true,
-      initial: { repeat: 'one', shuffle: 'off' },
+      initial: { repeat: 'one', shuffle: 'off', rescan: null, remove: null },
       general,
     });
     document.body.append(field.element);
@@ -313,7 +415,7 @@ describe('playback options block (UI)', () => {
     ) as HTMLButtonElement;
     expect(reset.hidden).toBe(false);
     reset.click();
-    expect(field.read()).toEqual({ repeat: null, shuffle: 'default' });
+    expect(field.read()).toEqual({ repeat: null, shuffle: 'default', rescan: null, remove: null });
     expect(details.querySelector('summary')?.textContent).not.toContain('eigene');
     expect(reset.hidden).toBe(true);
   });
@@ -321,7 +423,7 @@ describe('playback options block (UI)', () => {
   it('explains each field behind an (i) button', () => {
     const field = renderPlaybackOptions({
       folder: true,
-      initial: { repeat: null, shuffle: 'default' },
+      initial: { repeat: null, shuffle: 'default', rescan: null, remove: null },
       general,
     });
     document.body.append(field.element);
@@ -329,6 +431,7 @@ describe('playback options block (UI)', () => {
     expect(infos.map((b) => b.getAttribute('aria-label'))).toEqual([
       'Hilfe: Wiederholen',
       'Hilfe: Reihenfolge',
+      'Hilfe: Erneut scannen',
     ]);
     infos[0]?.click();
     expect(field.element.textContent).toContain('Beispiel: „Ganze Playlist endlos“');
@@ -337,10 +440,97 @@ describe('playback options block (UI)', () => {
   it('shows the file wording for a single file', () => {
     const field = renderPlaybackOptions({
       folder: false,
-      initial: { repeat: 'one', shuffle: 'default' },
+      initial: { repeat: 'one', shuffle: 'default', rescan: null, remove: null },
       general,
     });
     expect(field.element.querySelector('summary')?.textContent).toContain('Wiederholen: endlos');
-    expect(field.element.querySelectorAll('button[aria-expanded]')).toHaveLength(1);
+    expect(field.element.querySelectorAll('button[aria-expanded]')).toHaveLength(2);
+  });
+
+  it('offers what a repeated scan does; "next track" only for a folder', () => {
+    const folderField = renderPlaybackOptions({
+      folder: true,
+      initial: DEFAULT_PLAYBACK_OPTIONS,
+      general: { ...baseGeneral, repeat: 'off', shuffle: false, rescan: 'restart' },
+    });
+    const rescan = selects(folderField.element)[2] as HTMLSelectElement;
+    expect([...rescan.options].map((o) => o.textContent)).toEqual([
+      'Standard (aktuell: von vorn)',
+      'Pause / Weiter',
+      'Stoppen',
+      'Von vorn starten',
+      'Nächster Titel',
+      'Nichts tun',
+    ]);
+    rescan.value = 'next';
+    expect(folderField.read().rescan).toBe('next');
+
+    const fileField = renderPlaybackOptions({
+      folder: false,
+      initial: DEFAULT_PLAYBACK_OPTIONS,
+      general,
+    });
+    const fileRescan = selects(fileField.element)[1] as HTMLSelectElement;
+    expect([...fileRescan.options].map((o) => o.value)).toEqual([
+      '',
+      'toggle_pause',
+      'stop',
+      'restart',
+      'ignore',
+    ]);
+  });
+
+  it('counts the scan-again choice and shows it in the summary', () => {
+    const field = renderPlaybackOptions({
+      folder: true,
+      initial: { ...DEFAULT_PLAYBACK_OPTIONS, rescan: 'stop' },
+      general,
+    });
+    expect(field.element.querySelector('summary')?.textContent).toContain('Erneut scannen: Stopp');
+    expect(field.element.querySelector('summary')?.textContent).toContain('1 eigene');
+    expect((field.element as HTMLDetailsElement).open).toBe(true);
+  });
+
+  it('hides "When removed" until it is switched on in the settings', () => {
+    const hidden = renderPlaybackOptions({
+      folder: true,
+      initial: DEFAULT_PLAYBACK_OPTIONS,
+      general,
+    });
+    expect(hidden.element.textContent).not.toContain('Beim Entfernen');
+    expect(hidden.read().remove).toBeNull();
+
+    const shown = renderPlaybackOptions({
+      folder: true,
+      initial: DEFAULT_PLAYBACK_OPTIONS,
+      general: { ...general, showRemove: true, pauseOnRemove: false },
+    });
+    const remove = selects(shown.element)[3] as HTMLSelectElement;
+    expect([...remove.options].map((o) => o.textContent)).toEqual([
+      'Standard (aktuell: weiterspielen)',
+      'Pausieren',
+      'Weiterspielen',
+    ]);
+    remove.value = 'pause';
+    remove.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(shown.read().remove).toBe('pause');
+    expect(shown.element.querySelector('summary')?.textContent).toContain(
+      'Beim Entfernen: pausieren',
+    );
+  });
+
+  it('a tag that already has "When removed" shows it even when it is switched off', () => {
+    const field = renderPlaybackOptions({
+      folder: true,
+      initial: { ...DEFAULT_PLAYBACK_OPTIONS, remove: 'continue' },
+      general,
+    });
+    expect(field.element.textContent).toContain('Beim Entfernen');
+    expect(field.read().remove).toBe('continue');
+    const reset = [...field.element.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Alles auf Standard',
+    ) as HTMLButtonElement;
+    reset.click();
+    expect(field.read().remove).toBeNull();
   });
 });

@@ -49,7 +49,7 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 | Einstellung | Standard | Erlaubt |
 | --- | --- | --- |
 | Entprellzeit (`debounceMs`) | 2000 ms | 500 bis 5000 ms |
-| Gleicher Tag erneut (`sameTagPolicy`) | toggle_pause | ignore, toggle_pause, restart |
+| Gleicher Tag erneut (`sameTagPolicy`) | toggle_pause | ignore, toggle_pause, restart. Jeder lokale Tag kann davon abweichen (Tag bearbeiten -> Wiedergabe - erweitert -> Erneut scannen: zusaetzlich *Stoppen* und *Naechster Titel*) |
 | Vibration beim Scan | an | an/aus |
 | Klangprofil | gentle | gentle, playful, off |
 | Zufalls-UID `08` ablehnen | an | an/aus |
@@ -153,6 +153,11 @@ Der eingebettete Player ist nur sichtbar und nie kleiner als 200 x 200 Pixel. Er
 | Maximale Zahl Kacheln (`maxTiles`) | 24 | 4 bis 100 |
 
 Der Kindermodus nutzt ausserdem die Werte aus "Design und Bedienung" (Tippflaeche, Abstand, Spalten, Titel anzeigen) und "NFC" (Vibration, Ton-Profil gentle/playful/off). Aenderungen gelten sofort.
+
+### Tag-Fenster (nur Web-App)
+| Einstellung | Standard | Erlaubt |
+| --- | --- | --- |
+| Option "Beim Entfernen" pro Tag anzeigen (`pwa.tagEditor.showRemoveBehavior`) | aus | an/aus. Blendet im Tag-Fenster die Wahl ein, ob ein Tag beim Wegnehmen pausiert oder weiterspielt. Ein Tag, der sie schon gesetzt hat, zeigt sie immer. Web NFC meldet das Wegnehmen eines Tags nicht (nur der Simulator tut es), darum ist die Option am Handy meist ohne Wirkung |
 
 ### Cover und YouTube-Titel (nur Web-App)
 | Einstellung | Standard | Erlaubt |

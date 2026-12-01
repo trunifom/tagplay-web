@@ -61,7 +61,13 @@ export interface LibraryPanelHandle {
 }
 
 function optionsChanged(before: PlaybackOptions | null, after: PlaybackOptions): boolean {
-  return before === null || before.repeat !== after.repeat || before.shuffle !== after.shuffle;
+  return (
+    before === null ||
+    before.repeat !== after.repeat ||
+    before.shuffle !== after.shuffle ||
+    before.rescan !== after.rescan ||
+    before.remove !== after.remove
+  );
 }
 
 /** Colour tokens offered in the edit dialog (index = tile-N of config/ui.themes.json). */
@@ -605,6 +611,12 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
     }
     if (options !== null && overrides.shuffle && options.shuffle !== 'default') {
       meta.append(el('span', STYLE.badge, P.badgeShuffle[options.shuffle]));
+    }
+    if (options !== null && overrides.rescan && options.rescan !== null) {
+      meta.append(el('span', STYLE.badge, P.badgeRescan[options.rescan]));
+    }
+    if (options !== null && overrides.remove && options.remove !== null) {
+      meta.append(el('span', STYLE.badge, P.badgeRemove[options.remove]));
     }
     if (!mapping.enabled) meta.append(el('span', STYLE.badge, T.disabled));
     if (broken) meta.append(el('span', `${STYLE.badge} text-[var(--tp-error)]`, `⚠ ${T.broken}`));

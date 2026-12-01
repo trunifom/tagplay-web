@@ -102,6 +102,8 @@ interface Harness {
   player: {
     togglePause: ReturnType<typeof vi.fn>;
     pause: ReturnType<typeof vi.fn>;
+    stop: ReturnType<typeof vi.fn>;
+    next: ReturnType<typeof vi.fn>;
     playResult: Result<void>;
     active: boolean;
     beforePlay: () => void;
@@ -133,6 +135,8 @@ function build(
   const player = {
     togglePause: vi.fn(async () => ok(undefined)),
     pause: vi.fn(async () => ok(undefined)),
+    stop: vi.fn(),
+    next: vi.fn(async () => ok(undefined)),
     playResult: ok(undefined) as Result<void>,
     active: false,
     /** Runs at the start of playQueue, like the real player reporting the position of the replaced track. */
@@ -204,6 +208,8 @@ function build(
         },
         togglePause: player.togglePause,
         pause: player.pause,
+        stop: player.stop,
+        next: player.next,
         isActive: () => player.active,
       };
       return port;
@@ -339,6 +345,19 @@ describe('MediaController: playing a single file', () => {
     expect(h.played[1]?.startPositionMs).toBe(0);
   });
 
+  it('a fresh start ("start over") ignores the stored position', async () => {
+    const mapping = makeMapping({
+      tagKey: ctx.tagKey,
+      playbackState: { lastPositionMs: 123_000, lastPlayedAt: '2026-11-29T00:00:00Z' },
+    });
+    const h = build({ roots: [rootHandle(library)], mapping });
+    await h.controller.playFile(audio('Hoerspiele/Pumuckl/folge_01.mp3', true), {
+      ...ctx,
+      fresh: true,
+    });
+    expect(h.played[0]?.startPositionMs).toBe(0);
+  });
+
   it('starts at 0 without a mapping and tolerates a failing mapping lookup', async () => {
     const h = build({ roots: [rootHandle(library)] });
     await h.controller.playFile(audio('Filme/clip.mp4'), ctx);
@@ -421,6 +440,8 @@ describe('MediaController: playing a single file', () => {
         playQueue: async () => ok(undefined),
         togglePause: async () => ok(undefined),
         pause: async () => ok(undefined),
+        stop: () => undefined,
+        next: async () => ok(undefined),
         isActive: () => false,
       }),
       picker: undefined,
@@ -560,6 +581,15 @@ describe('MediaController: folder playlists', () => {
     expect(h.played[1]?.startIndex).toBe(2);
     await h.controller.playFolder(folder({ resumeTrackIndex: -3 }), ctx);
     expect(h.played[2]?.startIndex).toBe(0);
+  });
+
+  it('a fresh start ("start over") begins with the first track at 0', async () => {
+    const h = build({ roots: [rootHandle(library)] });
+    await h.controller.playFolder(folder({ resumeTrackIndex: 2, resumePositionMs: 4000 }), {
+      ...ctx,
+      fresh: true,
+    });
+    expect(h.played[0]).toMatchObject({ startIndex: 0, startPositionMs: 0 });
   });
 
   it('loads each track lazily and through the cache', async () => {
@@ -783,6 +813,14 @@ describe('MediaController: executors and playback port', () => {
     await h.controller.pause();
     expect(h.player.togglePause).toHaveBeenCalledOnce();
     expect(h.player.pause).toHaveBeenCalledOnce();
+  });
+
+  it('exposes stop and next for the per-tag scan-again modes', async () => {
+    const h = build({ roots: [] });
+    expect((await h.controller.stop()).ok).toBe(true);
+    expect((await h.controller.next()).ok).toBe(true);
+    expect(h.player.stop).toHaveBeenCalledOnce();
+    expect(h.player.next).toHaveBeenCalledOnce();
   });
 });
 

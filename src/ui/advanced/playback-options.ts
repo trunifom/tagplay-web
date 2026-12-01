@@ -1,5 +1,11 @@
 import type { PlaybackOptions } from '../../domain/actions/playback-options';
-import type { TagRepeatMode, TagShuffleMode } from '../../domain/actions/tag-action';
+import type {
+  TagRemoveMode,
+  TagRepeatMode,
+  TagRescanMode,
+  TagShuffleMode,
+} from '../../domain/actions/tag-action';
+import type { SameTagPolicy } from '../../domain/config/types';
 import { STYLE, el } from '../shared/dom';
 import { createDisclosure, helpField } from '../shared/help';
 import { PLAY_OPTIONS_TEXT as T } from './texts';
@@ -8,6 +14,12 @@ import { PLAY_OPTIONS_TEXT as T } from './texts';
 export interface GeneralPlayback {
   repeat: TagRepeatMode;
   shuffle: boolean;
+  /** `nfc.sameTagPolicy`: what a repeated scan does by default. */
+  rescan: SameTagPolicy;
+  /** `nfc.pauseOnTagRemoved`: whether removing the tag pauses by default. */
+  pauseOnRemove: boolean;
+  /** `pwa.tagEditor.showRemoveBehavior`: offer the "when removed" choice (a tag that has it set always shows it). */
+  showRemove: boolean;
 }
 
 export interface PlaybackOptionsField {
@@ -105,6 +117,52 @@ export function renderPlaybackOptions(config: PlaybackOptionsConfig): PlaybackOp
     shuffleElement = helpField(T.shuffle, picked, T.shuffleHint).element;
   }
 
+  // --- scan again -------------------------------------------------------------------------------------------
+  // "Next track" needs a playlist; a single file only offers the other four.
+  const rescanChoices: Array<[string, string]> = [
+    ['', T.standard(T.generalRescan[general.rescan])],
+    ['toggle_pause', T.rescanChoices.toggle_pause],
+    ['stop', T.rescanChoices.stop],
+    ['restart', T.rescanChoices.restart],
+    ...(folder ? ([['next', T.rescanChoices.next]] as Array<[string, string]>) : []),
+    ['ignore', T.rescanChoices.ignore],
+  ];
+  const initialRescan = !folder && initial.rescan === 'next' ? '' : (initial.rescan ?? '');
+  const rescanSelect = selectOf(rescanChoices, initialRescan);
+  rows.push({
+    label: T.rescan,
+    select: rescanSelect,
+    isDefault: () => rescanSelect.value === '',
+    summary: () =>
+      rescanSelect.value === ''
+        ? T.summaryDefault
+        : T.summaryRescan[rescanSelect.value as TagRescanMode],
+  });
+  const rescan = helpField(T.rescan, rescanSelect, folder ? T.rescanHelpFolder : T.rescanHelpFile);
+
+  // --- when removed (hidden unless switched on in the settings or the tag already has it) -----------------------
+  let removeSelect: HTMLSelectElement | null = null;
+  let removeElement: HTMLElement | null = null;
+  if (general.showRemove || initial.remove !== null) {
+    removeSelect = selectOf(
+      [
+        ['', T.standard(general.pauseOnRemove ? T.generalRemove.pause : T.generalRemove.continue)],
+        ['pause', T.removeChoices.pause],
+        ['continue', T.removeChoices.continue],
+      ],
+      initial.remove ?? '',
+    );
+    const picked = removeSelect;
+    rows.push({
+      label: T.remove,
+      select: picked,
+      isDefault: () => picked.value === '',
+      summary: () =>
+        picked.value === '' ? T.summaryDefault : T.summaryRemove[picked.value as TagRemoveMode],
+    });
+    removeElement = helpField(T.remove, picked, T.removeHelp).element;
+  }
+
   const reset = el('button', STYLE.buttonSecondary, T.resetAll);
   reset.type = 'button';
 
@@ -112,6 +170,8 @@ export function renderPlaybackOptions(config: PlaybackOptionsConfig): PlaybackOp
     el('p', STYLE.subtle, T.intro),
     repeat.element,
     ...(shuffleElement === null ? [] : [shuffleElement]),
+    rescan.element,
+    ...(removeElement === null ? [] : [removeElement]),
     reset,
   );
 
@@ -126,6 +186,8 @@ export function renderPlaybackOptions(config: PlaybackOptionsConfig): PlaybackOp
   reset.addEventListener('click', () => {
     repeatSelect.value = '';
     if (shuffleSelect !== null) shuffleSelect.value = 'default';
+    rescanSelect.value = '';
+    if (removeSelect !== null) removeSelect.value = '';
     update();
   });
   update();
@@ -137,6 +199,14 @@ export function renderPlaybackOptions(config: PlaybackOptionsConfig): PlaybackOp
     read: () => ({
       repeat: repeatSelect.value === '' ? null : (repeatSelect.value as TagRepeatMode),
       shuffle: (shuffleSelect?.value ?? 'default') as TagShuffleMode,
+      rescan: rescanSelect.value === '' ? null : (rescanSelect.value as TagRescanMode),
+      // Hidden field: the tag keeps what it had.
+      remove:
+        removeSelect === null
+          ? initial.remove
+          : removeSelect.value === ''
+            ? null
+            : (removeSelect.value as TagRemoveMode),
     }),
   };
 }

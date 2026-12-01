@@ -64,6 +64,8 @@ beforeEach(async () => {
     playback: {
       togglePause: async () => ok(undefined),
       pause: async () => ok(undefined),
+      stop: async () => ok(undefined),
+      next: async () => ok(undefined),
       isActive: () => true,
     },
     nowMs: () => clockMs,

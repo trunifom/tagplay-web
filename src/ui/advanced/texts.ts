@@ -233,6 +233,40 @@ export const PLAY_OPTIONS_TEXT = localized(
       'Soll der Titel nach dem Ende wieder von vorn beginnen? Beispiel: ein Einschlaflied endlos.',
     repeatHelpFolder:
       'Was passiert nach dem letzten Titel? Beispiel: „Ganze Playlist endlos“ spielt den Ordner immer wieder von vorn.',
+    rescan: 'Erneut scannen',
+    remove: 'Beim Entfernen',
+    generalRescan: { toggle_pause: 'Pause / Weiter', restart: 'von vorn', ignore: 'nichts tun' },
+    rescanChoices: {
+      toggle_pause: 'Pause / Weiter',
+      stop: 'Stoppen',
+      restart: 'Von vorn starten',
+      next: 'Nächster Titel',
+      ignore: 'Nichts tun',
+    },
+    rescanHelpFile:
+      'Gilt, wenn du denselben Tag erneut ans Handy hältst, während er läuft. Läuft nichts, startet er einfach. Beispiel: „Stoppen“ für ein Einschlaflied.',
+    rescanHelpFolder:
+      'Gilt, wenn du denselben Tag erneut ans Handy hältst, während er läuft. Läuft nichts, startet er einfach. Beispiel: „Nächster Titel“ springt in der Playlist weiter, auch bei zufälliger Reihenfolge.',
+    generalRemove: { pause: 'pausieren', continue: 'weiterspielen' },
+    removeChoices: { pause: 'Pausieren', continue: 'Weiterspielen' },
+    removeHelp:
+      'Was passiert, wenn du den Tag vom Handy nimmst? Das Handy muss das Entfernen melden können (nicht jeder Browser kann das). Legst du den Tag nach dem Pausieren wieder auf, geht es immer weiter.',
+    summaryRescan: {
+      toggle_pause: 'Pause/Weiter',
+      stop: 'Stopp',
+      restart: 'von vorn',
+      next: 'nächster Titel',
+      ignore: 'nichts',
+    },
+    summaryRemove: { pause: 'pausieren', continue: 'weiterspielen' },
+    badgeRescan: {
+      toggle_pause: '⏯ Scan: Pause/Weiter',
+      stop: '⏹ Scan: Stopp',
+      restart: '↺ Scan: von vorn',
+      next: '⏭ Scan: nächster Titel',
+      ignore: '🚫 Scan: nichts',
+    },
+    badgeRemove: { pause: '✋ Entfernen: Pause', continue: '▶ Entfernen: weiter' },
     generalRepeat: { off: 'aus', one: 'ein Titel', all: 'ganze Playlist' },
     generalRepeatFile: { off: 'aus', one: 'endlos', all: 'endlos' },
     generalShuffle: { on: 'zufällig', off: 'der Reihe nach' },
@@ -268,6 +302,40 @@ export const PLAY_OPTIONS_TEXT = localized(
       'Should the track start over after it ends? Example: a lullaby on endless repeat.',
     repeatHelpFolder:
       'What happens after the last track? Example: “Repeat the whole playlist endlessly” plays the folder over and over.',
+    rescan: 'Scan again',
+    remove: 'When removed',
+    generalRescan: { toggle_pause: 'pause / resume', restart: 'start over', ignore: 'do nothing' },
+    rescanChoices: {
+      toggle_pause: 'Pause / Resume',
+      stop: 'Stop',
+      restart: 'Start over',
+      next: 'Next track',
+      ignore: 'Do nothing',
+    },
+    rescanHelpFile:
+      'Applies when you hold the same tag to the phone again while it plays. If nothing plays, it simply starts. Example: “Stop” for a lullaby.',
+    rescanHelpFolder:
+      'Applies when you hold the same tag to the phone again while it plays. If nothing plays, it simply starts. Example: “Next track” skips ahead in the playlist, also in random order.',
+    generalRemove: { pause: 'pause', continue: 'keep playing' },
+    removeChoices: { pause: 'Pause', continue: 'Keep playing' },
+    removeHelp:
+      'What happens when you take the tag away from the phone? The phone has to report the removal (not every browser can). Putting the tag back after the pause always resumes.',
+    summaryRescan: {
+      toggle_pause: 'pause/resume',
+      stop: 'stop',
+      restart: 'start over',
+      next: 'next track',
+      ignore: 'nothing',
+    },
+    summaryRemove: { pause: 'pause', continue: 'keep playing' },
+    badgeRescan: {
+      toggle_pause: '⏯ Scan: pause/resume',
+      stop: '⏹ Scan: stop',
+      restart: '↺ Scan: start over',
+      next: '⏭ Scan: next track',
+      ignore: '🚫 Scan: nothing',
+    },
+    badgeRemove: { pause: '✋ Removed: pause', continue: '▶ Removed: keep playing' },
     generalRepeat: { off: 'off', one: 'one track', all: 'whole playlist' },
     generalRepeatFile: { off: 'off', one: 'endless', all: 'endless' },
     generalShuffle: { on: 'random', off: 'in order' },

@@ -40,6 +40,8 @@ interface Harness {
   playback: {
     togglePause: ReturnType<typeof vi.fn>;
     pause: ReturnType<typeof vi.fn>;
+    stop: ReturnType<typeof vi.fn>;
+    next: ReturnType<typeof vi.fn>;
     isActive: ReturnType<typeof vi.fn>;
   };
   clock: { ms: number };
@@ -90,6 +92,8 @@ function build(): Harness {
   const playback = {
     togglePause: vi.fn(async () => ok(undefined)),
     pause: vi.fn(async () => ok(undefined)),
+    stop: vi.fn(async () => ok(undefined)),
+    next: vi.fn(async () => ok(undefined)),
     isActive: vi.fn(() => true),
   };
   const pipeline = new ScanPipeline({
@@ -417,6 +421,8 @@ describe('ScanPipeline: sequencing and robustness', () => {
       playback: {
         togglePause: async () => ok(undefined),
         pause: async () => ok(undefined),
+        stop: async () => ok(undefined),
+        next: async () => ok(undefined),
         isActive: () => true,
       },
       nowMs: () => 0,
@@ -663,5 +669,154 @@ describe('ScanPipeline: edit mode (scan = open the tag for (re)programming)', ()
     expect(h.pipeline.isEditMode()).toBe(false);
     await h.pipeline.handle(tag());
     expect(kinds()).toEqual(['started']);
+  });
+});
+
+describe('ScanPipeline: per-tag rescan and removal rules', () => {
+  const FOLDER = {
+    type: 'local_folder_playlist',
+    relativeFolderPath: 'Hoerspiele',
+    sortMode: 'name',
+    shuffle: false,
+    resumeTrackIndex: 2,
+    resumePositionMs: 100,
+  } as const;
+
+  /** Stores the tag with its own options and scans it twice (second scan after the debounce window). */
+  async function scanTwice(action: TagAction): Promise<void> {
+    h.mappings.set(NTAG_KEY, makeMapping({ tagKey: NTAG_KEY, label: 'Pumuckl', action }));
+    await h.pipeline.handle(tag());
+    h.clock.ms = 5000;
+    await h.pipeline.handle(tag());
+  }
+
+  it('"stop" stops the playback instead of pausing, whatever the general policy says', async () => {
+    await scanTwice({ ...AUDIO, rescanMode: 'stop' });
+    expect(kinds()).toEqual(['started', 'controlled']);
+    expect(h.outcomes[1]).toMatchObject({ kind: 'controlled', control: 'stop' });
+    expect(h.playback.stop).toHaveBeenCalledOnce();
+    expect(h.playback.togglePause).not.toHaveBeenCalled();
+    expect(h.executed).toHaveLength(1);
+    expect(h.history.map((e) => e.outcome)).toEqual(['success', 'success']);
+  });
+
+  it('"next" skips to the next track of a playlist', async () => {
+    await scanTwice({ ...FOLDER, rescanMode: 'next' });
+    expect(h.outcomes[1]).toMatchObject({ kind: 'controlled', control: 'next' });
+    expect(h.playback.next).toHaveBeenCalledOnce();
+    expect(h.executed).toHaveLength(1);
+  });
+
+  it('"restart" starts again from the beginning (fresh) even when the general policy is "ignore"', async () => {
+    h.settings.sameTagPolicy = 'ignore';
+    await scanTwice({ ...AUDIO, rescanMode: 'restart' });
+    expect(kinds()).toEqual(['started', 'restarted']);
+    expect(h.executed).toHaveLength(2);
+    expect(h.executed[0]?.context).not.toHaveProperty('fresh');
+    expect(h.executed[1]?.context).toMatchObject({ fresh: true });
+  });
+
+  it('"toggle_pause" pauses even when the general policy is "ignore"', async () => {
+    h.settings.sameTagPolicy = 'ignore';
+    await scanTwice({ ...AUDIO, rescanMode: 'toggle_pause' });
+    expect(kinds()).toEqual(['started', 'toggled']);
+    expect(h.playback.togglePause).toHaveBeenCalledOnce();
+  });
+
+  it('"ignore" does nothing even when the general policy is "toggle_pause"', async () => {
+    await scanTwice({ ...AUDIO, rescanMode: 'ignore' });
+    const second = h.outcomes[1];
+    expect(second?.kind === 'ignored' && second.reason).toBe('same_tag_policy');
+    expect(h.playback.togglePause).not.toHaveBeenCalled();
+    expect(h.executed).toHaveLength(1);
+  });
+
+  it('without an own rule the general policy still decides', async () => {
+    await scanTwice(AUDIO);
+    expect(kinds()).toEqual(['started', 'toggled']);
+  });
+
+  it('nothing is playing: the tag simply starts, whatever its rule', async () => {
+    h.playback.isActive.mockReturnValue(false);
+    await scanTwice({ ...AUDIO, rescanMode: 'stop' });
+    expect(kinds()).toEqual(['started', 'started']);
+    expect(h.playback.stop).not.toHaveBeenCalled();
+    expect(h.executed).toHaveLength(2);
+  });
+
+  it('after a removal pause the same tag always resumes, also with the rule "ignore"', async () => {
+    h.settings.pauseOnTagRemoved = true;
+    h.mappings.set(
+      NTAG_KEY,
+      makeMapping({ tagKey: NTAG_KEY, action: { ...AUDIO, rescanMode: 'ignore' } }),
+    );
+    await h.pipeline.handle(tag());
+    await h.pipeline.handle({ type: 'tag_lost', source: 'web_nfc' });
+    h.clock.ms = 5000;
+    await h.pipeline.handle(tag());
+    expect(kinds()).toEqual(['started', 'tag_lost', 'toggled']);
+  });
+
+  it('a failing stop is reported and recorded', async () => {
+    h.playback.stop.mockResolvedValueOnce(err(createError('ERR_MEDIA_CODEC_UNSUPPORTED')));
+    await scanTwice({ ...AUDIO, rescanMode: 'stop' });
+    expect(kinds()).toEqual(['started', 'error']);
+    expect(h.history[1]).toMatchObject({
+      outcome: 'error',
+      errorCode: 'ERR_MEDIA_CODEC_UNSUPPORTED',
+    });
+  });
+
+  it('a modifier card ignores rescan rules (it always runs again)', async () => {
+    h.mappings.set(
+      NTAG_KEY,
+      makeMapping({ tagKey: NTAG_KEY, action: { type: 'modifier_admin_mode' } }),
+    );
+    await h.pipeline.handle(tag());
+    h.clock.ms = 5000;
+    await h.pipeline.handle(tag());
+    expect(kinds()).toEqual(['started', 'started']);
+  });
+
+  it('"keep playing" overrides the general pause on removal', async () => {
+    h.settings.pauseOnTagRemoved = true;
+    h.mappings.set(
+      NTAG_KEY,
+      makeMapping({ tagKey: NTAG_KEY, action: { ...AUDIO, removeMode: 'continue' } }),
+    );
+    await h.pipeline.handle(tag());
+    await h.pipeline.handle({ type: 'tag_lost', source: 'web_nfc' });
+    expect(h.playback.pause).not.toHaveBeenCalled();
+    expect(kinds()).toEqual(['started', 'tag_lost']);
+  });
+
+  it('"pause" overrides a general setting that keeps playing', async () => {
+    h.settings.pauseOnTagRemoved = false;
+    h.mappings.set(
+      NTAG_KEY,
+      makeMapping({ tagKey: NTAG_KEY, action: { ...AUDIO, removeMode: 'pause' } }),
+    );
+    await h.pipeline.handle(tag());
+    await h.pipeline.handle({ type: 'tag_lost', source: 'web_nfc' });
+    expect(h.playback.pause).toHaveBeenCalledOnce();
+  });
+
+  it('removal of a tag that never ran follows the general setting', async () => {
+    h.settings.pauseOnTagRemoved = true;
+    await h.pipeline.handle({ type: 'tag_lost', source: 'web_nfc' });
+    expect(h.playback.pause).toHaveBeenCalledOnce();
+  });
+
+  it('the removal rule of the LAST tag counts, not that of an earlier one', async () => {
+    h.settings.pauseOnTagRemoved = false;
+    h.mappings.set(
+      NTAG_KEY,
+      makeMapping({ tagKey: NTAG_KEY, action: { ...AUDIO, removeMode: 'pause' } }),
+    );
+    h.mappings.set('uid:AABBCCDD', makeMapping({ tagKey: 'uid:AABBCCDD', action: AUDIO }));
+    await h.pipeline.handle(tag());
+    await h.pipeline.handle(tag('AA:BB:CC:DD'));
+    await h.pipeline.handle({ type: 'tag_lost', source: 'web_nfc' });
+    expect(h.playback.pause).not.toHaveBeenCalled();
   });
 });

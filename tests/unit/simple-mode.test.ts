@@ -29,6 +29,8 @@ describe('feedbackFor', () => {
     [{ kind: 'started', tag: TAG, mapping, source: SOURCE }, 'success'],
     [{ kind: 'restarted', tag: TAG, mapping, source: SOURCE }, 'success'],
     [{ kind: 'toggled', tag: TAG, mapping, source: SOURCE }, 'pause'],
+    [{ kind: 'controlled', control: 'stop', tag: TAG, mapping, source: SOURCE }, 'pause'],
+    [{ kind: 'controlled', control: 'next', tag: TAG, mapping, source: SOURCE }, 'success'],
     [{ kind: 'unknown_tag', tag: TAG, source: SOURCE }, 'unknown'],
     [
       { kind: 'rejected', error: createError('ERR_NFC_RANDOM_UID'), tag: TAG, source: SOURCE },

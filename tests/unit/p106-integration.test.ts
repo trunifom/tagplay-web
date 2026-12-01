@@ -65,6 +65,8 @@ beforeEach(async () => {
       return Promise.resolve(ok(undefined));
     },
     togglePause: () => Promise.resolve(ok(undefined)),
+    stop: () => Promise.resolve(ok(undefined)),
+    next: () => Promise.resolve(ok(undefined)),
     isActive: () => false,
   };
   youtube = new YouTubeController({

@@ -58,7 +58,13 @@ describe('library: edit dialog', () => {
       remove: () => Promise.resolve(ok(undefined)),
       relink: () => undefined,
       reprogram,
-      getGeneralPlayback: () => ({ repeat: 'off', shuffle: false }),
+      getGeneralPlayback: () => ({
+        repeat: 'off',
+        shuffle: false,
+        rescan: 'toggle_pause',
+        pauseOnRemove: true,
+        showRemove: false,
+      }),
       dialogRoot,
       ...extra,
     });
@@ -68,7 +74,8 @@ describe('library: edit dialog', () => {
     root.querySelector<HTMLButtonElement>(`[aria-label="Bearbeiten: ${label}"]`)?.click();
     await flush();
   };
-  const selects = () => [...dialogRoot.querySelectorAll('select')];
+  /** The selects of the (collapsible) playback block: repeat, [random order,] scan again. */
+  const optionSelects = () => [...dialogRoot.querySelectorAll<HTMLSelectElement>('details select')];
 
   beforeEach(() => {
     root = document.createElement('div');
@@ -103,7 +110,7 @@ describe('library: edit dialog', () => {
     await mount();
     await open('Pumuckl');
     expect(dialogRoot.textContent).toContain('Wiedergabe – erweitert');
-    const [repeat, shuffle] = selects().slice(-2);
+    const [repeat, shuffle] = optionSelects();
     expect(repeat?.value).toBe(''); // default
     expect(shuffle?.value).toBe('default');
     // a plain rename does not touch the action
@@ -115,18 +122,20 @@ describe('library: edit dialog', () => {
   it('sends the chosen options when they changed', async () => {
     await mount();
     await open('Pumuckl');
-    const options = selects().slice(-2);
+    const options = optionSelects();
     (options[0] as HTMLSelectElement).value = 'all';
     (options[1] as HTMLSelectElement).value = 'on';
     dialogRoot.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
     await flush();
-    expect(edit.mock.calls[0]?.[1]).toMatchObject({ playback: { repeat: 'all', shuffle: 'on' } });
+    expect(edit.mock.calls[0]?.[1]).toMatchObject({
+      playback: { repeat: 'all', shuffle: 'on', rescan: null, remove: null },
+    });
   });
 
   it('a single file offers only the repeat choice and shows the stored one', async () => {
     await mount();
     await open('Tanz');
-    const options = selects().slice(-1);
+    const options = optionSelects();
     expect(options[0]?.value).toBe('one');
     expect(dialogRoot.textContent).not.toContain('Zufällige Reihenfolge');
   });
@@ -174,6 +183,35 @@ describe('library: edit dialog', () => {
     expect(items[1]).toContain('⏹ Einmal');
     expect(items[2]).toContain('➡ Reihenfolge');
   });
+
+  it('marks a tag with its own scan-again and removal rule', async () => {
+    mappings = [
+      makeMapping({
+        label: 'A',
+        action: { ...folder, rescanMode: 'next', removeMode: 'continue' } as TagAction,
+      }),
+      makeMapping({ label: 'B', action: { ...song, rescanMode: 'stop' } }),
+    ];
+    await mount();
+    const items = [...root.querySelectorAll('li')].map((li) => li.textContent ?? '');
+    expect(items[0]).toContain('⏭ Scan: nächster Titel');
+    expect(items[0]).toContain('▶ Entfernen: weiter');
+    expect(items[1]).toContain('⏹ Scan: Stopp');
+  });
+
+  it('sends a changed scan-again rule with the edit and shows it in the dialog', async () => {
+    mappings = [
+      makeMapping({ label: 'Alt', action: { ...folder, rescanMode: 'stop' } as TagAction }),
+    ];
+    await mount();
+    await open('Alt');
+    const [, , rescan] = optionSelects();
+    expect(rescan?.value).toBe('stop');
+    (rescan as HTMLSelectElement).value = 'next';
+    dialogRoot.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+    expect(edit.mock.calls[0]?.[1]).toMatchObject({ playback: { rescan: 'next' } });
+  });
 });
 
 describe('assign dialog: starts filled with the current action', () => {
@@ -207,7 +245,13 @@ describe('assign dialog: starts filled with the current action', () => {
       youtubeAction: () => ok(yt),
       submit,
       onDone: () => undefined,
-      getGeneralPlayback: () => ({ repeat: 'off', shuffle: false }),
+      getGeneralPlayback: () => ({
+        repeat: 'off',
+        shuffle: false,
+        rescan: 'toggle_pause',
+        pauseOnRemove: true,
+        showRemove: false,
+      }),
       webhooks: { timeoutMs: 4000 },
       ...extra,
     });
@@ -277,7 +321,7 @@ describe('assign dialog: starts filled with the current action', () => {
     open(folder);
     expect(typeSelect().value).toBe('folder');
     expect(root.textContent).toContain('Aktuell: Hoerspiele/Pumuckl');
-    const options = [...root.querySelectorAll('select')].slice(-2);
+    const options = [...root.querySelectorAll('details select')];
     (options[1] as HTMLSelectElement).value = 'on'; // only add random order
     await send();
     expect(submit).toHaveBeenCalledTimes(1);
@@ -291,7 +335,7 @@ describe('assign dialog: starts filled with the current action', () => {
 
   it('a file stays selected without reading it again; its repeat mode is shown', async () => {
     open(song);
-    const repeat = [...root.querySelectorAll('select')].slice(-1)[0] as HTMLSelectElement;
+    const repeat = root.querySelector('details select') as HTMLSelectElement;
     expect(repeat.value).toBe('one');
     await send();
     expect(fileAction).not.toHaveBeenCalled();
@@ -323,7 +367,7 @@ describe('assign dialog: starts filled with the current action', () => {
     const options = [...root.querySelectorAll('select')];
     const picker = options[1] as HTMLSelectElement;
     expect(picker.value).toBe('folder|Hoerspiele/Pumuckl');
-    const [repeat, shuffle] = options.slice(-2);
+    const [repeat, shuffle] = [...root.querySelectorAll('details select')];
     (repeat as HTMLSelectElement).value = 'one';
     (shuffle as HTMLSelectElement).value = 'on';
     await send();

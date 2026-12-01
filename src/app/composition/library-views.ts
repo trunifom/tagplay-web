@@ -3,6 +3,7 @@ import type { TagMapping } from '../../domain/backup/types';
 import { parseYouTubeUrl } from '../../domain/youtube/url-parser';
 import { openAssignDialog } from '../../ui/advanced/assign-dialog';
 import type { AssignDialogHandle } from '../../ui/advanced/assign-dialog';
+import type { GeneralPlayback } from '../../ui/advanced/playback-options';
 import { actionSummary } from '../../domain/library/filter';
 import { renderHistoryPanel } from '../../ui/advanced/history-panel';
 import { renderLibraryPanel } from '../../ui/advanced/library-panel';
@@ -42,10 +43,13 @@ export function createLibraryViews(
       : parsed;
   };
 
-  /** What "Default" means in the playback options: the general repeat and shuffle settings, read live. */
-  const getGeneralPlayback = () => ({
+  /** What "Default" means in the playback options: the general settings the tag falls back to, read live. */
+  const getGeneralPlayback = (): GeneralPlayback => ({
     repeat: config().pwa.media.repeatMode,
     shuffle: config().pwa.media.shuffle,
+    rescan: config().nfc.sameTagPolicy,
+    pauseOnRemove: config().nfc.pauseOnTagRemoved,
+    showRemove: config().pwa.tagEditor.showRemoveBehavior,
   });
 
   let openDialog: AssignDialogHandle | null = null;

@@ -44,6 +44,8 @@ export interface PlayerPort {
   ): Promise<Result<void>>;
   togglePause(): Promise<Result<void>>;
   pause(): Promise<Result<void>>;
+  stop(): void;
+  next(): Promise<Result<void>>;
   isActive(): boolean;
 }
 
@@ -315,6 +317,17 @@ export class MediaController {
     return this.player.pause();
   }
 
+  /** Stops the playback (repeated scan with the per-tag mode "stop"); the position is reported for resume. */
+  stop(): Promise<Result<void>> {
+    this.player.stop();
+    return Promise.resolve(ok(undefined));
+  }
+
+  /** Skips to the next track (repeated scan with the per-tag mode "next"). */
+  next(): Promise<Result<void>> {
+    return this.player.next();
+  }
+
   /** Plays one audio or video file, resuming at the stored position when the action asks for it. */
   async playFile(
     action: LocalAudioAction | LocalVideoAction,
@@ -324,7 +337,11 @@ export class MediaController {
     if (!opened.ok) return opened;
 
     const mapping = await this.findMapping(context.tagKey);
-    const startMs = action.resumePlayback ? (mapping?.playbackState?.lastPositionMs ?? 0) : 0;
+    // A fresh start (same tag scanned again with "start over") ignores the saved position.
+    const startMs =
+      action.resumePlayback && context.fresh !== true
+        ? (mapping?.playbackState?.lastPositionMs ?? 0)
+        : 0;
     const track: PlayerTrack = {
       title: action.fileName,
       subtitle: baseName(
@@ -371,10 +388,14 @@ export class MediaController {
     // Random order (the tag's own flag or the setting) is different every time, so a stored index/position
     // would point at a random track: a shuffled queue starts at a random track and is not resumed.
     const shuffle = resolveShuffle(action, settings.shuffle);
+    // A fresh start ("start over") begins at the first track, a shuffled one at a random track.
+    const fresh = context.fresh === true;
     const startIndex = shuffle
       ? Math.min(Math.floor(this.deps.random() * tracks.length), tracks.length - 1)
-      : Math.min(Math.max(action.resumeTrackIndex, 0), tracks.length - 1);
-    const startMs = shuffle ? 0 : action.resumePositionMs;
+      : fresh
+        ? 0
+        : Math.min(Math.max(action.resumeTrackIndex, 0), tracks.length - 1);
+    const startMs = shuffle || fresh ? 0 : action.resumePositionMs;
 
     const next: Current = {
       type: 'folder',

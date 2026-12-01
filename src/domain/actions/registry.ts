@@ -11,6 +11,8 @@ import type { ActionType, TagAction } from './tag-action';
 export interface ExecutionContext {
   tagKey: string;
   triggeredBy: TriggerSource;
+  /** True when the same tag was scanned again with "start over": play from the beginning, ignore the saved position. */
+  fresh?: boolean;
 }
 
 export type ActionExecutor<T extends ActionType> = (

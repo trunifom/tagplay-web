@@ -246,6 +246,10 @@ export const ENTRY_EN: Record<string, { label: string; help: string }> = {
     label: 'Shuffle',
     help: 'Plays folder playlists in random order. Also switchable with the shuffle button in the player (applies at once to the tracks still to come).',
   },
+  'pwa.tagEditor.showRemoveBehavior': {
+    label: 'Show “When removed” per tag',
+    help: 'Shows the choice in the tag window (Playback - advanced) whether a tag pauses or keeps playing when it is taken away. Rarely needed on a phone, so off by default. A tag that already has it set keeps it visible.',
+  },
   'pwa.youtube.playerMode': {
     label: 'YouTube display',
     help: 'With player: the video plays visibly inside TagPlay (YouTube Music too). Button only: TagPlay shows just the button that opens the YouTube app.',

@@ -120,6 +120,7 @@ const BOOLEAN_SETTINGS: readonly string[] = [
   'pwa.media.opfsCacheEnabled',
   'pwa.youtube.autoOpenBrowser',
   'pwa.media.shuffle',
+  'pwa.tagEditor.showRemoveBehavior',
   'pwa.youtube.useIntentLinks',
   'pwa.youtube.openInBrowserFallback',
   'pwa.youtube.embedAutoplay',

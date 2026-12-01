@@ -43,6 +43,8 @@ export function feedbackFor(outcome: ScanOutcomeEvent): FeedbackSpec | null {
       return spec('success');
     case 'toggled':
       return spec('pause');
+    case 'controlled':
+      return spec(outcome.control === 'stop' ? 'pause' : 'success');
     case 'unknown_tag':
       return spec('unknown');
     case 'rejected':

@@ -107,7 +107,11 @@ describe('edit, re-link and remove', () => {
     const { id } = unwrap(await library.assign(KEY, folder));
     // progress is saved while an edit dialog (opened earlier) is still open
     unwrap(await services.mappings.saveFolderResume(id, 4, 1234));
-    const edited = unwrap(await library.edit(id, { playback: { repeat: 'all', shuffle: 'on' } }));
+    const edited = unwrap(
+      await library.edit(id, {
+        playback: { repeat: 'all', shuffle: 'on', rescan: null, remove: null },
+      }),
+    );
     expect(edited.action).toMatchObject({
       repeatMode: 'all',
       shuffle: true,
@@ -116,7 +120,9 @@ describe('edit, re-link and remove', () => {
       resumePositionMs: 1234,
     });
     const reset = unwrap(
-      await library.edit(id, { playback: { repeat: null, shuffle: 'default' } }),
+      await library.edit(id, {
+        playback: { repeat: null, shuffle: 'default', rescan: null, remove: null },
+      }),
     );
     expect(reset.action).toMatchObject({ shuffle: false, resumeTrackIndex: 4 });
     expect(reset.action).not.toHaveProperty('repeatMode');
@@ -124,10 +130,18 @@ describe('edit, re-link and remove', () => {
 
   it('options of a tag without playback options leave the action unchanged; unknown tags are reported', async () => {
     const { id } = unwrap(await library.assign(KEY, { type: 'modifier_admin_mode' }));
-    const edited = unwrap(await library.edit(id, { playback: { repeat: 'one', shuffle: 'on' } }));
+    const edited = unwrap(
+      await library.edit(id, {
+        playback: { repeat: 'one', shuffle: 'on', rescan: null, remove: null },
+      }),
+    );
     expect(edited.action).toEqual({ type: 'modifier_admin_mode' });
     expect(
-      errorCode(await library.edit('nope', { playback: { repeat: 'one', shuffle: 'on' } })),
+      errorCode(
+        await library.edit('nope', {
+          playback: { repeat: 'one', shuffle: 'on', rescan: null, remove: null },
+        }),
+      ),
     ).toBe('ERR_CONFIG_SCHEMA_INVALID');
   });
 

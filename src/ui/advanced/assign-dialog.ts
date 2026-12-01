@@ -1,5 +1,6 @@
 import type { MediaChoice } from '../../app/media-controller';
 import {
+  DEFAULT_PLAYBACK_OPTIONS,
   isLocalMediaAction,
   playbackOptionsOf,
   withPlaybackOptions,
@@ -246,10 +247,7 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
     select.hidden = true;
     form.append(load, status, select);
     if (deps.getGeneralPlayback !== undefined) {
-      const initial = (sameKind ? playbackOptionsOf(current) : null) ?? {
-        repeat: null,
-        shuffle: 'default' as const,
-      };
+      const initial = (sameKind ? playbackOptionsOf(current) : null) ?? DEFAULT_PLAYBACK_OPTIONS;
       optionsField = renderPlaybackOptions({
         folder: kind === 'folder',
         initial,

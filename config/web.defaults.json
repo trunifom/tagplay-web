@@ -48,6 +48,9 @@
       "embedPrivacyMode": true,
       "oembedTimeoutMs": 6000
     },
+    "tagEditor": {
+      "showRemoveBehavior": false
+    },
     "library": {
       "defaultSort": "name",
       "pageSize": 60

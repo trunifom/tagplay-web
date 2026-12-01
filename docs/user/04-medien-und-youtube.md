@@ -63,15 +63,17 @@ Der Browser vergisst die Freigabe aus Sicherheitsgruenden oft nach einem Neustar
 
 Unterstuetzte Endungen (einstellbar): Audio mp3, m4a, m4b (Hoerbuecher), aac, ogg, oga, opus, wav, wave, flac, weba, mka, 3gp, amr, mp2, mpga sowie Video mp4, m4v, webm, mov, ogv. Ob eine Datei wirklich laeuft, entscheidet dein Browser: Chrome auf Android spielt u. a. MP3, AAC/M4A, OGG/Opus, WAV und FLAC. Nicht unterstuetzt sind z. B. WMA und AIFF; dann erscheint "Dieses Dateiformat kann nicht abgespielt werden." (Dann die Datei einmal in MP3 oder M4A umwandeln.)
 
-### Wiedergabe pro Tag einstellen (Wiederholen und Zufall)
+### Wiedergabe pro Tag einstellen (Wiederholen, Zufall, Erneut scannen)
 In den Einstellungen legst du **allgemeine Standardwerte** fest (Gruppe "Web-App": "Wiederholen", "Zufallswiedergabe"). **Jeder einzelne Tag** kann davon abweichen, z. B. ein Lieblingslied endlos wiederholen, waehrend alles andere nur einmal laeuft:
 1. Bibliothek -> beim Tag **Bearbeiten** (oder beim Zuordnen eines neuen Tags).
 2. Den Bereich **3 · Wiedergabe - erweitert** antippen (er klappt auf; hat der Tag schon eigene Werte, ist er von selbst offen und die Kopfzeile nennt "N eigene" sowie in einer Zeile, was eingestellt ist). Ein graues **(i)** neben der Bezeichnung erklaert das Feld mit einem Beispiel. **Alles auf Standard** setzt den Bereich zurueck. Waehlen:
    - **Wiederholen:** *Standard* (folgt der allgemeinen Einstellung; die Auswahl nennt sie, z. B. "Standard (aktuell: aus)") - bei einer Datei: *Einmal abspielen* oder *Endlos wiederholen*; bei einem Ordner: *Nach dem letzten Titel stoppen*, *Jeden Titel endlos wiederholen* oder *Ganze Playlist endlos wiederholen*.
    - **Reihenfolge** (nur Ordner): *Standard*, *Zufaellige Reihenfolge* oder *Immer der Reihe nach* (gilt auch dann, wenn allgemein Zufall an ist).
+   - **Erneut scannen:** Was passiert, wenn du **denselben Tag nochmals** ans Handy haeltst, waehrend er laeuft? *Standard* (allgemeine Einstellung), *Pause / Weiter*, *Stoppen*, *Von vorn starten* (ab Anfang, nicht ab der gemerkten Stelle), *Naechster Titel* (nur Ordner; springt in der Playlist weiter, auch bei Zufall) oder *Nichts tun*. Laeuft gerade nichts, startet der Tag einfach. Ein typisches Einschlaflied: *Stoppen*; eine Musik-Playlist: *Naechster Titel*.
+   - **Beim Entfernen** (nur sichtbar, wenn unter Einstellungen "Option Beim Entfernen pro Tag anzeigen" an ist): *Pausieren* oder *Weiterspielen*, wenn der Tag vom Handy genommen wird. Hinweis: Web NFC meldet das Wegnehmen eines Tags nicht, am Handy hat das meist keine Wirkung. Legst du den Tag nach dem Pausieren wieder auf, geht es immer weiter.
 3. **Speichern.** Die Aktion (Datei/Ordner) bleibt dabei unveraendert; es muss nichts neu eingerichtet werden.
 
-In der Bibliothek zeigt die Karte eine Marke, wenn ein Tag abweicht (z. B. "Playlist endlos", "Zufall"). Die Knoepfe im Player haben immer Vorrang vor der Einstellung des Tags: wer dort "Wiederholen" antippt, bestimmt fuer die laufende Wiedergabe.
+In der Bibliothek zeigt die Karte eine Marke, wenn ein Tag abweicht (z. B. "Playlist endlos", "Zufall", "Scan: Stopp"). Die Knoepfe im Player haben immer Vorrang vor der Einstellung des Tags: wer dort "Wiederholen" antippt, bestimmt fuer die laufende Wiedergabe.
 
 ### Der Player
 Titel, Zeitleiste, Vor-/Zurueck-Springen (Standard 15 Sekunden), naechster/vorheriger Titel und Pause. Darunter zwei Knoepfe fuer die **Wiedergabe-Art**:

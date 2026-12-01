@@ -47,7 +47,8 @@ sequenceDiagram
 | Random UID | wird **vor** Entprellung und Lookup abgelehnt; Verlauf `error` + `ERR_NFC_RANDOM_UID` |
 | Entprellung | je Sichtung verlängertes Zeitfenster; anderer Tag startet sofort |
 | Misslungener Start | `markNotStarted()`: nächster Scan nach dem Fenster startet statt zu togglen (ADR-008) |
-| Tag entfernt | `tag_lost`; optional Pause (`nfc.pauseOnTagRemoved`); erneutes Auflegen setzt via Toggle fort |
+| Tag entfernt | `tag_lost`; optional Pause (`nfc.pauseOnTagRemoved` oder `removeMode` des zuletzt gelaufenen Tags); erneutes Auflegen setzt via Toggle fort |
+| Regel pro Tag (Entscheidung) | Ein lokaler Tag kann ueber `rescanMode` (Pause/Weiter, Stoppen, Von vorn, Naechster Titel, Ignorieren) und `removeMode` (Pausieren, Weiterspielen) von den allgemeinen Einstellungen abweichen. Die Entprellung entscheidet zuerst allgemein, nach dem Lookup ersetzt die Tag-Regel das Ergebnis, aber nur bei einem echten Wiederholungs-Scan (es laeuft etwas); sonst startet der Tag. Nach einem Entfernen-Pausieren setzt der Tag immer fort. `stop` und `next` gibt es nur pro Tag, damit die geteilte Einstellung `nfc.sameTagPolicy` (drei Werte, Vertrag mit Android) unveraendert bleibt. `restart` beginnt jetzt wirklich von vorn (ohne gespeicherte Position) |
 | Verlauf | Schreibfehler blockieren nie die Aktion |
 | Nicht unterstützte Aktion | Outcome `unsupported_action` bis der Executor existiert (P1-05/P1-06) |
 

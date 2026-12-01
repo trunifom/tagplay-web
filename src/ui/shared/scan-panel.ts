@@ -57,6 +57,14 @@ function describeOutcome(outcome: ScanOutcomeEvent): { text: string; tone: Tone 
       return { text: T.restarted(outcome.mapping.label), tone: 'ok' };
     case 'toggled':
       return { text: T.toggled(outcome.mapping.label), tone: 'ok' };
+    case 'controlled':
+      return {
+        text:
+          outcome.control === 'stop'
+            ? T.stopped(outcome.mapping.label)
+            : T.skipped(outcome.mapping.label),
+        tone: 'ok',
+      };
     case 'unknown_tag':
       return { text: T.unknownTag(outcome.tag.tagKey), tone: 'neutral' };
     case 'edit_requested':

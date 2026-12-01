@@ -84,7 +84,7 @@ export const CATEGORIES: readonly CategoryInfo[] = [
     title: 'Web-App (nur dieser Prototyp)',
     description: 'Einstellungen der Web-App. Sie gehören nicht zum Backup für die Android-App.',
     // Every web-only root except 'pwa.appearance', which is reset with the design category.
-    resetPaths: ['pwa.storage', 'pwa.backup', 'pwa.history', 'pwa.diagnostics', 'pwa.input', 'pwa.media', 'pwa.youtube', 'pwa.library', 'pwa.covers', 'pwa.modifiers', 'pwa.share', 'pwa.kidsSafety', 'pwa.webhooks', 'pwa.parental', 'pwa.simple'],
+    resetPaths: ['pwa.storage', 'pwa.backup', 'pwa.history', 'pwa.diagnostics', 'pwa.input', 'pwa.media', 'pwa.youtube', 'pwa.tagEditor', 'pwa.library', 'pwa.covers', 'pwa.modifiers', 'pwa.share', 'pwa.kidsSafety', 'pwa.webhooks', 'pwa.parental', 'pwa.simple'],
     expert: true,
   },
 ];
@@ -566,6 +566,13 @@ export const SETTINGS_CATALOG: readonly SettingEntry[] = [
     category: 'web',
     label: 'Zufallswiedergabe',
     help: 'Spielt Ordner-Playlists in zufälliger Reihenfolge. Auch mit dem Zufall-Knopf im Player umschaltbar (wirkt sofort auf die noch kommenden Titel).',
+    control: bool(),
+  },
+  {
+    path: 'pwa.tagEditor.showRemoveBehavior',
+    category: 'web',
+    label: 'Option „Beim Entfernen“ pro Tag anzeigen',
+    help: 'Blendet im Tag-Fenster (Wiedergabe - erweitert) die Wahl ein, ob ein Tag beim Wegnehmen pausiert oder weiterspielt. Auf dem Handy selten nötig, darum standardmäßig aus. Hat ein Tag diese Option schon gesetzt, bleibt sie sichtbar.',
     control: bool(),
   },
   {

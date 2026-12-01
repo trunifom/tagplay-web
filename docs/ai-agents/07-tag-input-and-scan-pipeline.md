@@ -19,8 +19,15 @@ Eine Quelle meldet nur, **was sie beobachtet hat**: `tag` (rohe UID, optional `t
 2. `admitTag` (Random-UID -> Outcome `rejected`, Verlauf `error` + `ERR_NFC_RANDOM_UID`)
 3. `DebounceStateMachine` (`ignored: debounced | same_tag_policy`)
 4. Mapping-Lookup (`unknown_tag` -> Verlauf `unknown`; deaktiviert -> `ignored: disabled`)
-5. `toggle_pause` -> `playback.togglePause()`; sonst `executor.has()` -> `unsupported_action`, sonst `executor.execute()`
-6. Verlauf schreiben (`success`/`error`), Outcome `started | restarted | toggled | error`
+5. `toggle_pause` -> `playback.togglePause()`, `stop`/`next` -> `playback.stop()`/`next()`; sonst `executor.has()` -> `unsupported_action`, sonst `executor.execute()`
+6. Verlauf schreiben (`success`/`error`), Outcome `started | restarted | toggled | controlled | error`
+
+### Regeln pro Tag: Erneut scannen und Entfernen
+- Ein lokaler Tag kann die allgemeinen Regeln ueberstimmen: `rescanMode` (`toggle_pause | stop | restart | next | ignore`) und `removeMode` (`pause | continue`), beide optional in der Aktion (siehe 08). `stop` und `next` gibt es nur pro Tag (die geteilte allgemeine Einstellung `nfc.sameTagPolicy` hat drei Werte und bleibt unveraendert).
+- Reihenfolge: Die Entprellung entscheidet zuerst nach der **allgemeinen** Regel; erst nach dem Lookup ersetzt die Regel des Tags diese Entscheidung (`decisionForRescan`), und zwar nur bei einem **echten Wiederholungs-Scan** (laeuft etwas, Aktion ist lokale Wiedergabe). Laeuft nichts, startet der Tag immer. Modifikationskarten, Webhooks und YouTube laufen bei jedem Scan neu.
+- `stop` ruft `playback.stop()`, `next` `playback.next()` (Zufalls-Queue = naechster Zufallstitel); Outcome `controlled { control: 'stop' | 'next' }`, Verlauf `success`/`error`. `restart` fuehrt die Aktion mit `ExecutionContext.fresh = true` aus: ab Anfang, ohne gespeicherte Position (gilt auch fuer die allgemeine Regel `restart`).
+- Nach einem **Pausieren wegen Entfernens** setzt derselbe Tag immer fort (`pausedByRemoval`), egal welche Regel er hat; sonst bliebe ein `stop`- oder `ignore`-Tag fuer immer pausiert.
+- `tag_lost` hat keinen Tag-Schluessel: die Pipeline merkt sich das zuletzt gelaufene Mapping (`lastMapping`); dessen `removeMode` hat Vorrang vor `nfc.pauseOnTagRemoved`.
 
 Regeln:
 - **Events werden strikt nacheinander verarbeitet** (Promise-Kette); die Kette darf nie rejecten (sonst blockiert ein Fehler alle spaeteren Scans).

@@ -218,6 +218,16 @@ describe('renderScanPanel: result card', () => {
     );
   });
 
+  it('shows what a per-tag rule did: stopped or skipped to the next track', () => {
+    const h = mount();
+    expect(
+      show(h, { kind: 'controlled', control: 'stop', tag, mapping, source: 'web_nfc' }),
+    ).toContain('Gestoppt: Pumuckl');
+    expect(
+      show(h, { kind: 'controlled', control: 'next', tag, mapping, source: 'web_nfc' }),
+    ).toContain('Nächster Titel: Pumuckl');
+  });
+
   it('offers "assign now" for an unknown tag and calls onAssign with its key', () => {
     const h = mount();
     expect(show(h, { kind: 'unknown_tag', tag, source: 'web_nfc' })).toContain(
