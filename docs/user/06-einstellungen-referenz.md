@@ -106,7 +106,7 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 ### Medien-Einstellungen (nur Web-App)
 | Einstellung | Standard | Erlaubt |
 | --- | --- | --- |
-| Audio-Endungen (`audioExtensions`) | mp3, m4a, aac, ogg, oga, opus, wav, flac | Liste, mind. 1, je Endung 1 bis 8 Zeichen (klein, a-z, 0-9) |
+| Audio-Endungen (`audioExtensions`) | mp3, m4a, m4b, aac, ogg, oga, opus, wav, wave, flac, weba, mka, 3gp, amr, mp2, mpga | Liste, mind. 1, je Endung 1 bis 8 Zeichen (klein, a-z, 0-9) |
 | Video-Endungen (`videoExtensions`) | mp4, m4v, webm, mov, ogv | wie oben |
 | Ordner-Scan: max. Tiefe | 4 | 1 bis 16 |
 | Ordner-Scan: max. Dateien | 2000 | 10 bis 20000 |
@@ -114,7 +114,7 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 | Max. Dateigroesse im Zwischenspeicher | 50 MB | 1 bis 500 MB |
 | Positionsanzeige ab Dauer (`positionStateMinDurationSec`) | 5 s | 0 bis 600 s |
 | Standard-Sortierung (`defaultSortMode`) | name | name, name_desc |
-| Wiederholen (`pwa.media.repeatMode`) | off | off (am Ende stoppen), one (ein Titel immer wieder), all (ganze Liste). Auch mit dem Wiederholen-Knopf im Player |
+| Wiederholen (`pwa.media.repeatMode`) | off | off (am Ende stoppen), one (ein Titel immer wieder), all (ganze Liste). Auch mit dem Wiederholen-Knopf im Player. Das ist der **Standard**; jeder lokale Tag kann es im Bearbeiten-Fenster pro Tag ueberschreiben |
 | Zufallswiedergabe (`pwa.media.shuffle`) | aus | an/aus: Ordner-Playlists in zufaelliger Reihenfolge. Auch mit dem Zufall-Knopf im Player (wirkt sofort auf die kommenden Titel) |
 
 Dazu gelten die allgemeinen Medien-Einstellungen (Vor-/Zurueckspringen, Speicherintervall) und `storage.pwaOpfsCacheLimitMb` (Gesamtgroesse des Zwischenspeichers, Standard 250 MB).

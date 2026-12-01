@@ -61,7 +61,17 @@ Der Browser vergisst die Freigabe aus Sicherheitsgruenden oft nach einem Neustar
 | Ordner als Album | spielt alle Audiodateien nacheinander (Reihenfolge nach Name, "Folge 2" vor "Folge 10"), optional gemischt; merkt sich Titel und Position |
 | Video | spielt im Player; Bildschirm bleibt im Browser |
 
-Unterstuetzte Endungen (einstellbar): mp3, m4a, aac, ogg, oga, opus, wav, flac sowie mp4, m4v, webm, mov, ogv.
+Unterstuetzte Endungen (einstellbar): Audio mp3, m4a, m4b (Hoerbuecher), aac, ogg, oga, opus, wav, wave, flac, weba, mka, 3gp, amr, mp2, mpga sowie Video mp4, m4v, webm, mov, ogv. Ob eine Datei wirklich laeuft, entscheidet dein Browser: Chrome auf Android spielt u. a. MP3, AAC/M4A, OGG/Opus, WAV und FLAC. Nicht unterstuetzt sind z. B. WMA und AIFF; dann erscheint "Dieses Dateiformat kann nicht abgespielt werden." (Dann die Datei einmal in MP3 oder M4A umwandeln.)
+
+### Wiedergabe pro Tag einstellen (Wiederholen und Zufall)
+In den Einstellungen legst du **allgemeine Standardwerte** fest (Gruppe "Web-App": "Wiederholen", "Zufallswiedergabe"). **Jeder einzelne Tag** kann davon abweichen, z. B. ein Lieblingslied endlos wiederholen, waehrend alles andere nur einmal laeuft:
+1. Bibliothek -> beim Tag **Bearbeiten** (oder beim Zuordnen eines neuen Tags).
+2. Im Block **Wiedergabe-Optionen** waehlen:
+   - **Wiederholen:** *Standard* (folgt der allgemeinen Einstellung; die Auswahl nennt sie, z. B. "Standard (aktuell: aus)") - bei einer Datei: *Einmal abspielen* oder *Endlos wiederholen*; bei einem Ordner: *Nach dem letzten Titel stoppen*, *Jeden Titel endlos wiederholen* oder *Ganze Playlist endlos wiederholen*.
+   - **Reihenfolge** (nur Ordner): *Standard*, *Zufaellige Reihenfolge* oder *Immer der Reihe nach* (gilt auch dann, wenn allgemein Zufall an ist).
+3. **Speichern.** Die Aktion (Datei/Ordner) bleibt dabei unveraendert; es muss nichts neu eingerichtet werden.
+
+In der Bibliothek zeigt die Karte eine Marke, wenn ein Tag abweicht (z. B. "Playlist endlos", "Zufall"). Die Knoepfe im Player haben immer Vorrang vor der Einstellung des Tags: wer dort "Wiederholen" antippt, bestimmt fuer die laufende Wiedergabe.
 
 ### Der Player
 Titel, Zeitleiste, Vor-/Zurueck-Springen (Standard 15 Sekunden), naechster/vorheriger Titel und Pause. Darunter zwei Knoepfe fuer die **Wiedergabe-Art**:

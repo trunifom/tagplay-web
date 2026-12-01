@@ -8,6 +8,13 @@ export interface PlatformHints {
   androidContentUri?: string | null;
 }
 
+/** What happens when a track ends (per tag; a missing value means "use the general setting"). */
+export type TagRepeatMode = 'off' | 'one' | 'all';
+export const TAG_REPEAT_MODES: readonly TagRepeatMode[] = ['off', 'one', 'all'];
+/** Random order of a folder playlist: `default` follows the general setting. */
+export type TagShuffleMode = 'default' | 'on' | 'off';
+export const TAG_SHUFFLE_MODES: readonly TagShuffleMode[] = ['default', 'on', 'off'];
+
 export type PlaybackCommand = 'toggle_pause' | 'stop' | 'next' | 'previous' | 'volume_cap_toggle';
 
 export interface LocalAudioAction {
@@ -17,6 +24,8 @@ export interface LocalAudioAction {
   fileSizeBytes: number;
   mimeType: string;
   resumePlayback: boolean;
+  /** Web extension (optional, ignored by older readers): repeat behaviour of this tag. */
+  repeatMode?: TagRepeatMode | null;
   platformHints?: PlatformHints;
 }
 
@@ -28,6 +37,7 @@ export interface LocalVideoAction {
   mimeType: string;
   resumePlayback: boolean;
   preferredPiP: boolean;
+  repeatMode?: TagRepeatMode | null;
   platformHints?: PlatformHints;
 }
 
@@ -38,6 +48,10 @@ export interface LocalFolderPlaylistAction {
   shuffle: boolean;
   resumeTrackIndex: number;
   resumePositionMs: number;
+  /** Web extension (optional): repeat behaviour of this tag; missing/null = general setting. */
+  repeatMode?: TagRepeatMode | null;
+  /** Web extension (optional): "off" forces the album order even when the general shuffle is on. */
+  shuffleMode?: TagShuffleMode | null;
 }
 
 export interface YouTubeVideoAction {
@@ -131,6 +145,7 @@ const LOCAL_FILE_FIELDS: Record<string, FieldRule> = {
   mimeType: { kind: 'text' },
   resumePlayback: { kind: 'bool' },
   platformHints: { kind: 'hints', optional: true },
+  repeatMode: { kind: TAG_REPEAT_MODES, optional: true },
 };
 
 const FIELD_RULES: Record<ActionType, Record<string, FieldRule>> = {
@@ -142,6 +157,8 @@ const FIELD_RULES: Record<ActionType, Record<string, FieldRule>> = {
     shuffle: { kind: 'bool' },
     resumeTrackIndex: { kind: 'uint' },
     resumePositionMs: { kind: 'uint' },
+    repeatMode: { kind: TAG_REPEAT_MODES, optional: true },
+    shuffleMode: { kind: TAG_SHUFFLE_MODES, optional: true },
   },
   youtube_video: {
     videoId: { kind: 'videoId' },

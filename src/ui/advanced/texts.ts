@@ -184,6 +184,9 @@ export const EDIT_TEXT = localized(
     coverYoutube: 'YouTube-Vorschaubild (automatisch)',
     coverNone: 'Kein Bild',
     coverFailed: 'Das Bild konnte nicht verwendet werden.',
+    actionTitle: 'Was macht dieser Tag?',
+    changeAction: 'Anderes zuordnen …',
+    tagLabel: 'Tag',
     save: 'Speichern',
     cancel: 'Abbrechen',
   } as const,
@@ -203,8 +206,65 @@ export const EDIT_TEXT = localized(
     coverYoutube: 'YouTube thumbnail (automatic)',
     coverNone: 'No image',
     coverFailed: 'The image could not be used.',
+    actionTitle: 'What does this tag do?',
+    changeAction: 'Assign something else …',
+    tagLabel: 'Tag',
     save: 'Save',
     cancel: 'Cancel',
+  },
+);
+
+/** Per-tag playback options (repeat, random order) in the edit and assign dialogs. */
+export const PLAY_OPTIONS_TEXT = localized(
+  {
+    title: 'Wiedergabe-Optionen',
+    intro:
+      'Diese Optionen gelten nur für diesen Tag. „Standard“ übernimmt die allgemeine Einstellung (unter „Einstellungen & Daten“).',
+    repeat: 'Wiederholen',
+    shuffle: 'Reihenfolge',
+    generalRepeat: { off: 'aus', one: 'ein Titel', all: 'ganze Playlist' },
+    generalRepeatFile: { off: 'aus', one: 'endlos', all: 'endlos' },
+    generalShuffle: { on: 'zufällig', off: 'der Reihe nach' },
+    standard: (current: string): string => `Standard (aktuell: ${current})`,
+    repeatFile: {
+      off: 'Einmal abspielen, dann stoppen',
+      one: 'Endlos wiederholen',
+      all: 'Endlos wiederholen',
+    },
+    repeatFolder: {
+      off: 'Nach dem letzten Titel stoppen',
+      one: 'Jeden Titel endlos wiederholen',
+      all: 'Ganze Playlist endlos wiederholen',
+    },
+    shuffleOn: 'Zufällige Reihenfolge',
+    shuffleOff: 'Immer der Reihe nach',
+    shuffleHint:
+      'Bei zufälliger Reihenfolge startet die Wiedergabe an einer zufälligen Stelle und merkt sich keine Position. Mit der Reihenfolge „der Reihe nach“ macht der Tag beim nächsten Auflegen dort weiter, wo er aufgehört hat.',
+    badgeRepeat: { off: '⏹ Einmal', one: '🔂 Endlos', all: '🔁 Playlist endlos' },
+    badgeShuffle: { on: '🔀 Zufall', off: '➡ Reihenfolge' },
+  } as const,
+  {
+    title: 'Playback options',
+    intro:
+      'These options only apply to this tag. “Default” follows the general setting (under “Settings & Data”).',
+    repeat: 'Repeat',
+    shuffle: 'Order',
+    generalRepeat: { off: 'off', one: 'one track', all: 'whole playlist' },
+    generalRepeatFile: { off: 'off', one: 'endless', all: 'endless' },
+    generalShuffle: { on: 'random', off: 'in order' },
+    standard: (current: string): string => `Default (currently: ${current})`,
+    repeatFile: { off: 'Play once, then stop', one: 'Repeat endlessly', all: 'Repeat endlessly' },
+    repeatFolder: {
+      off: 'Stop after the last track',
+      one: 'Repeat every track endlessly',
+      all: 'Repeat the whole playlist endlessly',
+    },
+    shuffleOn: 'Random order',
+    shuffleOff: 'Always in order',
+    shuffleHint:
+      'In random order playback starts at a random track and does not remember a position. In “in order”, the tag continues next time where it stopped.',
+    badgeRepeat: { off: '⏹ Once', one: '🔂 Endless', all: '🔁 Playlist endless' },
+    badgeShuffle: { on: '🔀 Random', off: '➡ In order' },
   },
 );
 
@@ -243,6 +303,8 @@ export const ASSIGN_TEXT = localized(
     titleFailed: 'Der Titel konnte nicht geladen werden: Bitte den Namen selbst eintragen.',
     chooseFile: 'Datei',
     chooseFolder: 'Ordner',
+    keepCurrent: (path: string): string =>
+      `Aktuell: ${path}. Das bleibt so, bis du über „Medienordner durchsuchen“ etwas anderes wählst.`,
     loadMedia: 'Medienordner durchsuchen',
     loading: 'Suche läuft …',
     noMedia:
@@ -302,6 +364,8 @@ export const ASSIGN_TEXT = localized(
     titleFailed: 'The title could not be loaded: please enter the name yourself.',
     chooseFile: 'File',
     chooseFolder: 'Folder',
+    keepCurrent: (path: string): string =>
+      `Current: ${path}. It stays like this until you pick something else with “Search media folders”.`,
     loadMedia: 'Search media folders',
     loading: 'Searching …',
     noMedia:

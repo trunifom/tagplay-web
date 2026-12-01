@@ -95,6 +95,42 @@ describe('edit, re-link and remove', () => {
     expect(unwrap(await library.edit(id, { visual: null })).visual).toBeNull();
   });
 
+  it('changes the playback options of the stored action and keeps its resume position', async () => {
+    const folder = {
+      type: 'local_folder_playlist' as const,
+      relativeFolderPath: 'Hoerspiele',
+      sortMode: 'name',
+      shuffle: false,
+      resumeTrackIndex: 0,
+      resumePositionMs: 0,
+    };
+    const { id } = unwrap(await library.assign(KEY, folder));
+    // progress is saved while an edit dialog (opened earlier) is still open
+    unwrap(await services.mappings.saveFolderResume(id, 4, 1234));
+    const edited = unwrap(await library.edit(id, { playback: { repeat: 'all', shuffle: 'on' } }));
+    expect(edited.action).toMatchObject({
+      repeatMode: 'all',
+      shuffle: true,
+      shuffleMode: 'on',
+      resumeTrackIndex: 4,
+      resumePositionMs: 1234,
+    });
+    const reset = unwrap(
+      await library.edit(id, { playback: { repeat: null, shuffle: 'default' } }),
+    );
+    expect(reset.action).toMatchObject({ shuffle: false, resumeTrackIndex: 4 });
+    expect(reset.action).not.toHaveProperty('repeatMode');
+  });
+
+  it('options of a tag without playback options leave the action unchanged; unknown tags are reported', async () => {
+    const { id } = unwrap(await library.assign(KEY, { type: 'modifier_admin_mode' }));
+    const edited = unwrap(await library.edit(id, { playback: { repeat: 'one', shuffle: 'on' } }));
+    expect(edited.action).toEqual({ type: 'modifier_admin_mode' });
+    expect(
+      errorCode(await library.edit('nope', { playback: { repeat: 'one', shuffle: 'on' } })),
+    ).toBe('ERR_CONFIG_SCHEMA_INVALID');
+  });
+
   it('validates the label and reports unknown mappings', async () => {
     const { id } = unwrap(await library.assign(KEY, audio()));
     expect(errorCode(await library.edit(id, { label: '   ' }))).toBe('ERR_CONFIG_SCHEMA_INVALID');

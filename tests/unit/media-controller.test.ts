@@ -92,6 +92,7 @@ interface Harness {
     startIndex: number | undefined;
     startPositionMs: number | undefined;
     shuffle: boolean | undefined;
+    repeat: string | null | undefined;
   }>;
   report: (r: PositionReport) => void;
   mapping: TagMapping | null;
@@ -196,9 +197,9 @@ function build(
     createPlayer: (hooks) => {
       report = hooks.onPosition;
       const port: PlayerPort = {
-        playQueue: async (tracks, startIndex, startPositionMs, shuffle) => {
+        playQueue: async (tracks, startIndex, startPositionMs, shuffle, repeat) => {
           player.beforePlay();
-          played.push({ tracks, startIndex, startPositionMs, shuffle });
+          played.push({ tracks, startIndex, startPositionMs, shuffle, repeat });
           return player.playResult;
         },
         togglePause: player.togglePause,
@@ -305,6 +306,16 @@ describe('MediaController: playing a single file', () => {
     expect(call?.startPositionMs).toBe(0);
     const file = unwrap(await (call?.tracks[0] as PlayerTrack).loadFile());
     expect(file.name).toBe('folge_01.mp3');
+  });
+
+  it('hands the repeat mode of the tag to the player', async () => {
+    const h = build({ roots: [rootHandle(library)] });
+    await h.controller.playFile(
+      { ...audio('Hoerspiele/Pumuckl/folge_01.mp3'), repeatMode: 'one' },
+      ctx,
+    );
+    await h.controller.playFile(audio('Hoerspiele/Pumuckl/folge_01.mp3'), ctx);
+    expect(h.played.map((p) => p.repeat)).toEqual(['one', null]);
   });
 
   it('plays videos as video tracks', async () => {
@@ -506,6 +517,33 @@ describe('MediaController: folder playlists', () => {
     } finally {
       settings.shuffle = false;
     }
+  });
+
+  it('a tag that says "always in order" beats the general shuffle setting and resumes normally', async () => {
+    settings.shuffle = true;
+    try {
+      const h = build({ roots: [rootHandle(library)] });
+      await h.controller.playFolder(
+        folder({ shuffleMode: 'off', resumeTrackIndex: 2, resumePositionMs: 700 }),
+        ctx,
+      );
+      expect(h.played[0]).toMatchObject({ startIndex: 2, startPositionMs: 700, shuffle: false });
+    } finally {
+      settings.shuffle = false;
+    }
+  });
+
+  it('a tag that says "random" shuffles although the general setting is off', async () => {
+    const h = build({ roots: [rootHandle(library)] });
+    await h.controller.playFolder(folder({ shuffleMode: 'on' }), ctx);
+    expect(h.played[0]?.shuffle).toBe(true);
+  });
+
+  it('hands the tag repeat mode to the player (null = general setting)', async () => {
+    const h = build({ roots: [rootHandle(library)] });
+    await h.controller.playFolder(folder({ repeatMode: 'all' }), ctx);
+    await h.controller.playFolder(folder(), ctx);
+    expect(h.played.map((p) => p.repeat)).toEqual(['all', null]);
   });
 
   it('does not shuffle by default and keeps the sorted order for the player', async () => {

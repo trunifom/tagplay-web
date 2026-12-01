@@ -116,6 +116,8 @@ export class MediaPlayer {
   /** The tracks in their original order, to restore it when shuffle is switched off. */
   private source: readonly PlayerTrack[] = [];
   private shuffleOn = false;
+  /** Repeat mode of the running tag; `null` = follow the general setting (pwa.media.repeatMode). */
+  private repeatOverride: RepeatMode | null = null;
   private index = -1;
   private status: PlayerStatus = 'idle';
   private objectUrl: string | null = null;
@@ -165,8 +167,22 @@ export class MediaPlayer {
       positionMs: this.index < 0 ? 0 : Math.round(element.currentTime * MS_PER_SECOND),
       durationMs: Math.round(duration * MS_PER_SECOND),
       shuffled: this.shuffleOn,
-      repeatMode: this.deps.getSettings().repeatMode ?? 'off',
+      repeatMode: this.repeatMode(),
     };
+  }
+
+  /** The repeat mode in effect: the running tag's own choice, else the general setting. */
+  private repeatMode(): RepeatMode {
+    return this.repeatOverride ?? this.deps.getSettings().repeatMode ?? 'off';
+  }
+
+  /**
+   * Sets (or, with `null`, clears) the repeat mode of the running tag. A change the listener makes in the player
+   * buttons clears it, so the buttons always win over what a tag asked for.
+   */
+  setRepeatOverride(mode: RepeatMode | null): void {
+    this.repeatOverride = mode;
+    this.emit({ type: 'state', snapshot: this.snapshot() });
   }
 
   /** True while something is loaded and not finished: loading, playing or paused (not idle/ended/error). */
@@ -176,13 +192,15 @@ export class MediaPlayer {
 
   /**
    * Replaces the queue and starts at `startIndex`, jumping to `startPositionMs` (resume). With `shuffle` the
-   * start track is played first and the others follow in random order.
+   * start track is played first and the others follow in random order. `repeatMode` is the tag's own repeat
+   * behaviour (`null` = general setting).
    */
   async playQueue(
     tracks: readonly PlayerTrack[],
     startIndex = 0,
     startPositionMs = 0,
     shuffle = false,
+    repeatMode: RepeatMode | null = null,
   ): Promise<Result<void>> {
     if (tracks.length === 0 || startIndex < 0 || startIndex >= tracks.length) {
       return err(createError('ERR_MEDIA_FILE_NOT_FOUND', 'nothing to play'));
@@ -191,6 +209,7 @@ export class MediaPlayer {
     this.stopAfterTrack = false;
     this.source = tracks;
     this.shuffleOn = shuffle;
+    this.repeatOverride = repeatMode;
     if (shuffle) {
       const first = tracks[startIndex] as PlayerTrack;
       this.queue = [first, ...this.shuffleOthers(tracks, first)];
@@ -278,8 +297,7 @@ export class MediaPlayer {
   async next(): Promise<Result<void>> {
     if (this.index < 0) return ok(undefined);
     if (this.index + 1 >= this.queue.length) {
-      if (this.deps.getSettings().repeatMode !== 'all' || this.queue.length < 2)
-        return ok(undefined);
+      if (this.repeatMode() !== 'all' || this.queue.length < 2) return ok(undefined);
       this.reportPosition(false);
       return this.loadTrack(0, 0);
     }
@@ -432,7 +450,7 @@ export class MediaPlayer {
       this.setStatus('ended');
       return;
     }
-    const repeat = this.deps.getSettings().repeatMode ?? 'off';
+    const repeat = this.repeatMode();
     // One track (or a queue of one under "repeat all") plays again without reloading the file.
     if (repeat === 'one' || (repeat === 'all' && this.queue.length === 1)) {
       this.deps.element.currentTime = 0;

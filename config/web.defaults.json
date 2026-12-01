@@ -26,7 +26,7 @@
       "simulatorDoubleTapGapMs": 150
     },
     "media": {
-      "audioExtensions": ["mp3", "m4a", "aac", "ogg", "oga", "opus", "wav", "flac"],
+      "audioExtensions": ["mp3", "m4a", "m4b", "aac", "ogg", "oga", "opus", "wav", "wave", "flac", "weba", "mka", "3gp", "amr", "mp2", "mpga"],
       "videoExtensions": ["mp4", "m4v", "webm", "mov", "ogv"],
       "folderScanMaxDepth": 4,
       "folderScanMaxFiles": 2000,

@@ -8,7 +8,8 @@ import {
   scanDirectory,
 } from '../adapters/fsa-adapter';
 import type { DirectoryHandleLike, DirectoryPicker, FileHandleLike } from '../adapters/fsa-adapter';
-import type { PlayerTrack, PositionReport } from '../adapters/media-player';
+import type { PlayerTrack, PositionReport, RepeatMode } from '../adapters/media-player';
+import { playbackOptionsOf, resolveShuffle } from '../domain/actions/playback-options';
 import type { ActionExecutorRegistry, ExecutionContext } from '../domain/actions/registry';
 import type {
   LocalAudioAction,
@@ -39,6 +40,7 @@ export interface PlayerPort {
     startIndex?: number,
     startPositionMs?: number,
     shuffle?: boolean,
+    repeatMode?: RepeatMode | null,
   ): Promise<Result<void>>;
   togglePause(): Promise<Result<void>>;
   pause(): Promise<Result<void>>;
@@ -331,7 +333,8 @@ export class MediaController {
       kind: action.type === 'local_video' ? 'video' : 'audio',
       loadFile: () => Promise.resolve(ok(opened.value.file)),
     };
-    return this.startQueue({ type: 'file', mapping }, [track], 0, startMs);
+    const repeat = playbackOptionsOf(action)?.repeat ?? null;
+    return this.startQueue({ type: 'file', mapping }, [track], 0, startMs, false, repeat);
   }
 
   /** Plays all audio files of a folder in order (or shuffled) and continues where the listener stopped. */
@@ -367,7 +370,7 @@ export class MediaController {
 
     // Random order (the tag's own flag or the setting) is different every time, so a stored index/position
     // would point at a random track: a shuffled queue starts at a random track and is not resumed.
-    const shuffle = action.shuffle || settings.shuffle;
+    const shuffle = resolveShuffle(action, settings.shuffle);
     const startIndex = shuffle
       ? Math.min(Math.floor(this.deps.random() * tracks.length), tracks.length - 1)
       : Math.min(Math.max(action.resumeTrackIndex, 0), tracks.length - 1);
@@ -378,7 +381,8 @@ export class MediaController {
       mapping: await this.findMapping(context.tagKey),
       trackCount: tracks.length,
     };
-    return this.startQueue(next, tracks, startIndex, startMs, shuffle);
+    const repeat = playbackOptionsOf(action)?.repeat ?? null;
+    return this.startQueue(next, tracks, startIndex, startMs, shuffle, repeat);
   }
 
   // --- internals -----------------------------------------------------------------------------------
@@ -394,8 +398,9 @@ export class MediaController {
     startIndex: number,
     startMs: number,
     shuffle = false,
+    repeat: RepeatMode | null = null,
   ): Promise<Result<void>> {
-    const started = this.player.playQueue(tracks, startIndex, startMs, shuffle);
+    const started = this.player.playQueue(tracks, startIndex, startMs, shuffle, repeat);
     this.current = next;
     return started;
   }

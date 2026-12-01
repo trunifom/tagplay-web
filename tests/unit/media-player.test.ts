@@ -228,6 +228,36 @@ describe('MediaPlayer: repeat mode', () => {
     expect(player.snapshot().trackIndex).toBe(0);
   });
 
+  it('a tag can repeat although the general setting says off, and the buttons win again after clearing it', async () => {
+    await player.playQueue([track('A'), track('B')], 0, 0, false, 'one');
+    expect(player.snapshot().repeatMode).toBe('one');
+    element.startPlaying(100);
+    element.end();
+    await flush();
+    expect(player.snapshot().trackIndex).toBe(0); // repeated although settings.repeatMode is off
+    player.setRepeatOverride(null);
+    expect(player.snapshot().repeatMode).toBe('off');
+    element.startPlaying(100);
+    element.end();
+    await flush();
+    expect(player.snapshot().trackIndex).toBe(1); // general setting applies again
+  });
+
+  it('a tag can be played once although the general setting repeats', async () => {
+    settings.repeatMode = 'all';
+    await player.playQueue([track('A')], 0, 0, false, 'off');
+    element.startPlaying(100);
+    element.end();
+    await flush();
+    expect(player.snapshot().status).toBe('ended');
+  });
+
+  it('a new queue without its own repeat mode follows the general setting again', async () => {
+    await player.playQueue([track('A')], 0, 0, false, 'one');
+    await player.playQueue([track('B')]);
+    expect(player.snapshot().repeatMode).toBe('off');
+  });
+
   it('notifySettingsChanged() lets listeners redraw with the new repeat mode', async () => {
     await player.playQueue([track('A')]);
     events.length = 0;

@@ -105,8 +105,11 @@ export function mountAdvancedView(
     getSeekStepSeconds: () => config().media.seekStepSeconds,
     // Repeat and shuffle buttons of the player store their choice as settings (so it also holds for the next tag).
     setPlayMode: {
-      repeat: (mode: 'off' | 'one' | 'all') =>
-        configStore.setOverride('pwa.media.repeatMode', mode),
+      repeat: (mode: 'off' | 'one' | 'all') => {
+        // The button is the listener's explicit choice: it wins over what the running tag asked for.
+        media.mediaPlayer.setRepeatOverride(null);
+        return configStore.setOverride('pwa.media.repeatMode', mode);
+      },
       shuffle: (enabled: boolean) => configStore.setOverride('pwa.media.shuffle', enabled),
     },
   };

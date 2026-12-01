@@ -1,4 +1,6 @@
 import type { ExecutionContext } from '../domain/actions/registry';
+import { withPlaybackOptions } from '../domain/actions/playback-options';
+import type { PlaybackOptions } from '../domain/actions/playback-options';
 import type { TagAction } from '../domain/actions/tag-action';
 import type { HistoryEntry, TagMapping, TagVisual } from '../domain/backup/types';
 import { createError } from '../domain/errors';
@@ -92,10 +94,19 @@ export class LibraryController {
     return created;
   }
 
-  /** Changes label, visibility or look of a mapping (not the action: see `relink`). */
+  /**
+   * Changes label, visibility, look or the playback options (repeat, random order) of a mapping. The options are
+   * applied to the action as it is stored NOW (not to the copy the dialog opened with), so a resume position saved
+   * while the dialog was open is not lost. Replacing the target of a tag is `relink`.
+   */
   async edit(
     id: string,
-    patch: { label?: string; enabled?: boolean; visual?: TagVisual | null },
+    patch: {
+      label?: string;
+      enabled?: boolean;
+      visual?: TagVisual | null;
+      playback?: PlaybackOptions;
+    },
   ): Promise<Result<TagMapping>> {
     const change: MappingPatch = {};
     if (patch.label !== undefined) {
@@ -108,6 +119,13 @@ export class LibraryController {
     }
     if (patch.enabled !== undefined) change.enabled = patch.enabled;
     if (patch.visual !== undefined) change.visual = patch.visual;
+    if (patch.playback !== undefined) {
+      const all = await this.deps.mappings.list();
+      if (!all.ok) return all;
+      const current = all.value.find((mapping) => mapping.id === id);
+      if (current === undefined) return invalid('unknown tag');
+      change.action = withPlaybackOptions(current.action, patch.playback);
+    }
     const updated = await this.deps.mappings.update(id, change);
     if (updated.ok) this.notifyChanged();
     return updated;

@@ -42,6 +42,12 @@ export function createLibraryViews(
       : parsed;
   };
 
+  /** What "Default" means in the playback options: the general repeat and shuffle settings, read live. */
+  const getGeneralPlayback = () => ({
+    repeat: config().pwa.media.repeatMode,
+    shuffle: config().pwa.media.shuffle,
+  });
+
   let openDialog: AssignDialogHandle | null = null;
 
   /**
@@ -60,6 +66,8 @@ export function createLibraryViews(
       tagKey,
       currentLabel: existing?.label,
       currentSummary: existing ? actionSummary(existing.action) : undefined,
+      current: existing?.action,
+      getGeneralPlayback,
       browse: () => media.mediaController.browse(),
       pickerSupported: () => media.mediaController.isPickerSupported(),
       fileAction: (path, kind) => media.mediaController.fileAction(path, kind),
@@ -119,6 +127,7 @@ export function createLibraryViews(
     remove: (id) => library.remove(id),
     relink,
     reprogram,
+    getGeneralPlayback,
     covers: {
       resolve: (ref) => covers.service.resolve(ref),
       add: (file) => covers.service.addFromFile(file),

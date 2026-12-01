@@ -1,4 +1,6 @@
 import type { LibrarySnapshot } from '../../app/library-controller';
+import { overriddenOptions, playbackOptionsOf } from '../../domain/actions/playback-options';
+import type { PlaybackOptions } from '../../domain/actions/playback-options';
 import type { TagMapping, TagVisual } from '../../domain/backup/types';
 import type { TagPlayError } from '../../domain/errors';
 import {
@@ -13,20 +15,29 @@ import type { LibraryFilter, LibrarySort } from '../../domain/library/filter';
 import type { Result } from '../../domain/result';
 import { STYLE, coverImage, el, shortTagKey } from '../shared/dom';
 import { messageForError } from '../shared/strings';
-import { EDIT_TEXT as E, LIBRARY_TEXT as T } from './texts';
+import { renderPlaybackOptions } from './playback-options';
+import type { GeneralPlayback } from './playback-options';
+import { EDIT_TEXT as E, LIBRARY_TEXT as T, PLAY_OPTIONS_TEXT as P } from './texts';
 
 export interface LibraryPanelDeps {
   load(): Promise<Result<LibrarySnapshot>>;
   play(mapping: TagMapping): Promise<Result<void>>;
   edit(
     id: string,
-    patch: { label?: string; enabled?: boolean; visual?: TagVisual | null },
+    patch: {
+      label?: string;
+      enabled?: boolean;
+      visual?: TagVisual | null;
+      playback?: PlaybackOptions;
+    },
   ): Promise<Result<TagMapping>>;
   remove(id: string): Promise<Result<void>>;
   /** Opens the assign dialog in re-link mode for this mapping. */
   relink(mapping: TagMapping): void;
   /** Replaces what a tag does with any action (shown as "Reassign"). Without it the button is not shown. */
   reprogram?: (mapping: TagMapping) => void;
+  /** The general repeat/shuffle settings (what "Default" means in the playback options). Without it the block is hidden. */
+  getGeneralPlayback?: () => GeneralPlayback;
   /** Cover images: resolves a reference to something an <img> can show; stores a chosen image file. */
   covers?: {
     resolve(ref: string | null | undefined): Promise<string | null>;
@@ -46,6 +57,10 @@ export interface LibraryPanelDeps {
 export interface LibraryPanelHandle {
   /** Reloads mappings and broken-link information. */
   refresh(): Promise<void>;
+}
+
+function optionsChanged(before: PlaybackOptions | null, after: PlaybackOptions): boolean {
+  return before === null || before.repeat !== after.repeat || before.shuffle !== after.shuffle;
 }
 
 /** Colour tokens offered in the edit dialog (index = tile-N of config/ui.themes.json). */
@@ -311,6 +326,38 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
     const heading = el('h2', 'text-xl font-bold', E.title);
     heading.id = 'edit-title';
 
+    // What the tag does now: the editor must never show an empty picture of an existing tag.
+    const badge = ACTION_BADGES[mapping.action.type];
+    const actionBox = el(
+      'div',
+      'flex flex-col gap-1 rounded-xl border border-[var(--tp-text-secondary)]/40 p-3',
+    );
+    actionBox.append(
+      el('span', 'text-sm font-bold', E.actionTitle),
+      el('span', 'font-semibold', `${badge.icon} ${T.badges[badge.key as keyof typeof T.badges]}`),
+      el('span', `break-all ${STYLE.subtle}`, actionSummary(mapping.action)),
+      el('span', STYLE.subtle, `${E.tagLabel}: ${shortTagKey(mapping.tagKey)}`),
+    );
+    if (deps.reprogram !== undefined) {
+      const reprogram = deps.reprogram;
+      const change = el('button', STYLE.buttonSecondary, `🔁 ${E.changeAction}`);
+      change.type = 'button';
+      change.addEventListener('click', () => {
+        close();
+        reprogram(mapping);
+      });
+      actionBox.append(change);
+    }
+    const initialOptions = playbackOptionsOf(mapping.action);
+    const optionsField =
+      initialOptions !== null && deps.getGeneralPlayback !== undefined
+        ? renderPlaybackOptions({
+            folder: mapping.action.type === 'local_folder_playlist',
+            initial: initialOptions,
+            general: deps.getGeneralPlayback(),
+          })
+        : null;
+
     const labelField = el('label', 'flex flex-col gap-1 text-sm font-medium');
     const labelInput = el('input', STYLE.field);
     labelInput.type = 'text';
@@ -436,6 +483,8 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
     form.append(
       heading,
       labelField,
+      actionBox,
+      ...(optionsField === null ? [] : [optionsField.element]),
       enabledLabel,
       iconField,
       colorField,
@@ -486,6 +535,10 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
           label: labelInput.value,
           enabled: enabledBox.checked,
           visual,
+          // Only sent when the user changed it, so a plain rename never rewrites the action.
+          ...(optionsField !== null && optionsChanged(initialOptions, optionsField.read())
+            ? { playback: optionsField.read() }
+            : {}),
         });
         if (!result.ok) return fail(result.error);
         save.disabled = false;
@@ -537,6 +590,14 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
       el('span', STYLE.badge, `${badge.icon} ${T.badges[badge.key as keyof typeof T.badges]}`),
       el('span', STYLE.subtle, shortTagKey(mapping.tagKey)),
     );
+    const options = playbackOptionsOf(mapping.action);
+    const overrides = overriddenOptions(mapping.action);
+    if (options !== null && overrides.repeat && options.repeat !== null) {
+      meta.append(el('span', STYLE.badge, P.badgeRepeat[options.repeat]));
+    }
+    if (options !== null && overrides.shuffle && options.shuffle !== 'default') {
+      meta.append(el('span', STYLE.badge, P.badgeShuffle[options.shuffle]));
+    }
     if (!mapping.enabled) meta.append(el('span', STYLE.badge, T.disabled));
     if (broken) meta.append(el('span', `${STYLE.badge} text-[var(--tp-error)]`, `⚠ ${T.broken}`));
     text.append(meta);

@@ -1,10 +1,18 @@
 import type { MediaChoice } from '../../app/media-controller';
+import {
+  isLocalMediaAction,
+  playbackOptionsOf,
+  withPlaybackOptions,
+} from '../../domain/actions/playback-options';
 import { WEBHOOK_METHODS, webhookHost } from '../../domain/actions/tag-action';
 import type { PlaybackCommand, TagAction, WebhookMethod } from '../../domain/actions/tag-action';
 import type { TagPlayError } from '../../domain/errors';
 import type { Result } from '../../domain/result';
+import { youtubeUrlOf } from '../../domain/youtube/action-url';
 import { STYLE, el, shortTagKey } from '../shared/dom';
 import { messageForError } from '../shared/strings';
+import { renderPlaybackOptions } from './playback-options';
+import type { GeneralPlayback, PlaybackOptionsField } from './playback-options';
 import { ASSIGN_TEXT as T } from './texts';
 
 type AssignType = keyof typeof T.types;
@@ -20,6 +28,13 @@ export interface AssignDialogDeps {
   currentLabel?: string;
   /** What the tag does now (reprogram mode shows it, so the user knows what gets replaced). */
   currentSummary?: string;
+  /**
+   * The action the tag has now (relink / reprogram). The form starts filled with it: same type, same link, file,
+   * folder, timer or command, and the playback options it has - nothing has to be entered again.
+   */
+  current?: TagAction;
+  /** The general repeat/shuffle settings ("Default" in the playback options). Without it the options are not offered. */
+  getGeneralPlayback?: () => GeneralPlayback;
   /** Scans the media folders (from a click, may ask for permission). An empty list means: no folder or no files. */
   browse(): Promise<Result<MediaChoice[]>>;
   /** False when the browser cannot pick folders at all (then the empty list says so). Default: true. */
@@ -50,6 +65,34 @@ export interface AssignDialogHandle {
 }
 
 const TITLE_DEBOUNCE_MS = 600;
+
+/** Which form type edits an action of this kind. */
+function assignTypeOf(action: TagAction): AssignType {
+  switch (action.type) {
+    case 'local_audio':
+    case 'local_video':
+      return 'file';
+    case 'local_folder_playlist':
+      return 'folder';
+    case 'modifier_sleep_timer':
+      return 'sleep';
+    case 'modifier_playback_control':
+      return 'control';
+    case 'modifier_admin_mode':
+      return 'admin';
+    case 'webhook_http':
+      return 'webhook';
+    default:
+      return 'youtube';
+  }
+}
+
+/** The path a local media action points at (file or folder), or null. */
+function currentPathOf(action: TagAction | undefined): string | null {
+  if (action === undefined) return null;
+  if (action.type === 'local_audio' || action.type === 'local_video') return action.relativePath;
+  return action.type === 'local_folder_playlist' ? action.relativeFolderPath : null;
+}
 
 const COMMANDS: readonly PlaybackCommand[] = [
   'toggle_pause',
@@ -114,6 +157,12 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
     typeSelect.append(option);
   }
   typeField.append(T.type, typeSelect);
+  // Start with the type of the current action, so an existing tag is never shown as an empty form.
+  const current = deps.current;
+  if (current !== undefined) {
+    const currentType = assignTypeOf(current);
+    if (types.includes(currentType)) typeSelect.value = currentType;
+  }
 
   const form = el('div', 'flex flex-col gap-3');
   const message = el('p', STYLE.alert);
@@ -151,6 +200,7 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
   let commandSelect: HTMLSelectElement | null = null;
   let methodSelect: HTMLSelectElement | null = null;
   let confirmBox: HTMLInputElement | null = null;
+  let optionsField: PlaybackOptionsField | null = null;
   let busy = false;
 
   const showError = (text: string): void => {
@@ -167,10 +217,36 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
     load.type = 'button';
     const status = el('p', STYLE.subtle);
     status.setAttribute('role', 'status');
+    // The tag's current file/folder stays selected until another one is chosen from the list.
+    const currentPath = currentPathOf(current);
+    const sameKind = current !== undefined && assignTypeOf(current) === kind;
+    if (sameKind && currentPath !== null) {
+      chosen =
+        kind === 'file'
+          ? {
+              kind: 'file',
+              path: currentPath,
+              media: current.type === 'local_video' ? 'video' : 'audio',
+            }
+          : { kind: 'folder', path: currentPath };
+      status.textContent = T.keepCurrent(currentPath === '' ? T.rootFolder : currentPath);
+    }
     const select = el('select', STYLE.field);
     select.setAttribute('aria-label', kind === 'file' ? T.chooseFile : T.chooseFolder);
     select.hidden = true;
     form.append(load, status, select);
+    if (deps.getGeneralPlayback !== undefined) {
+      const initial = (sameKind ? playbackOptionsOf(current) : null) ?? {
+        repeat: null,
+        shuffle: 'default' as const,
+      };
+      optionsField = renderPlaybackOptions({
+        folder: kind === 'folder',
+        initial,
+        general: deps.getGeneralPlayback(),
+      });
+      form.append(optionsField.element);
+    }
 
     const fill = (list: MediaChoice[]): void => {
       select.replaceChildren();
@@ -208,6 +284,11 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
         select.append(option);
       }
       select.hidden = false;
+      // Keep the tag's current target selected when it is in the list.
+      if (currentPath !== null && sameKind) {
+        const same = [...select.options].find((o) => o.value.endsWith(`|${currentPath}`));
+        if (same !== undefined) select.value = same.value;
+      }
       pick();
     };
     const pick = (): void => {
@@ -295,7 +376,10 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
     urlInput = minutesInput = finishBox = null;
     commandSelect = null;
     methodSelect = confirmBox = null;
+    optionsField = null;
     const type = typeSelect.value as AssignType;
+    // The current action pre-fills the form of its own type only.
+    const prefill = current !== undefined && assignTypeOf(current) === type ? current : undefined;
     if (type === 'youtube') {
       const field = el('label', 'flex flex-col gap-1 text-sm font-medium');
       urlInput = el('input', STYLE.field);
@@ -308,6 +392,11 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
       metaStatus.setAttribute('aria-live', 'polite');
       field.append(T.youtubeUrl, urlInput, el('span', STYLE.subtle, T.youtubeHint), metaStatus);
       form.append(field);
+      const knownUrl = prefill === undefined ? null : youtubeUrlOf(prefill);
+      if (knownUrl !== null) {
+        urlInput.value = knownUrl;
+        lookedUpUrl = knownUrl; // already known: no title lookup, the name stays
+      }
       watchYoutubeUrl(urlInput, metaStatus);
     } else if (type === 'file' || type === 'folder') {
       renderMediaPicker(type);
@@ -317,7 +406,11 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
       minutesInput.type = 'number';
       minutesInput.min = '1';
       minutesInput.max = '1440';
-      minutesInput.value = String(deps.defaultSleepMinutes ?? 30);
+      minutesInput.value = String(
+        prefill?.type === 'modifier_sleep_timer'
+          ? prefill.durationMinutes
+          : (deps.defaultSleepMinutes ?? 30),
+      );
       field.append(T.minutes, minutesInput);
       const finish = el(
         'label',
@@ -325,7 +418,8 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
       );
       finishBox = el('input');
       finishBox.type = 'checkbox';
-      finishBox.checked = true;
+      finishBox.checked =
+        prefill?.type === 'modifier_sleep_timer' ? prefill.finishCurrentTrack : true;
       finish.append(finishBox, el('span', '', T.finishTrack));
       form.append(field, finish);
     } else if (type === 'control') {
@@ -337,6 +431,7 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
         commandSelect.append(option);
       }
       field.append(T.command, commandSelect);
+      if (prefill?.type === 'modifier_playback_control') commandSelect.value = prefill.command;
       form.append(field);
     } else if (type === 'webhook') {
       const field = el('label', 'flex flex-col gap-1 text-sm font-medium');
@@ -344,6 +439,7 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
       urlInput.type = 'url';
       urlInput.placeholder = 'https://…';
       urlInput.autocomplete = 'off';
+      if (prefill?.type === 'webhook_http') urlInput.value = prefill.url;
       field.append(T.webhookUrl, urlInput, el('span', STYLE.subtle, T.webhookHint));
       const methodField = el('label', 'flex flex-col gap-1 text-sm font-medium');
       methodSelect = el('select', STYLE.field);
@@ -352,6 +448,7 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
         option.value = method;
         methodSelect.append(option);
       }
+      if (prefill?.type === 'webhook_http') methodSelect.value = prefill.method;
       methodField.append(T.webhookMethod, methodSelect);
       const ask = el(
         'label',
@@ -359,12 +456,17 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
       );
       confirmBox = el('input');
       confirmBox.type = 'checkbox';
-      confirmBox.checked = true;
+      confirmBox.checked = prefill?.type === 'webhook_http' ? prefill.requiresConfirmation : true;
       ask.append(confirmBox, el('span', '', T.webhookConfirm));
       form.append(field, methodField, ask);
     } else {
       form.append(el('p', STYLE.subtle, T.adminInfo));
     }
+  }
+
+  /** Applies the playback options of the form (if it has any) to a local media action. */
+  function withOptions(action: TagAction): TagAction {
+    return optionsField === null ? action : withPlaybackOptions(action, optionsField.read());
   }
 
   /** Builds the action of the current form; resolves to an error text instead of throwing. */
@@ -376,11 +478,23 @@ export function openAssignDialog(root: HTMLElement, deps: AssignDialogDeps): Ass
     }
     if (type === 'file') {
       if (chosen?.kind !== 'file') return { text: T.pickFirst };
-      return deps.fileAction(chosen.path, chosen.media);
+      // The file the tag already points at is kept as it is (nothing is read again).
+      const built =
+        current !== undefined &&
+        isLocalMediaAction(current) &&
+        current.type !== 'local_folder_playlist' &&
+        currentPathOf(current) === chosen.path
+          ? ({ ok: true, value: current } as Result<TagAction>)
+          : await deps.fileAction(chosen.path, chosen.media);
+      return built.ok ? { ok: true, value: withOptions(built.value) } : built;
     }
     if (type === 'folder') {
       if (chosen?.kind !== 'folder') return { text: T.pickFirst };
-      return { ok: true, value: deps.folderAction(chosen.path) };
+      const kept =
+        current?.type === 'local_folder_playlist' && current.relativeFolderPath === chosen.path
+          ? current
+          : deps.folderAction(chosen.path);
+      return { ok: true, value: withOptions(kept) };
     }
     if (type === 'sleep') {
       return {
