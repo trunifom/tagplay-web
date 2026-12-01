@@ -122,6 +122,7 @@ export type ActionType = TagAction['type'];
 
 type FieldKind =
   | 'text'
+  | 'path'
   | 'bool'
   | 'uint'
   | 'startSeconds'
@@ -152,7 +153,8 @@ const FIELD_RULES: Record<ActionType, Record<string, FieldRule>> = {
   local_audio: LOCAL_FILE_FIELDS,
   local_video: { ...LOCAL_FILE_FIELDS, preferredPiP: { kind: 'bool' } },
   local_folder_playlist: {
-    relativeFolderPath: { kind: 'text' },
+    // '' = the media folder itself (the "main folder" of the assign dialog)
+    relativeFolderPath: { kind: 'path' },
     sortMode: { kind: 'text' },
     shuffle: { kind: 'bool' },
     resumeTrackIndex: { kind: 'uint' },
@@ -225,6 +227,8 @@ function isValid(kind: FieldKind, value: unknown): boolean {
   switch (kind) {
     case 'text':
       return typeof value === 'string' && value.length > 0;
+    case 'path':
+      return typeof value === 'string';
     case 'bool':
       return typeof value === 'boolean';
     case 'uint':

@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+### Fixed
+- Ein Ordner-Tag fuer den Medienordner selbst ("(Hauptordner)", Songs direkt im Ordner) konnte nicht gespeichert werden: die Aktionspruefung lehnte den leeren Ordnerpfad ab und meldete irrefuehrend "kein gueltiges Backup". `relativeFolderPath` darf jetzt leer sein (`validateTagAction`, Art `path`).
+
 ### Added
 - **Optionen pro Tag (Wiederholen, Zufall):** Jeder lokale Tag (Datei, Video, Ordner) kann seine eigene Wiedergabe haben: **Wiederholen** (Standard / einmal / endlos bzw. bei Ordnern: Titel endlos / ganze Playlist endlos) und bei Ordnern **Reihenfolge** (Standard / zufaellig / immer der Reihe nach). "Standard" folgt der allgemeinen Einstellung und nennt sie (z. B. "Standard (aktuell: aus)"). Einstellbar beim Zuordnen und im Bearbeiten-Fenster. Neue optionale Felder `repeatMode` (alle lokalen Aktionen) und `shuffleMode` (Ordner) in `TagAction`; `shuffle` bleibt das Vertragsfeld (true = zufaellig), aeltere Leser ignorieren die neuen Felder (das geteilte Backup-Schema erlaubt zusaetzliche Felder; Android ist unberuehrt). Reine Logik in `src/domain/actions/playback-options.ts`; `MediaPlayer.playQueue(..., repeatMode)` und `setRepeatOverride` (die Knoepfe im Player gewinnen gegenueber dem Tag); `MediaController` loest Zufall ueber `resolveShuffle` (Tag vor allgemeiner Einstellung).
 - **Bearbeiten-Fenster zeigt den ganzen Tag:** Art, Ziel (Datei/Ordner/Link), Tag-Nummer und die Wiedergabe-Optionen; Knopf "Anderes zuordnen ..." oeffnet das Neu-Zuordnen-Fenster. Ein reines Umbenennen schreibt die Aktion nicht neu; Optionen werden auf die **gespeicherte** Aktion angewendet (`LibraryController.edit({ playback })`), eine waehrenddessen gespeicherte Hoerposition geht nicht verloren. Bibliothekskarten zeigen Marken fuer abweichende Optionen (z. B. "Playlist endlos", "Zufall").

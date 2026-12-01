@@ -121,6 +121,15 @@ describe('validation of the optional fields', () => {
     });
   });
 
+  it('accepts the media folder itself (empty folder path) as a playlist', () => {
+    expect(unwrap(validateTagAction({ ...folder, relativeFolderPath: '' }))).toMatchObject({
+      relativeFolderPath: '',
+    });
+    expect(errorCode(validateTagAction({ ...folder, relativeFolderPath: 5 }))).toBe(
+      'ERR_BACKUP_INVALID_JSON',
+    );
+  });
+
   it('accepts old actions without them', () => {
     expect(unwrap(validateTagAction(audio))).toEqual(audio);
   });
