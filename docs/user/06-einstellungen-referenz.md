@@ -2,7 +2,7 @@
 
 Diese Seite beschreibt, wie Einstellungen in TagPlay funktionieren und welche es gibt (Diataxis: Erklaerung + Referenz).
 
-> Stand: Das Einstellungs-System laeuft bereits im Hintergrund (Task P1-01). Die grafische Einstellungs-Oberflaeche (Bereich "Einstellungen & Daten", Task P1-08) aendert alle Werte sofort; die Standardwerte stehen unten.
+> Stand: aktuell zum Code. Einstellungen, die nur die Android-App betreffen, sind in der Maske der Web-App nicht zu sehen.
 
 ## So funktionieren Einstellungen
 TagPlay kombiniert drei Ebenen. Die hoehere Ebene gewinnt:
@@ -43,6 +43,7 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 | Externe Links blockieren | an | an/aus |
 | Schnellkacheln ohne Tag | an | an/aus |
 | Krabblermodus (Tasten sperren) | aus | an/aus |
+| Hinweis auf Bildschirm-Fixierung (`enableScreenPinningPrompt`) | aus | an/aus (nur Android-App) |
 
 ### NFC
 | Einstellung | Standard | Erlaubt |
@@ -52,6 +53,9 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 | Vibration beim Scan | an | an/aus |
 | Klangprofil | gentle | gentle, playful, off |
 | Zufalls-UID `08` ablehnen | an | an/aus |
+| Bei Tag-Entfernung pausieren (`pauseOnTagRemoved`) | aus | an/aus. Nur der Simulator meldet "Tag entfernt"; Web NFC liefert dieses Ereignis nicht. Nach dem Pausieren setzt derselbe Tag die Wiedergabe fort |
+| Anwesenheitsverzoegerung (`presenceCheckDelayMs`) | 300 ms | 0 bis 5000 ms (reserviert fuer die Android-App) |
+| System-Ton unterdruecken, Start-Alias (`suppressPlatformSound`, `backgroundLaunchAliasEnabled`) | an / an | an/aus (nur Android-App, in der Web-App ohne Wirkung) |
 
 ### Medien
 | Einstellung | Standard | Erlaubt |
@@ -60,6 +64,8 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 | Speicherintervall | 10 s | 1 bis 120 s |
 | Vor-/Zurueckspringen | 15 s | 1 bis 120 s |
 | Standard-Schlummerzeit | 30 min | 1 bis 1440 min (24 h) |
+| Bei Kopfhoerer-Trennung pausieren (`pauseOnHeadsetUnplug`) | an | an/aus |
+| Schlummerzeit: Titel zu Ende spielen (`sleepTimerFinishTrack`) | an | an/aus |
 | YouTube oeffnen | native_app | native_app, embedded_iframe |
 
 ### Speicher und Verlauf
@@ -68,6 +74,7 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 | Verlaufseintraege (`historyMaxEntries`) | 500 | 50 bis 2000 |
 | Unbekannte Tags im Verlauf | an | an/aus |
 | Backup-Erinnerung | 30 Tage | 0 bis 365 (0 = aus) |
+| Verknuepfung erneuern (`autoRelinkStrategy`) | strict_then_size | strict_then_size, ask_always |
 | Cache-Limit (OPFS) | 250 MB | 0 bis 5000 MB |
 
 ### Diagnose und Experimentelles
@@ -75,6 +82,8 @@ Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel ein
 | --- | --- | --- |
 | Log-Stufe | warn | error, warn, info, debug |
 | Tag-Inspektor | an | an/aus |
+| Diagnose-Log exportieren (`features.enableDiagnosticLogExport`) | an (Produktion: an) | an/aus |
+| QR-Formate (`pwa.input.qrFormats`) | qr_code | Liste der BarcodeDetector-Formate; nur ueber Profil-Datei, nicht in der Einstellungsmaske |
 | Tag-Simulator | nur Entwicklung | an/aus |
 | QR-Fallback, Mod-Karten, Admin-Tag | an | an/aus |
 | Webhooks, eingebetteter YouTube-Player | aus | an/aus |

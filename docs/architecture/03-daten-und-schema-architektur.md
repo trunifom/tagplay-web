@@ -32,15 +32,17 @@ flowchart TB
   SH -.->|navigator.storage| Browser[(Browser)]
 ```
 
-## Tabellen (Dexie-Schema v2)
+## Tabellen (Dexie-Schema v3)
 | Tabelle | Primärschlüssel | Weitere Indizes | Hinweis |
 | --- | --- | --- | --- |
 | settings_overrides | path | - | ein Blatt je Zeile (P1-01) |
 | mappings | id | **&tagKey (unique)**, updatedAt, enabled | ein Tag hat genau eine Zuordnung |
 | history | id | tagKey, scannedAt | wird auf `storage.historyMaxEntries` gekappt |
 | media_handles | id | addedAt | FSA-Handles (strukturell klonbar) |
+| kv | key | - | App-Zustand als Schluessel/Wert: Backup-Erinnerung, Spielzeit (`kids.playTime`), Fehlversuche der Elternsperre (`parental.attempts`), Undo-Kopie des letzten Imports (`backup.undo`, `backup.undoInfo`) |
+| covers | id | - | Cover-Bilder als Data-URI (`cover:<id>`), auf `pwa.covers.maxEdgePx` verkleinert |
 
-Versionsregel: bestehende Versionen sind unveränderlich, jede Änderung ist eine neue `version(n+1)`. Der Test simuliert ein Update von v1 auf v2 mit vorhandenen Overrides.
+Versionsregel: bestehende Versionen sind unveränderlich, jede Änderung ist eine neue `version(n+1)`. Der Test simuliert ein Update von v1 auf v2 mit vorhandenen Overrides; v3 (kv, covers) ist rein additiv.
 
 ## JSON v1 (kanonischer Austausch)
 - `backup.v1.schema.json` ist der Vertrag. `validateBackup` prüft strenger als das Schema: jede Aktion (`validateTagAction`), eindeutige `id`/`tagKey`, ISO-Datumsformate mit Zeitzone, bekannte `triggeredBy`/`outcome`/`errorCode`-Werte.

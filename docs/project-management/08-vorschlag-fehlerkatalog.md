@@ -1,6 +1,6 @@
 # Vorschlag: Erweiterung des geteilten Fehlerkatalogs (beide Repos)
 
-Status: **In der Web-App umgesetzt** (Schema, Katalog, Meldungen, Mapper, Tests). **tagplay-android muss die sechs Codes in seiner Kopie des Schemas ergaenzen** (nur neue Werte, Version bleibt v1). Urspruengliche Fassung: `schemas/errors.v1.schema.json` ist ein geteilter Vertrag mit tagplay-android und wurde in diesem Repo deshalb nicht veraendert. Die Web-App nutzt bis zur Entscheidung die unten genannten Notbehelfe.
+Status: **In der Web-App umgesetzt** (Schema, Katalog, Meldungen, Mapper, Tests). **tagplay-android muss die neun Codes (die sechs der ersten Fassung und `ERR_KIDS_QUIET_HOURS`, `ERR_KIDS_TIME_LIMIT`, `ERR_WEBHOOK_FAILED`) in seiner Kopie des Schemas ergaenzen** (nur neue Werte, Version bleibt v1). Urspruengliche Fassung: `schemas/errors.v1.schema.json` ist ein geteilter Vertrag mit tagplay-android und wurde in diesem Repo deshalb nicht veraendert. Die Web-App nutzt bis zur Entscheidung die unten genannten Notbehelfe.
 
 ## Luecken und Notbehelfe
 | # | Situation | Notbehelf heute | Problem |

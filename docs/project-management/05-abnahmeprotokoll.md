@@ -29,7 +29,7 @@ Der Offline-Test deckte einen echten Fehler auf: Beim Oeffnen ueber `/share-targ
 ### Doku-Sync (4 Saeulen)
 - docs/ai-agents: Playbooks 01-12, README-Index, Definition of Done (verify:full, Checkliste)
 - docs/user: Quickstart, Kindermodus, Medien/YouTube, Bibliothek/Verlauf/Einstellungen (09), Einstellungs-Referenz, FAQ; veraltete "folgt in P1-0x"-Hinweise entfernt
-- docs/project-management: WBS, Changelog, Risikoregister R-05 bis R-17, Abnahmeprotokoll, Geraetetest-Checkliste, Archiv
+- docs/project-management: WBS, Changelog, Risikoregister R-05 bis R-19, Abnahmeprotokoll, Geraetetest-Checkliste, Archiv
 - docs/architecture: arc42-Kapitel 01-10, ADR-001 bis ADR-012
 
 ### Offen (Aufgabe fuer die Projektleitung)
