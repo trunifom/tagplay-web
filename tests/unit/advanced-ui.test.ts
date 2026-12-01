@@ -4,6 +4,7 @@ import { createError } from '../../src/domain/errors';
 import { err, ok } from '../../src/domain/result';
 import type { NormalizedTag } from '../../src/domain/nfc/normalizer';
 import { formatDateTime, shortTagKey } from '../../src/ui/shared/dom';
+import { setLanguage } from '../../src/ui/shared/i18n';
 import { renderDiagnosticsPanel } from '../../src/ui/advanced/diagnostics-panel';
 import type { DiagnosticsPanelDeps } from '../../src/ui/advanced/diagnostics-panel';
 import { renderRecentPanel } from '../../src/ui/advanced/recent-panel';
@@ -18,6 +19,21 @@ describe('dom helpers', () => {
   it('formats dates and keeps unparsable text', () => {
     expect(formatDateTime('2026-11-30T09:05:00Z')).toMatch(/\d/);
     expect(formatDateTime('gestern')).toBe('gestern');
+  });
+  it('formats dates in the interface language unless a locale is given', () => {
+    const iso = '2026-11-30T21:05:00Z';
+    try {
+      setLanguage('en');
+      const english = formatDateTime(iso);
+      setLanguage('de');
+      const german = formatDateTime(iso);
+      expect(german).toBe(formatDateTime(iso, 'de-CH'));
+      expect(english).toBe(formatDateTime(iso, 'en-GB'));
+      expect(english).not.toBe(german);
+      expect(formatDateTime(iso, 'en-US')).not.toBe(english);
+    } finally {
+      setLanguage('de');
+    }
   });
   it('shortens tag keys', () => {
     expect(shortTagKey('uid:0485C85A402B80')).toBe('…402B80');

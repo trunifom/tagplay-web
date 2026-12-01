@@ -100,16 +100,25 @@ export function openParentalGateDialog(root: HTMLElement, deps: GateDialogDeps):
     render();
   }
 
+  /** True while an answer is being checked: a second submit (double tap, Enter twice) must not count as a wrong answer. */
+  let submitting = false;
+
   async function submit(response: GateResponse): Promise<void> {
-    const result = await deps.unlock(current, response);
-    if (closed) return;
-    if (result.ok) {
-      close();
-      deps.onUnlocked();
-    } else if (result.error.technicalDetail === 'response does not match the challenge') {
-      message.textContent = T.failed;
-    } else {
-      showFailure();
+    if (submitting) return;
+    submitting = true;
+    try {
+      const result = await deps.unlock(current, response);
+      if (closed) return;
+      if (result.ok) {
+        close();
+        deps.onUnlocked();
+      } else if (result.error.technicalDetail === 'response does not match the challenge') {
+        message.textContent = T.failed;
+      } else {
+        showFailure();
+      }
+    } finally {
+      submitting = false;
     }
   }
 
@@ -161,6 +170,14 @@ export function openParentalGateDialog(root: HTMLElement, deps: GateDialogDeps):
       if (heldMs < durationMs) message.textContent = T.holdTooShort;
       else void submit({ type: 'hold', heldMs });
     };
+    // Losing the focus (Tab, screen change) ends a hold without an answer; otherwise the stale start time would make
+    // the next short tap look like a long hold.
+    const cancel = (): void => {
+      if (hold === null) return;
+      stopHold();
+      progress.value = 0;
+    };
+    button.addEventListener('blur', cancel);
     button.addEventListener('pointerdown', begin);
     button.addEventListener('pointerup', end);
     button.addEventListener('pointercancel', end);

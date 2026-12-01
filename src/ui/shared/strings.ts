@@ -111,14 +111,22 @@ export const ERROR_MESSAGES = localized<Record<ErrorCode, string>>(
   },
 );
 
-/** Message for a bare error code (e.g. from a stored history row). */
-export function messageForCode(code: ErrorCode): string {
-  return ERROR_MESSAGES[code];
+const UNKNOWN_ERROR = localized(
+  { text: 'Etwas ist schiefgelaufen. Einzelheiten stehen im Diagnose-Protokoll.' },
+  { text: 'Something went wrong. Details are in the diagnostic log.' },
+);
+
+/**
+ * Message for a bare error code (e.g. from a stored history row). The code may come from an imported backup or
+ * from a newer version of the app, so an unknown code gets a general message instead of an empty line.
+ */
+export function messageForCode(code: string): string {
+  return (ERROR_MESSAGES as Record<string, string | undefined>)[code] ?? UNKNOWN_ERROR.text;
 }
 
 /** Message for the UI; the technical detail is intentionally not shown here (it goes to the diagnostic log). */
 export function messageForError(error: TagPlayError): string {
-  return ERROR_MESSAGES[error.code];
+  return messageForCode(error.code);
 }
 
 /** Static UI texts of the backup panel (single place for later translation). */

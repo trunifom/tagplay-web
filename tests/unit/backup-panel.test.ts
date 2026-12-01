@@ -334,6 +334,71 @@ describe('import flow', () => {
     expect(h.deps.health.getUsage).toHaveBeenCalledTimes(2); // initial + after import
   });
 
+  it('a running import cannot be started again, cancelled or changed to another mode', async () => {
+    let finish: (value: ReturnType<typeof ok<ReturnType<typeof report>>>) => void = () => undefined;
+    const importBackup = vi.fn(
+      () =>
+        new Promise<ReturnType<typeof ok<ReturnType<typeof report>>>>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const h = mount({
+      backup: {
+        exportFile: vi.fn(),
+        previewImport: vi.fn(async (_text: string, mode: BackupImportMode) =>
+          ok(preview({ mode, destructive: false })),
+        ),
+        importBackup,
+      } as unknown as BackupPanelDeps['backup'],
+    });
+    await h.chooseFile();
+    buttonByText(h.root, 'Jetzt importieren').click();
+    const previews = vi.mocked(h.deps.backup.previewImport).mock.calls.length;
+    h.q<HTMLInputElement>('input[value="replace"]').click(); // mode change while importing
+    buttonByText(h.root, 'Abbrechen').click(); // cancel while importing
+    await flush();
+    expect(vi.mocked(h.deps.backup.previewImport).mock.calls.length).toBe(previews);
+    expect(h.q('[role="group"]').hidden).toBe(false); // the dialog stays
+    expect(importBackup).toHaveBeenCalledTimes(1);
+    finish(ok(report()));
+    await flush();
+    expect(h.q('[role="status"]').textContent).toBe('Import abgeschlossen.');
+    expect(importBackup).toHaveBeenCalledTimes(1);
+  });
+
+  it('a late preview for an older mode does not overwrite the newer one', async () => {
+    const answers: Array<() => void> = [];
+    const previewImport = vi.fn(
+      (_text: string, mode: BackupImportMode) =>
+        new Promise<ReturnType<typeof ok<ReturnType<typeof preview>>>>((resolve) => {
+          answers.push(() => {
+            resolve(ok(preview({ mode, destructive: mode === 'replace' })));
+          });
+        }),
+    );
+    const h = mount({
+      backup: {
+        exportFile: vi.fn(),
+        previewImport,
+        importBackup: vi.fn(),
+      } as unknown as BackupPanelDeps['backup'],
+    });
+    const choose = h.chooseFile();
+    await flush();
+    answers.shift()?.(); // first preview (default mode) answers
+    await choose;
+    await flush();
+    h.q<HTMLInputElement>('input[value="replace"]').click(); // preview for "replace" is slow ...
+    h.q<HTMLInputElement>('input[value="overwrite"]').click(); // ... and the user already picked another mode
+    await flush();
+    answers[1]?.(); // the newer request answers first
+    await flush();
+    answers[0]?.(); // the older one arrives late
+    await flush();
+    expect(h.q<HTMLInputElement>('input[value="overwrite"]').checked).toBe(true);
+    expect(h.q<HTMLInputElement>('input[value="replace"]').checked).toBe(false);
+  });
+
   it('mentions settings that were ignored because they were invalid', async () => {
     const h = mount({
       backup: {

@@ -149,6 +149,23 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
     status.textContent = text;
   };
 
+  /** The mappings the current search and filter show (not only the drawn page). */
+  const visible = (): TagMapping[] =>
+    searchLibrary(snapshot.mappings, {
+      query: search.value,
+      filter,
+      brokenIds: snapshot.brokenIds,
+    });
+  /**
+   * Drops selected tags that the current search or filter no longer shows. Without it "Delete" would act on tags
+   * the user cannot see any more and the dialog would count them.
+   */
+  const pruneSelection = (): void => {
+    if (selected.size === 0) return;
+    const shown = new Set(visible().map((mapping) => mapping.id));
+    for (const id of [...selected]) if (!shown.has(id)) selected.delete(id);
+  };
+
   // --- filter chips -----------------------------------------------------------------------------------
   const chipButtons = new Map<LibraryFilter, HTMLButtonElement>();
   for (const id of LIBRARY_FILTERS) {
@@ -161,6 +178,7 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
     chip.addEventListener('click', () => {
       filter = id;
       shownCount = pageSize();
+      pruneSelection();
       paint();
     });
     chipButtons.set(id, chip);
@@ -168,6 +186,7 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
   }
   search.addEventListener('input', () => {
     shownCount = pageSize();
+    pruneSelection();
     paint();
   });
   sortSelect.addEventListener('change', () => {
@@ -193,13 +212,6 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
     selectToggle.setAttribute('aria-pressed', String(selecting));
     paint();
   });
-  /** The mappings the current search and filter show (not only the drawn page). */
-  const visible = (): TagMapping[] =>
-    searchLibrary(snapshot.mappings, {
-      query: search.value,
-      filter,
-      brokenIds: snapshot.brokenIds,
-    });
   allButton.addEventListener('click', () => {
     for (const mapping of visible()) selected.add(mapping.id);
     paint();
@@ -208,17 +220,24 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
     selected.clear();
     paint();
   });
+  /** True while a bulk action runs: a second click must not start the same action again. */
+  let bulkBusy = false;
   const runBulk = (
     action: (ids: string[]) => Promise<Result<number>> | undefined,
     done: (n: number) => string,
   ): void => {
+    if (bulkBusy) return;
     const ids = [...selected];
     if (ids.length === 0) {
       showStatus(T.bulkNone);
       return;
     }
-    void action(ids)?.then((result) => {
-      selected.clear();
+    const running = action(ids);
+    if (running === undefined) return;
+    bulkBusy = true;
+    void running.then((result) => {
+      bulkBusy = false;
+      for (const id of ids) selected.delete(id); // tags selected meanwhile stay selected
       if (result.ok) showStatus(done(result.value));
       else showError(result.error);
       paint();
@@ -252,7 +271,7 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
     dialog.setAttribute('aria-label', text.textContent ?? '');
     const yes = el('button', STYLE.buttonDanger, T.removeYes);
     yes.type = 'button';
-    const no = el('button', STYLE.buttonSecondary, EDIT_CANCEL);
+    const no = el('button', STYLE.buttonSecondary, E.cancel);
     no.type = 'button';
     const row = el('div', 'flex flex-wrap justify-end gap-2');
     row.append(no, yes);
@@ -336,7 +355,16 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
       option.value = `tile-${i}`;
       colorSelect.append(option);
     }
-    colorSelect.value = mapping.visual?.colorToken ?? '';
+    // A colour that is not in the picker list (e.g. "tile-9" or free text from an imported backup) must survive an
+    // edit, like the icon above; otherwise saving would silently reset it to "automatic".
+    const currentColor = mapping.visual?.colorToken ?? '';
+    const knownColors = new Set(Array.from({ length: TILE_COUNT }, (_, i) => `tile-${i}`));
+    if (currentColor !== '' && !knownColors.has(currentColor)) {
+      const custom = el('option', '', currentColor);
+      custom.value = currentColor;
+      colorSelect.append(custom);
+    }
+    colorSelect.value = currentColor;
     colorField.append(E.color, colorSelect);
 
     const message = el('p', STYLE.alert);
@@ -605,5 +633,3 @@ export function renderLibraryPanel(root: HTMLElement, deps: LibraryPanelDeps): L
   void refresh();
   return { refresh };
 }
-
-const EDIT_CANCEL = E.cancel;

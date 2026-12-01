@@ -350,6 +350,72 @@ describe('library panel: sorting, selection mode and paging', () => {
     expect(root.querySelector<HTMLElement>('[role=alert]')?.hidden).toBe(false);
   });
 
+  it('a new search drops selected tags that are no longer shown, so "Delete" cannot hit invisible tags', async () => {
+    await mount({ getSettings: () => ({ defaultSort: 'name', pageSize: 10 }) });
+    (button('Auswählen') as HTMLButtonElement).click();
+    (button(/Alle 5 auswählen/) as HTMLButtonElement).click();
+    expect(root.textContent).toContain('5 Tags ausgewählt');
+    const search = root.querySelector('input[type=search]') as HTMLInputElement;
+    search.value = 'Alpha';
+    search.dispatchEvent(new Event('input'));
+    expect(labels()).toEqual(['Alpha']);
+    expect(root.textContent).toContain('1 Tag ausgewählt');
+    (button('Löschen') as HTMLButtonElement).click();
+    expect(dialogRoot.textContent).toContain('1 Tags wirklich löschen?'); // not 5
+  });
+
+  it('a new filter drops hidden selections but keeps the visible ones', async () => {
+    mappings = [
+      makeMapping({ label: 'Song', action: audio('Song') }),
+      makeMapping({ label: 'Control' }), // an admin card: shown by the "Steuerkarten" filter
+    ];
+    await mount({ getSettings: () => ({ defaultSort: 'name', pageSize: 10 }) });
+    (button('Auswählen') as HTMLButtonElement).click();
+    (button(/Alle 2 auswählen/) as HTMLButtonElement).click();
+    expect(root.textContent).toContain('2 Tags ausgewählt');
+    (button('Steuerkarten') as HTMLButtonElement).click();
+    expect(labels()).toEqual(['Control']);
+    expect(root.textContent).toContain('1 Tag ausgewählt');
+  });
+
+  it('ignores a second click while a bulk action is still running', async () => {
+    let finish: (value: Result<number>) => void = () => undefined;
+    setEnabled.mockReset().mockReturnValue(
+      new Promise<Result<number>>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    await mount({ getSettings: () => ({ defaultSort: 'name', pageSize: 10 }) });
+    (button('Auswählen') as HTMLButtonElement).click();
+    root.querySelectorAll<HTMLInputElement>('li input[type=checkbox]')[0]?.click();
+    (button('Aktivieren') as HTMLButtonElement).click();
+    (button('Aktivieren') as HTMLButtonElement).click(); // double click
+    expect(setEnabled).toHaveBeenCalledTimes(1);
+    finish(ok(1));
+    await flush();
+    root.querySelectorAll<HTMLInputElement>('li input[type=checkbox]')[0]?.click();
+    (button('Aktivieren') as HTMLButtonElement).click(); // free again afterwards
+    expect(setEnabled).toHaveBeenCalledTimes(2);
+  });
+
+  it('tags selected while the action ran stay selected', async () => {
+    let finish: (value: Result<number>) => void = () => undefined;
+    setEnabled.mockReset().mockReturnValue(
+      new Promise<Result<number>>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    await mount({ getSettings: () => ({ defaultSort: 'name', pageSize: 10 }) });
+    (button('Auswählen') as HTMLButtonElement).click();
+    const boxes = () => root.querySelectorAll<HTMLInputElement>('li input[type=checkbox]');
+    boxes()[0]?.click();
+    (button('Aktivieren') as HTMLButtonElement).click();
+    boxes()[1]?.click(); // selected while the first action still runs
+    finish(ok(1));
+    await flush();
+    expect(root.textContent).toContain('1 Tag ausgewählt');
+  });
+
   it('drops selected tags that disappeared when the list reloads', async () => {
     const handle = await mount({ getSettings: () => ({ defaultSort: 'name', pageSize: 10 }) });
     (button('Auswählen') as HTMLButtonElement).click();

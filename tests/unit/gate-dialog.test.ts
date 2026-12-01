@@ -77,6 +77,43 @@ describe('parental gate dialog', () => {
       dialog.close(); // idempotent
     });
 
+    it('a double submit is checked once; the second one is not counted as a wrong answer', async () => {
+      let finish: (value: Awaited<ReturnType<GateDialogDeps['unlock']>>) => void = () => undefined;
+      unlock.mockReset().mockReturnValue(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      );
+      open(math);
+      const input = root.querySelector('input') as HTMLInputElement;
+      const form = root.querySelector('form') as HTMLFormElement;
+      input.value = '21';
+      form.dispatchEvent(new Event('submit', { cancelable: true }));
+      form.dispatchEvent(new Event('submit', { cancelable: true })); // Enter twice, the field is already empty
+      expect(unlock).toHaveBeenCalledTimes(1);
+      finish(ok(undefined));
+      await flush();
+      expect(onUnlocked).toHaveBeenCalledTimes(1);
+    });
+
+    it('can be used again after a rejected answer', async () => {
+      unlock
+        .mockReset()
+        .mockResolvedValueOnce(err(createError('ERR_PARENTAL_GATE_FAILED', 'wrong answer')))
+        .mockResolvedValueOnce(ok(undefined));
+      open(math);
+      const submit = (value: string): void => {
+        (root.querySelector('input') as HTMLInputElement).value = value;
+        root.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+      };
+      submit('1');
+      await flush();
+      submit('21');
+      await flush();
+      expect(unlock).toHaveBeenCalledTimes(2);
+      expect(onUnlocked).toHaveBeenCalledTimes(1);
+    });
+
     it('shows the remaining attempts and asks a fresh question after a wrong answer', async () => {
       unlock.mockResolvedValueOnce(err(createError('ERR_PARENTAL_GATE_FAILED', 'wrong answer')));
       open(math);
@@ -188,6 +225,24 @@ describe('parental gate dialog', () => {
       open(hold);
       const second = root.querySelectorAll('button')[0] as HTMLButtonElement;
       second.dispatchEvent(new KeyboardEvent('keyup', { key: 'x' }));
+    });
+
+    it('losing the focus ends a hold without an answer, so a stale start time cannot unlock later', async () => {
+      open(hold);
+      button().dispatchEvent(new KeyboardEvent('keydown', { key: ' ' })); // Space held ...
+      clock = 5000;
+      button().dispatchEvent(new Event('blur')); // ... then Tab / screen change
+      expect(cleared).toHaveBeenCalledTimes(1);
+      expect(progress().value).toBe(0);
+      clock = 5100;
+      button().dispatchEvent(new Event('pointerdown')); // a short tap afterwards
+      clock = 5200;
+      button().dispatchEvent(new Event('pointerup'));
+      await flush();
+      expect(unlock).not.toHaveBeenCalled();
+      expect(message()).toBe('Zu kurz. Bitte länger halten.');
+      button().dispatchEvent(new Event('blur')); // nothing running: nothing happens
+      expect(cleared).toHaveBeenCalledTimes(2); // only the stop of the (short) tap itself
     });
 
     it('uses the default clock and interval when none are injected', () => {

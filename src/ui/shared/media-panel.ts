@@ -81,20 +81,28 @@ const ROUND_BUTTON =
   'border border-current text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 const SUBTLE = 'text-sm text-[var(--tp-text-secondary)]';
 
-const ACCESS_TEXT: Record<AccessState, string> = {
-  granted: T.accessGranted,
-  prompt: T.accessPrompt,
-  denied: T.accessDenied,
-  unsupported: T.accessUnknown,
+// Functions, not constants: a constant would read the texts while the module is loaded, i.e. possibly before the
+// language is final, and keep that language for the whole session (a half translated screen).
+const accessText = (state: AccessState): string => {
+  const texts: Record<AccessState, string> = {
+    granted: T.accessGranted,
+    prompt: T.accessPrompt,
+    denied: T.accessDenied,
+    unsupported: T.accessUnknown,
+  };
+  return texts[state];
 };
 
-const STATUS_TEXT: Record<PlayerSnapshot['status'], string> = {
-  idle: T.nothingPlaying,
-  loading: T.statusLoading,
-  playing: T.statusPlaying,
-  paused: T.statusPaused,
-  ended: T.statusEnded,
-  error: T.statusError,
+const statusText = (status: PlayerSnapshot['status']): string => {
+  const texts: Record<PlayerSnapshot['status'], string> = {
+    idle: T.nothingPlaying,
+    loading: T.statusLoading,
+    playing: T.statusPlaying,
+    paused: T.statusPaused,
+    ended: T.statusEnded,
+    error: T.statusError,
+  };
+  return texts[status];
 };
 
 /**
@@ -206,7 +214,7 @@ export function renderMediaPanel(root: HTMLElement, deps: MediaPanelDeps): Media
     const active = snapshot.status !== 'idle';
     trackTitle.textContent = snapshot.title;
     trackSubtitle.textContent = snapshot.subtitle;
-    playerStatus.textContent = STATUS_TEXT[snapshot.status];
+    playerStatus.textContent = statusText(snapshot.status);
     deps.video.hidden = snapshot.kind !== 'video';
     seek.max = String(Math.max(snapshot.durationMs, 0));
     seek.value = String(Math.min(snapshot.positionMs, snapshot.durationMs));
@@ -241,7 +249,7 @@ export function renderMediaPanel(root: HTMLElement, deps: MediaPanelDeps): Media
     for (const root of roots.value) {
       const item = el('li', 'flex flex-wrap items-center justify-between gap-2');
       const info = el('div');
-      info.append(el('p', 'font-semibold', root.label), el('p', SUBTLE, ACCESS_TEXT[root.access]));
+      info.append(el('p', 'font-semibold', root.label), el('p', SUBTLE, accessText(root.access)));
       const actions = el('div', 'flex gap-2');
       if (root.access === 'prompt' || root.access === 'denied') {
         const renew = el('button', BUTTON, T.renewAccess);

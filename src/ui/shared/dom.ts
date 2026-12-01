@@ -2,6 +2,8 @@
  * Small DOM helpers and shared class names for the advanced mode. Text always goes through `textContent`
  * (never innerHTML), so labels coming from tags, files or links can never inject markup.
  */
+import { getLanguage } from './i18n';
+
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className = '',
@@ -46,8 +48,14 @@ export function coverImage(src: string, className: string): HTMLImageElement {
   return image;
 }
 
-/** Formats an ISO date-time for the user's locale; falls back to the raw text when it is not a date. */
-export function formatDateTime(iso: string, locale = 'de-CH'): string {
+/**
+ * Formats an ISO date-time; falls back to the raw text when it is not a date. Without a locale the interface
+ * language decides (Swiss German format for German, British English for English).
+ */
+export function formatDateTime(
+  iso: string,
+  locale = getLanguage() === 'en' ? 'en-GB' : 'de-CH',
+): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
     ? iso

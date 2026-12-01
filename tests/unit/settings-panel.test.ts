@@ -372,4 +372,21 @@ describe('a refused value snaps back even while the field has focus', () => {
     expect(alertBox().textContent).toContain('500 bis 5000');
     expect(input.value).toBe('2000');
   });
+
+  it('a checkbox the store refused is switched back although it still has the focus', async () => {
+    await mount();
+    document.body.append(root);
+    const box = field('features.enableTagSimulator');
+    const before = box.checked;
+    box.focus();
+    const original = store.setOverride.bind(store);
+    store.setOverride = () => Promise.resolve(err(createError('ERR_STORAGE_QUOTA_EXCEEDED')));
+    box.checked = !before; // what the click did
+    box.dispatchEvent(new Event('change'));
+    await flush();
+    expect(alertBox().textContent).toContain('Speicher ist voll');
+    expect(document.activeElement).toBe(box);
+    expect(box.checked).toBe(before);
+    store.setOverride = original;
+  });
 });

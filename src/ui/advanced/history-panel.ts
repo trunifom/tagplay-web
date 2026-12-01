@@ -58,6 +58,9 @@ export function renderHistoryPanel(root: HTMLElement, deps: HistoryPanelDeps): H
   let shown = 0;
   let total = 0;
   let loading = false;
+  /** A reload was asked for while a page was loading: it runs afterwards, so no refresh is lost. */
+  let reloadQueued = false;
+  let running: Promise<void> = Promise.resolve();
 
   const showError = (error: TagPlayError): void => {
     alert.hidden = false;
@@ -97,35 +100,55 @@ export function renderHistoryPanel(root: HTMLElement, deps: HistoryPanelDeps): H
     return li;
   }
 
-  async function loadPage(reset: boolean): Promise<void> {
-    if (loading) return;
-    loading = true;
-    try {
-      const offset = reset ? 0 : shown;
-      const [page, count] = await Promise.all([
-        deps.list({ limit: deps.getPageSize(), offset }),
-        deps.count(),
-      ]);
-      if (!page.ok) {
-        showError(page.error);
-        return;
-      }
-      alert.hidden = true;
-      total = count.ok ? count.value : offset + page.value.length;
-      const rows = await Promise.all(page.value.map(entryRow));
-      if (reset) {
-        list.replaceChildren(...rows);
-        shown = rows.length;
-      } else {
-        list.append(...rows);
-        shown += rows.length;
-      }
-      info.textContent = total === 0 ? T.empty : T.count(shown, total);
-      more.hidden = shown >= total;
-      clear.hidden = total === 0;
-    } finally {
-      loading = false;
+  /**
+   * Loads the first page again (`reset`) or the next one. While a load is running a second "next page" is dropped
+   * (it would load the same page twice), but a reload is remembered and runs afterwards: after "clear history" or a
+   * new scan the list must not keep showing the old entries. The returned promise covers the queued reload too.
+   */
+  function loadPage(reset: boolean): Promise<void> {
+    if (loading) {
+      if (reset) reloadQueued = true;
+      return running;
     }
+    loading = true;
+    running = (async () => {
+      try {
+        await loadOnce(reset);
+        while (reloadQueued) {
+          reloadQueued = false;
+          await loadOnce(true);
+        }
+      } finally {
+        loading = false;
+      }
+    })();
+    return running;
+  }
+
+  /** Loads and draws one page; errors are shown, never thrown. */
+  async function loadOnce(reset: boolean): Promise<void> {
+    const offset = reset ? 0 : shown;
+    const [page, count] = await Promise.all([
+      deps.list({ limit: deps.getPageSize(), offset }),
+      deps.count(),
+    ]);
+    if (!page.ok) {
+      showError(page.error);
+      return;
+    }
+    alert.hidden = true;
+    total = count.ok ? count.value : offset + page.value.length;
+    const rows = await Promise.all(page.value.map(entryRow));
+    if (reset) {
+      list.replaceChildren(...rows);
+      shown = rows.length;
+    } else {
+      list.append(...rows);
+      shown += rows.length;
+    }
+    info.textContent = total === 0 ? T.empty : T.count(shown, total);
+    more.hidden = shown >= total;
+    clear.hidden = total === 0;
   }
 
   more.addEventListener('click', () => {

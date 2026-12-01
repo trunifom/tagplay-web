@@ -184,6 +184,21 @@ describe('library panel', () => {
       expect(root.querySelector('[role=status]')?.textContent).toBe('Gespeichert.');
     });
 
+    it('keeps a tile colour that the picker does not know (imported backup) instead of resetting it', async () => {
+      const tanzlied = mappings[1];
+      if (tanzlied === undefined) throw new Error('fixture changed');
+      mappings[1] = {
+        ...tanzlied,
+        visual: { icon: '💃', colorToken: 'tile-9', coverImageRef: null },
+      };
+      const form = await open();
+      const selects = form.querySelectorAll('select');
+      expect((selects[1] as HTMLSelectElement).value).toBe('tile-9');
+      form.dispatchEvent(new Event('submit', { cancelable: true }));
+      await flush();
+      expect(edit.mock.calls[0]?.[1].visual).toMatchObject({ colorToken: 'tile-9' });
+    });
+
     it('"automatic" for both look fields removes the stored look', async () => {
       const form = await open();
       const selects = form.querySelectorAll('select');
@@ -576,6 +591,64 @@ describe('history panel', () => {
     expect(more.hidden).toBe(true);
   });
 
+  it('does not lose a refresh that is asked for while a page is still loading', async () => {
+    let release: () => void = () => undefined;
+    let slow = false;
+    const handle = await mount(10, {
+      list: ({ limit, offset }) => {
+        const result = ok(rows.slice(offset, offset + limit));
+        if (!slow) return Promise.resolve(result);
+        return new Promise((resolve) => {
+          release = () => {
+            resolve(result);
+          };
+        });
+      },
+    });
+    expect(items()).toHaveLength(3);
+    slow = true;
+    const first = handle.refresh(); // loading ...
+    rows = rows.slice(0, 1); // ... meanwhile the history was cleared down to one entry
+    const second = handle.refresh(); // must not be dropped
+    slow = false;
+    release();
+    await Promise.all([first, second]);
+    await flush();
+    expect(items()).toHaveLength(1);
+    expect(root.querySelector('[role=status]')?.textContent).toBe('1 von 1 Einträgen');
+  });
+
+  it('a second "Mehr laden" while loading does not load the same page twice', async () => {
+    let calls = 0;
+    await mount(2, {
+      list: ({ limit, offset }) => {
+        calls += 1;
+        return Promise.resolve(ok(rows.slice(offset, offset + limit)));
+      },
+    });
+    const before = calls;
+    const more = button(root, 'Mehr laden') as HTMLButtonElement;
+    more.click();
+    more.click();
+    await flush();
+    expect(calls - before).toBe(1);
+    expect(items()).toHaveLength(3);
+  });
+
+  it('shows a general message for an error code this version does not know', async () => {
+    rows = [
+      makeHistory({
+        outcome: 'error',
+        errorCode: 'ERR_FROM_THE_FUTURE' as never,
+        labelSnapshot: 'X',
+      }),
+    ];
+    await mount(10);
+    const text = items()[0]?.textContent ?? '';
+    expect(text).toContain('Etwas ist schiefgelaufen');
+    expect(text).not.toContain('undefined');
+  });
+
   it('offers a repair button only for broken links that still have a mapping', async () => {
     brokenIds.add(mapping.id);
     brokenIds.add('deleted');
@@ -649,7 +722,7 @@ describe('history panel', () => {
     expect(items()).toHaveLength(3);
   });
 
-  it('ignores a second load while one is running', async () => {
+  it('merges several refreshes that arrive while one load is running into ONE follow-up load', async () => {
     let calls = 0;
     const handle = await mount(10, {
       list: async () => {
@@ -660,10 +733,11 @@ describe('history panel', () => {
     });
     await new Promise((resolve) => setTimeout(resolve, 30)); // let the first load finish
     calls = 0;
-    void handle.refresh();
-    void handle.refresh();
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    expect(calls).toBe(1);
+    void handle.refresh(); // starts a load
+    void handle.refresh(); // asked for while loading: runs once afterwards ...
+    void handle.refresh(); // ... also for this one
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(calls).toBe(2);
   });
 });
 

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ERROR_CODES, createError } from '../../src/domain/errors';
-import { BACKUP_TEXT, ERROR_MESSAGES, messageForError } from '../../src/ui/shared/strings';
+import {
+  BACKUP_TEXT,
+  ERROR_MESSAGES,
+  messageForCode,
+  messageForError,
+} from '../../src/ui/shared/strings';
+import { setLanguage } from '../../src/ui/shared/i18n';
 
 describe('error messages', () => {
   it('has a non-empty German message for every error code', () => {
@@ -15,6 +21,19 @@ describe('error messages', () => {
     const error = createError('ERR_BACKUP_INVALID_JSON', 'mappings[3]: secret label detail');
     expect(messageForError(error)).toBe(ERROR_MESSAGES.ERR_BACKUP_INVALID_JSON);
     expect(messageForError(error)).not.toContain('secret');
+  });
+
+  it('gives an unknown code (imported backup, newer app version) a general message, never an empty line', () => {
+    const message = messageForCode('ERR_FROM_THE_FUTURE');
+    expect(message.length).toBeGreaterThan(10);
+    expect(message).not.toContain('ERR_');
+    expect(messageForCode('ERR_STORAGE_UNAVAILABLE')).toBe(ERROR_MESSAGES.ERR_STORAGE_UNAVAILABLE);
+    try {
+      setLanguage('en');
+      expect(messageForCode('ERR_FROM_THE_FUTURE')).toContain('Something went wrong');
+    } finally {
+      setLanguage('de');
+    }
   });
 
   it('explains the random-UID block without jargon about APDUs', () => {

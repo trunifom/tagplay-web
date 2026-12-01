@@ -269,6 +269,11 @@ export function renderBackupPanel(root: HTMLElement, deps: BackupPanelDeps): Bac
     })();
   });
 
+  /** True while an import runs: the dialog must not be rebuilt, cancelled or started a second time meanwhile. */
+  let importing = false;
+  /** Numbers the preview requests; a late answer for an older mode must not overwrite the newer one. */
+  let previewSeq = 0;
+
   function closeDialog(): void {
     pendingText = null;
     dialog.hidden = true;
@@ -278,7 +283,10 @@ export function renderBackupPanel(root: HTMLElement, deps: BackupPanelDeps): Bac
 
   async function renderPreview(): Promise<void> {
     if (pendingText === null) return;
+    previewSeq += 1;
+    const seq = previewSeq;
     const preview = await deps.backup.previewImport(pendingText, mode);
+    if (seq !== previewSeq || pendingText === null) return; // a newer request or the dialog is gone
     if (!preview.ok) {
       closeDialog();
       showError(preview.error);
@@ -297,6 +305,7 @@ export function renderBackupPanel(root: HTMLElement, deps: BackupPanelDeps): Bac
       radio.value = option;
       radio.checked = option === mode;
       radio.addEventListener('change', () => {
+        if (importing) return;
         mode = option;
         void renderPreview();
       });
@@ -324,6 +333,7 @@ export function renderBackupPanel(root: HTMLElement, deps: BackupPanelDeps): Bac
     const cancelButton = el('button', BUTTON_SECONDARY, T.cancelButton);
     cancelButton.type = 'button';
     cancelButton.addEventListener('click', () => {
+      if (importing) return; // a running import cannot be cancelled any more
       closeDialog();
       showStatus(T.importCancelled);
     });
@@ -352,9 +362,15 @@ export function renderBackupPanel(root: HTMLElement, deps: BackupPanelDeps): Bac
   }
 
   async function runImport(trigger: HTMLButtonElement): Promise<void> {
-    if (pendingText === null) return;
+    if (pendingText === null || importing) return;
+    importing = true;
     trigger.disabled = true;
-    const result = await deps.backup.importBackup(pendingText, mode);
+    let result;
+    try {
+      result = await deps.backup.importBackup(pendingText, mode);
+    } finally {
+      importing = false;
+    }
     if (!result.ok) {
       trigger.disabled = false;
       showError(result.error);
@@ -393,7 +409,7 @@ export function renderBackupPanel(root: HTMLElement, deps: BackupPanelDeps): Bac
 
   fileInput.addEventListener('change', () => {
     const file = fileInput.files?.[0];
-    if (file === undefined) return;
+    if (file === undefined || importing) return;
     void (async () => {
       // Check the size first: file.text() would load the whole file into memory before any limit applies.
       if (file.size > deps.getSettings().maxImportFileMb * BYTES_PER_MB) {

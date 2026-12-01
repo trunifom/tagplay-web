@@ -126,9 +126,15 @@ export function renderSettingsPanel(
   /** Saves a value, shows the outcome and re-reads every control (so a rejected value snaps back). */
   async function apply(path: string, value: JsonValue): Promise<void> {
     const result = await deps.store.setOverride(path, value);
-    if (result.ok) showOk(T.saved);
-    else showError(result.error);
-    refresh();
+    if (result.ok) {
+      showOk(T.saved);
+      refresh();
+      return;
+    }
+    showError(result.error);
+    // A control keeps the focus after it was used; without this the refused value would stay shown although the
+    // stored value is a different one.
+    refresh(document.getElementById(`setting-${path}`) ?? undefined);
   }
 
   function buildControl(
