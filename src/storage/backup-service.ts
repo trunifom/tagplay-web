@@ -441,8 +441,21 @@ export class BackupService {
         createdAt: this.deps.now().toISOString(),
       }));
       await db.covers.bulkPut(coverRows);
+      if (mode === 'replace') await this.dropOrphanCovers();
       return { snapshot, plan, coversApplied: coverRows.length };
     });
+  }
+
+  /**
+   * After a "replace" import the old tags are gone, and so is the use of their cover images; deleting only the
+   * mappings would leave those images in the database for good (and in every later undo copy). Runs inside the
+   * import transaction. Covers that a remaining mapping still shows stay.
+   */
+  private async dropOrphanCovers(): Promise<void> {
+    const { db } = this.deps;
+    const used = usedCoverIds((await db.mappings.toArray()).map((mapping) => mapping.visual));
+    const stored = await db.covers.toCollection().primaryKeys();
+    await db.covers.bulkDelete(stored.filter((id) => !used.has(id)));
   }
 
   /** Puts the database back to the state before the import (used when applying settings failed). */

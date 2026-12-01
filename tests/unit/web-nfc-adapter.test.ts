@@ -185,6 +185,21 @@ describe('WebNfcAdapter: double start and stop while starting', () => {
   });
 });
 
+describe('WebNfcAdapter: start asked for right after a stop during a pending start', () => {
+  it('really starts again (the second start must not get the result of the stopped one)', async () => {
+    const { adapter, readers } = setup();
+    const first = adapter.start();
+    adapter.stop();
+    const second = adapter.start();
+    expect((await first).ok).toBe(true);
+    expect((await second).ok).toBe(true);
+    expect(adapter.isActive()).toBe(true);
+    expect(readers).toHaveLength(2);
+    expect(readers[0]?.signal?.aborted).toBe(true);
+    expect(readers[1]?.signal?.aborted).toBe(false);
+  });
+});
+
 describe('WebNfcAdapter: stopping', () => {
   it('aborts the scan, detaches all listeners and stops delivering events', async () => {
     const { adapter, readers, events } = setup();

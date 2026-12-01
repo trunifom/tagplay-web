@@ -579,6 +579,37 @@ describe('BackupService: embedded cover images', () => {
     expect(envelope.covers).toEqual({ 'used-cover-1': PNG });
   });
 
+  it('"replace" removes cover images that no remaining tag shows (no orphans left behind)', async () => {
+    await ctx.db.covers.put({
+      id: 'old-cover-01',
+      dataUri: PNG,
+      createdAt: '2026-11-30T09:00:00Z',
+    });
+    await seed([withCover('old', 'cover:old-cover-01')], []);
+    const incoming = makeEnvelope({
+      mappings: [withCover('new', 'cover:kept-cover-1')],
+      covers: { 'kept-cover-1': PNG },
+    });
+    unwrap(await service.importBackup(text(incoming), 'replace'));
+    expect((await ctx.db.covers.toArray()).map((row) => row.id)).toEqual(['kept-cover-1']);
+    // and the undo brings the old image back together with the old tag
+    unwrap(await service.undoLastImport());
+    expect((await ctx.db.covers.toArray()).map((row) => row.id)).toEqual(['old-cover-01']);
+  });
+
+  it('"merge" and "overwrite" keep every cover (the old tags stay)', async () => {
+    await ctx.db.covers.put({
+      id: 'old-cover-01',
+      dataUri: PNG,
+      createdAt: '2026-11-30T09:00:00Z',
+    });
+    await seed([withCover('old', 'cover:old-cover-01')], []);
+    const incoming = makeEnvelope({ mappings: [withCover('new', null)] });
+    unwrap(await service.importBackup(text(incoming), 'merge'));
+    unwrap(await service.importBackup(text(incoming), 'overwrite'));
+    expect((await ctx.db.covers.toArray()).map((row) => row.id)).toEqual(['old-cover-01']);
+  });
+
   it('leaves the covers field out when no mapping has a stored cover', async () => {
     await seed([withCover('a', null)], []);
     expect(unwrap(await service.exportBackup()).covers).toBeUndefined();

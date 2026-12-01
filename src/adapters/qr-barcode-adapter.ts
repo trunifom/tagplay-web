@@ -49,6 +49,8 @@ export class QrBarcodeAdapter implements TagInputSource {
   private detector: BarcodeDetectorLike | null = null;
   /** True while a detect() call is running; ticks are skipped meanwhile so slow devices do not pile up. */
   private busy = false;
+  /** Code of the last frame error that was reported; the same error is not reported again until a frame works. */
+  private lastErrorCode: string | null = null;
   private starting: Promise<Result<void>> | null = null;
   private stopRequested = false;
 
@@ -72,7 +74,11 @@ export class QrBarcodeAdapter implements TagInputSource {
   /** Concurrent calls share one start (a double tap must not leak a camera timer); stop() during it wins. */
   start(): Promise<Result<void>> {
     if (this.timer !== null) return Promise.resolve(ok(undefined));
-    if (this.starting !== null) return this.starting;
+    if (this.starting !== null) {
+      if (!this.stopRequested) return this.starting;
+      // A stop() during this start wins for that start; a start asked for afterwards waits and starts again.
+      return this.starting.then(() => this.start());
+    }
     this.stopRequested = false;
     this.starting = this.begin().finally(() => {
       this.starting = null;
@@ -110,6 +116,7 @@ export class QrBarcodeAdapter implements TagInputSource {
 
   stop(): void {
     if (this.starting !== null) this.stopRequested = true;
+    this.lastErrorCode = null;
     if (this.timer === null) return;
     const clearIntervalFn =
       this.deps.clearIntervalFn ?? ((handle) => globalThis.clearInterval(handle as number));
@@ -129,6 +136,7 @@ export class QrBarcodeAdapter implements TagInputSource {
       const codes = await detector.detect(camera.source);
       // stop() may have run while the frame was analysed: a code found afterwards must not trigger anything.
       if (this.detector !== detector) return;
+      this.lastErrorCode = null; // detection works again: the next failure is news again
       for (const { rawValue } of codes) {
         const uid = parseTagplayQr(rawValue);
         if (uid === null) {
@@ -138,8 +146,14 @@ export class QrBarcodeAdapter implements TagInputSource {
         }
       }
     } catch (error) {
-      // A failing frame does not stop scanning; it is reported and the next tick tries again.
-      this.emitter.emit({ type: 'error', source: this.kind, error: mapDomError(error, 'nfc') });
+      // A failing frame does not stop scanning; the next tick tries again. A detector that fails on every frame
+      // (a few ticks a second) must not flood the screen and the diagnostic log: the same error is reported once
+      // until a frame works again.
+      const mapped = mapDomError(error, 'nfc');
+      if (mapped.code !== this.lastErrorCode) {
+        this.lastErrorCode = mapped.code;
+        this.emitter.emit({ type: 'error', source: this.kind, error: mapped });
+      }
     } finally {
       this.busy = false;
     }

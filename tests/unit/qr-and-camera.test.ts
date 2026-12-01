@@ -68,6 +68,16 @@ describe('createCamera', () => {
     expect(camera.source).toBe(video);
   });
 
+  it('a second start() releases the first stream, so the camera light cannot stay on', async () => {
+    const { video, stopped, getUserMedia } = setup();
+    const camera = createCamera(video, { getUserMedia });
+    await camera.start();
+    await camera.start();
+    expect(stopped).toEqual([1, 2]); // the first stream was stopped
+    camera.stop();
+    expect(stopped).toEqual([1, 2, 1, 2]);
+  });
+
   it('stop() releases every track and clears the preview (idempotent)', async () => {
     const { video, stopped, getUserMedia } = setup();
     const camera = createCamera(video, { getUserMedia });
@@ -325,6 +335,47 @@ describe('QrBarcodeAdapter', () => {
     await runTick();
     await runTick();
     expect(events.map((e) => e.type)).toEqual(['error', 'tag']);
+  });
+
+  it('reports the same frame error once instead of on every tick, and again after a good frame', async () => {
+    detect
+      .mockRejectedValueOnce(new Error('decoder crashed'))
+      .mockRejectedValueOnce(new Error('decoder crashed'))
+      .mockRejectedValueOnce(new Error('decoder crashed'))
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new Error('decoder crashed'));
+    await adapter.start();
+    for (let i = 0; i < 5; i += 1) await runTick();
+    expect(events.map((e) => e.type)).toEqual(['error', 'error']); // first failure, and the one after a good frame
+  });
+
+  it('reports a different error again, and a restart makes the same error news again', async () => {
+    const denied = (): DOMException => new DOMException('no', 'NotAllowedError'); // another error code
+    detect
+      .mockRejectedValueOnce(new Error('decoder crashed'))
+      .mockRejectedValueOnce(denied())
+      .mockRejectedValueOnce(denied());
+    await adapter.start();
+    await runTick();
+    await runTick();
+    await runTick();
+    expect(events.map((e) => e.type)).toEqual(['error', 'error']);
+    adapter.stop();
+    detect.mockRejectedValueOnce(denied());
+    await adapter.start();
+    await runTick();
+    expect(events.map((e) => e.type)).toEqual(['error', 'error', 'error']);
+  });
+
+  it('a start() asked for after a stop() during a pending start really starts again', async () => {
+    adapter = build();
+    const first = adapter.start();
+    adapter.stop(); // wins for the first start
+    const second = adapter.start(); // must not just get the result of the stopped start
+    expect((await first).ok).toBe(true);
+    expect((await second).ok).toBe(true);
+    expect(adapter.isActive()).toBe(true);
+    expect(camera.started).toBe(2);
   });
 
   it('stop() clears the timer, releases the camera and ignores late ticks', async () => {

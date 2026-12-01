@@ -75,7 +75,12 @@ export class WebNfcAdapter implements TagInputSource {
    */
   start(): Promise<Result<void>> {
     if (this.session !== null) return Promise.resolve(ok(undefined)); // already scanning
-    if (this.starting !== null) return this.starting;
+    if (this.starting !== null) {
+      if (!this.stopRequested) return this.starting;
+      // stop() was called during this start and it will end without a session. A start asked for after that stop
+      // must not get its result ("ok" but nothing scanning): it waits and then starts again.
+      return this.starting.then(() => this.start());
+    }
     this.stopRequested = false;
     this.starting = this.begin().finally(() => {
       this.starting = null;

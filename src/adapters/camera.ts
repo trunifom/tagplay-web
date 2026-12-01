@@ -43,6 +43,7 @@ export function createCamera(video: VideoLike, mediaDevices: MediaDevicesLike): 
   return {
     source: video,
     async start() {
+      release(); // a second start must not leave the first stream (and the camera light) running
       stream = await mediaDevices.getUserMedia({
         video: { facingMode: REAR_CAMERA },
         audio: false,
