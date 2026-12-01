@@ -21,6 +21,7 @@ import type {
 import { classifyFile, mimeTypeFor } from '../../src/domain/media/library';
 import type { SameTagPolicy } from '../../src/domain/config/types';
 import { youtubeUrlOf } from '../../src/domain/youtube/action-url';
+import { setLanguage } from '../../src/ui/shared/i18n';
 import { renderPlaybackOptions } from '../../src/ui/advanced/playback-options';
 import { errorCode, unwrap } from './db-helper';
 
@@ -309,7 +310,8 @@ describe('playback options block (UI)', () => {
     showRemove: false,
   } as const;
   const general = { ...baseGeneral, repeat: 'off', shuffle: false } as const;
-  const selects = (root: HTMLElement) => [...root.querySelectorAll('select')];
+  /** The option selects without the template picker (the first select of the block). */
+  const selects = (root: HTMLElement) => [...root.querySelectorAll('select')].slice(1);
 
   it('a file offers "Default" and "endless", names the general setting and returns null for default', () => {
     const field = renderPlaybackOptions({
@@ -429,11 +431,12 @@ describe('playback options block (UI)', () => {
     document.body.append(field.element);
     const infos = [...field.element.querySelectorAll('button[aria-expanded]')] as HTMLElement[];
     expect(infos.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Hilfe: Vorlage',
       'Hilfe: Wiederholen',
       'Hilfe: Reihenfolge',
       'Hilfe: Erneut scannen',
     ]);
-    infos[0]?.click();
+    infos[1]?.click();
     expect(field.element.textContent).toContain('Beispiel: „Ganze Playlist endlos“');
   });
 
@@ -444,7 +447,7 @@ describe('playback options block (UI)', () => {
       general,
     });
     expect(field.element.querySelector('summary')?.textContent).toContain('Wiederholen: endlos');
-    expect(field.element.querySelectorAll('button[aria-expanded]')).toHaveLength(2);
+    expect(field.element.querySelectorAll('button[aria-expanded]')).toHaveLength(3);
   });
 
   it('offers what a repeated scan does; "next track" only for a folder', () => {
@@ -532,5 +535,158 @@ describe('playback options block (UI)', () => {
     ) as HTMLButtonElement;
     reset.click();
     expect(field.read().remove).toBeNull();
+  });
+
+  describe('templates', () => {
+    const picker = (root: HTMLElement) => root.querySelector('select') as HTMLSelectElement;
+    const pick = (root: HTMLElement, value: string): void => {
+      picker(root).value = value;
+      picker(root).dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    it('offers the templates of a folder, in order, with "custom" last', () => {
+      const field = renderPlaybackOptions({
+        folder: true,
+        initial: DEFAULT_PLAYBACK_OPTIONS,
+        general,
+      });
+      expect([...picker(field.element).options].map((o) => o.value)).toEqual([
+        'default',
+        'story',
+        'music',
+        'lullaby',
+        'custom',
+      ]);
+      expect([...picker(field.element).options].map((o) => o.textContent)).toEqual([
+        'Alles Standard',
+        'Hörspiel / Hörbuch',
+        'Musik-Playlist',
+        'Einschlaflied',
+        'Eigene Einstellung',
+      ]);
+      expect(picker(field.element).value).toBe('default');
+    });
+
+    it('a single file is not offered the music template', () => {
+      const field = renderPlaybackOptions({
+        folder: false,
+        initial: DEFAULT_PLAYBACK_OPTIONS,
+        general,
+      });
+      expect([...picker(field.element).options].map((o) => o.value)).toEqual([
+        'default',
+        'story',
+        'lullaby',
+        'custom',
+      ]);
+    });
+
+    it('picking a template sets several fields at once, explains it and names it in the summary', () => {
+      const field = renderPlaybackOptions({
+        folder: true,
+        initial: DEFAULT_PLAYBACK_OPTIONS,
+        general,
+      });
+      document.body.append(field.element);
+      pick(field.element, 'music');
+      expect(field.read()).toEqual({ repeat: 'all', shuffle: 'on', rescan: 'next', remove: null });
+      expect(field.element.textContent).toContain('Zufällige Reihenfolge, Playlist endlos');
+      const summary = field.element.querySelector('summary')?.textContent ?? '';
+      expect(summary).toContain('Vorlage: Musik-Playlist');
+      expect(summary).toContain('3 eigene');
+      expect(selects(field.element).map((s) => s.value)).toEqual(['all', 'on', 'next']);
+    });
+
+    it('the values stay adjustable: changing one turns the template into "custom"', () => {
+      const field = renderPlaybackOptions({
+        folder: true,
+        initial: DEFAULT_PLAYBACK_OPTIONS,
+        general,
+      });
+      document.body.append(field.element);
+      pick(field.element, 'story');
+      const repeat = selects(field.element)[0] as HTMLSelectElement;
+      repeat.value = 'one';
+      repeat.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(picker(field.element).value).toBe('custom');
+      expect(field.element.querySelector('summary')?.textContent).not.toContain('Vorlage:');
+      // choosing "custom" itself changes nothing
+      pick(field.element, 'custom');
+      expect(field.read().repeat).toBe('one');
+    });
+
+    it('recognises the template a tag already has when the block opens', () => {
+      const field = renderPlaybackOptions({
+        folder: true,
+        initial: { repeat: 'all', shuffle: 'off', rescan: 'stop', remove: null },
+        general,
+      });
+      expect(picker(field.element).value).toBe('lullaby');
+      expect(field.element.textContent).toContain(
+        'Endlos, der Reihe nach. Erneut scannen: Stoppen.',
+      );
+    });
+
+    it('"All default" clears the three fields but keeps a set "when removed"', () => {
+      const field = renderPlaybackOptions({
+        folder: true,
+        initial: { repeat: 'all', shuffle: 'on', rescan: 'next', remove: 'continue' },
+        general,
+      });
+      pick(field.element, 'default');
+      expect(field.read()).toEqual({
+        repeat: null,
+        shuffle: 'default',
+        rescan: null,
+        remove: 'continue',
+      });
+    });
+
+    it('a template leaves "when removed" alone', () => {
+      const field = renderPlaybackOptions({
+        folder: true,
+        initial: { ...DEFAULT_PLAYBACK_OPTIONS, remove: 'pause' },
+        general,
+      });
+      pick(field.element, 'story');
+      expect(field.read().remove).toBe('pause');
+    });
+
+    it('is explained by an (i) and the file templates use the file wording', () => {
+      const field = renderPlaybackOptions({
+        folder: false,
+        initial: DEFAULT_PLAYBACK_OPTIONS,
+        general,
+      });
+      document.body.append(field.element);
+      pick(field.element, 'lullaby');
+      expect(field.read()).toEqual({
+        repeat: 'one',
+        shuffle: 'default',
+        rescan: 'stop',
+        remove: null,
+      });
+      const info = field.element.querySelector(
+        'button[aria-label="Hilfe: Vorlage"]',
+      ) as HTMLElement;
+      info.click();
+      expect(field.element.textContent).toContain('Eine Vorlage setzt mehrere Werte auf einmal');
+    });
+
+    it('speaks English', () => {
+      setLanguage('en');
+      try {
+        const field = renderPlaybackOptions({
+          folder: true,
+          initial: DEFAULT_PLAYBACK_OPTIONS,
+          general,
+        });
+        expect([...picker(field.element).options].map((o) => o.textContent)).toContain(
+          'Music playlist',
+        );
+      } finally {
+        setLanguage('de');
+      }
+    });
   });
 });

@@ -75,7 +75,8 @@ describe('library: edit dialog', () => {
     await flush();
   };
   /** The selects of the (collapsible) playback block: repeat, [random order,] scan again. */
-  const optionSelects = () => [...dialogRoot.querySelectorAll<HTMLSelectElement>('details select')];
+  const optionSelects = () =>
+    [...dialogRoot.querySelectorAll<HTMLSelectElement>('details select')].slice(1);
 
   beforeEach(() => {
     root = document.createElement('div');
@@ -321,7 +322,7 @@ describe('assign dialog: starts filled with the current action', () => {
     open(folder);
     expect(typeSelect().value).toBe('folder');
     expect(root.textContent).toContain('Aktuell: Hoerspiele/Pumuckl');
-    const options = [...root.querySelectorAll('details select')];
+    const options = [...root.querySelectorAll('details select')].slice(1);
     (options[1] as HTMLSelectElement).value = 'on'; // only add random order
     await send();
     expect(submit).toHaveBeenCalledTimes(1);
@@ -335,7 +336,7 @@ describe('assign dialog: starts filled with the current action', () => {
 
   it('a file stays selected without reading it again; its repeat mode is shown', async () => {
     open(song);
-    const repeat = root.querySelector('details select') as HTMLSelectElement;
+    const repeat = root.querySelectorAll('details select')[1] as HTMLSelectElement;
     expect(repeat.value).toBe('one');
     await send();
     expect(fileAction).not.toHaveBeenCalled();
@@ -367,7 +368,7 @@ describe('assign dialog: starts filled with the current action', () => {
     const options = [...root.querySelectorAll('select')];
     const picker = options[1] as HTMLSelectElement;
     expect(picker.value).toBe('folder|Hoerspiele/Pumuckl');
-    const [repeat, shuffle] = [...root.querySelectorAll('details select')];
+    const [repeat, shuffle] = [...root.querySelectorAll('details select')].slice(1);
     (repeat as HTMLSelectElement).value = 'one';
     (shuffle as HTMLSelectElement).value = 'on';
     await send();

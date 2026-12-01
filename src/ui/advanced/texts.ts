@@ -233,6 +233,21 @@ export const PLAY_OPTIONS_TEXT = localized(
       'Soll der Titel nach dem Ende wieder von vorn beginnen? Beispiel: ein Einschlaflied endlos.',
     repeatHelpFolder:
       'Was passiert nach dem letzten Titel? Beispiel: „Ganze Playlist endlos“ spielt den Ordner immer wieder von vorn.',
+    preset: 'Vorlage',
+    presetHelp:
+      'Eine Vorlage setzt mehrere Werte auf einmal. Du kannst sie danach einzeln anpassen. Beispiel: „Hörspiel“ spielt der Reihe nach, ohne Wiederholen, und pausiert beim erneuten Scannen.',
+    presets: {
+      default: 'Alles Standard',
+      story: 'Hörspiel / Hörbuch',
+      music: 'Musik-Playlist',
+      lullaby: 'Einschlaflied',
+      custom: 'Eigene Einstellung',
+    },
+    presetNotes: {
+      story: 'Der Reihe nach, kein Wiederholen. Erneut scannen: Pause / Weiter.',
+      music: 'Zufällige Reihenfolge, Playlist endlos. Erneut scannen: nächster Titel.',
+      lullaby: 'Endlos, der Reihe nach. Erneut scannen: Stoppen.',
+    },
     rescan: 'Erneut scannen',
     remove: 'Beim Entfernen',
     generalRescan: { toggle_pause: 'Pause / Weiter', restart: 'von vorn', ignore: 'nichts tun' },
@@ -302,6 +317,21 @@ export const PLAY_OPTIONS_TEXT = localized(
       'Should the track start over after it ends? Example: a lullaby on endless repeat.',
     repeatHelpFolder:
       'What happens after the last track? Example: “Repeat the whole playlist endlessly” plays the folder over and over.',
+    preset: 'Template',
+    presetHelp:
+      'A template sets several values at once. You can adjust them one by one afterwards. Example: “Audio play” plays in order, without repeat, and pauses when scanned again.',
+    presets: {
+      default: 'All default',
+      story: 'Audio play / audiobook',
+      music: 'Music playlist',
+      lullaby: 'Lullaby',
+      custom: 'Custom setting',
+    },
+    presetNotes: {
+      story: 'In order, no repeat. Scan again: pause / resume.',
+      music: 'Random order, playlist endless. Scan again: next track.',
+      lullaby: 'Endless, in order. Scan again: stop.',
+    },
     rescan: 'Scan again',
     remove: 'When removed',
     generalRescan: { toggle_pause: 'pause / resume', restart: 'start over', ignore: 'do nothing' },

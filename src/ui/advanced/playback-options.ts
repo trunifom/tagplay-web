@@ -1,10 +1,13 @@
-import type { PlaybackOptions } from '../../domain/actions/playback-options';
 import type {
   TagRemoveMode,
   TagRepeatMode,
   TagRescanMode,
   TagShuffleMode,
 } from '../../domain/actions/tag-action';
+import { DEFAULT_PLAYBACK_OPTIONS } from '../../domain/actions/playback-options';
+import type { PlaybackOptions } from '../../domain/actions/playback-options';
+import { matchPreset, presetOptions, presetsFor } from '../../domain/actions/playback-presets';
+import type { PlaybackPresetId } from '../../domain/actions/playback-presets';
 import type { SameTagPolicy } from '../../domain/config/types';
 import { STYLE, el } from '../shared/dom';
 import { createDisclosure, helpField } from '../shared/help';
@@ -166,8 +169,48 @@ export function renderPlaybackOptions(config: PlaybackOptionsConfig): PlaybackOp
   const reset = el('button', STYLE.buttonSecondary, T.resetAll);
   reset.type = 'button';
 
+  // --- profiles: one pick sets several options (the values stay adjustable) ------------------------------------
+  const presetChoices: Array<[string, string]> = [
+    ['default', T.presets.default],
+    ...presetsFor(folder).map((id): [string, string] => [id, T.presets[id]]),
+    ['custom', T.presets.custom],
+  ];
+  const presetSelect = selectOf(presetChoices, 'default');
+  const presetNote = el('p', STYLE.subtle);
+  const preset = helpField(T.preset, presetSelect, T.presetHelp);
+
+  /** The options as chosen now; a hidden "when removed" field keeps what the tag had. */
+  const readOptions = (): PlaybackOptions => ({
+    repeat: repeatSelect.value === '' ? null : (repeatSelect.value as TagRepeatMode),
+    shuffle: (shuffleSelect?.value ?? 'default') as TagShuffleMode,
+    rescan: rescanSelect.value === '' ? null : (rescanSelect.value as TagRescanMode),
+    remove:
+      removeSelect === null
+        ? initial.remove
+        : removeSelect.value === ''
+          ? null
+          : (removeSelect.value as TagRemoveMode),
+  });
+  /** Writes the three values a profile sets ("when removed" is not part of a profile). */
+  const writeOptions = (options: PlaybackOptions): void => {
+    repeatSelect.value = options.repeat ?? '';
+    if (shuffleSelect !== null) shuffleSelect.value = options.shuffle;
+    rescanSelect.value = options.rescan ?? '';
+  };
+  /** The profile the fields equal now; plain defaults count as "default", any other mix as "custom". */
+  const currentPreset = (): PlaybackPresetId | 'default' | 'custom' => {
+    const options = readOptions();
+    const matched = matchPreset(options, folder);
+    if (matched !== null) return matched;
+    const plain =
+      options.repeat === null && options.shuffle === 'default' && options.rescan === null;
+    return plain ? 'default' : 'custom';
+  };
+
   disclosure.body.append(
     el('p', STYLE.subtle, T.intro),
+    preset.element,
+    presetNote,
     repeat.element,
     ...(shuffleElement === null ? [] : [shuffleElement]),
     rescan.element,
@@ -177,16 +220,29 @@ export function renderPlaybackOptions(config: PlaybackOptionsConfig): PlaybackOp
 
   /** Updates the header: the one-line summary and the number of values that differ from "Standard". */
   const update = (): void => {
-    disclosure.setSummary(rows.map((row) => `${row.label}: ${row.summary()}`).join(' · '));
+    const profile = currentPreset();
+    presetSelect.value = profile;
+    const named = profile === 'default' || profile === 'custom' ? null : profile;
+    presetNote.textContent = named === null ? '' : T.presetNotes[named];
+    const parts = rows.map((row) => `${row.label}: ${row.summary()}`);
+    if (named !== null) parts.unshift(`${T.preset}: ${T.presets[named]}`);
+    disclosure.setSummary(parts.join(' · '));
     const changed = rows.filter((row) => !row.isDefault()).length;
     disclosure.setCount(changed);
     reset.hidden = changed === 0;
   };
-  disclosure.body.addEventListener('change', update);
+  disclosure.body.addEventListener('change', (event) => {
+    if (event.target === presetSelect) {
+      const picked = presetSelect.value;
+      if (picked === 'default') writeOptions(DEFAULT_PLAYBACK_OPTIONS);
+      else if (picked !== 'custom') {
+        writeOptions(presetOptions(picked as PlaybackPresetId, folder, readOptions()));
+      }
+    }
+    update();
+  });
   reset.addEventListener('click', () => {
-    repeatSelect.value = '';
-    if (shuffleSelect !== null) shuffleSelect.value = 'default';
-    rescanSelect.value = '';
+    writeOptions(DEFAULT_PLAYBACK_OPTIONS);
     if (removeSelect !== null) removeSelect.value = '';
     update();
   });
@@ -194,19 +250,5 @@ export function renderPlaybackOptions(config: PlaybackOptionsConfig): PlaybackOp
   // A tag that deviates from the defaults opens its section, so nothing special is hidden.
   disclosure.setOpen(rows.some((row) => !row.isDefault()));
 
-  return {
-    element: disclosure.element,
-    read: () => ({
-      repeat: repeatSelect.value === '' ? null : (repeatSelect.value as TagRepeatMode),
-      shuffle: (shuffleSelect?.value ?? 'default') as TagShuffleMode,
-      rescan: rescanSelect.value === '' ? null : (rescanSelect.value as TagRescanMode),
-      // Hidden field: the tag keeps what it had.
-      remove:
-        removeSelect === null
-          ? initial.remove
-          : removeSelect.value === ''
-            ? null
-            : (removeSelect.value as TagRemoveMode),
-    }),
-  };
+  return { element: disclosure.element, read: readOptions };
 }
