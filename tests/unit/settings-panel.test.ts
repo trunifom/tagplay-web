@@ -22,6 +22,11 @@ const field = (path: string) =>
 const rowOf = (path: string) => field(path).closest('div.flex-col') as HTMLElement;
 const status = () => root.querySelector('section > p[role=status]')?.textContent ?? '';
 const alertBox = () => root.querySelector<HTMLElement>('section > p[role=alert]') as HTMLElement;
+/** The "reset group" button of a group (found by label: a selector with "&" is not reliable in jsdom). */
+const groupReset = (title: string) =>
+  [...root.querySelectorAll('button')].find(
+    (b) => b.getAttribute('aria-label') === `Gruppe zurücksetzen: ${title}`,
+  );
 const button = (scope: ParentNode, text: string) =>
   [...scope.querySelectorAll('button')].find((b) => b.textContent === text) as HTMLButtonElement;
 const change = async (path: string, value: string) => {
@@ -55,22 +60,156 @@ beforeEach(() => {
 });
 
 describe('structure', () => {
-  it("shows every category; the experts' groups start collapsed", async () => {
+  it('shows the layout groups in order; only the first is open and the technical ones are collapsed', async () => {
     await mount();
-    const groups = [...root.querySelectorAll('details')].filter((d) =>
-      d.querySelector('summary')?.className.includes('text-lg'),
+    const main = [...root.querySelectorAll<HTMLDetailsElement>('details')].filter((d) =>
+      d.querySelector('summary > span > span')?.className.includes('text-lg'),
     );
-    expect(groups.map((g) => g.querySelector('summary')?.textContent)).toEqual([
-      'Design & Bedienung',
-      'NFC-Verhalten',
-      'Medien & Wiedergabe',
-      'Speicher, Verlauf & Backup',
-      'Funktionen & Diagnose',
-      'Web-App (nur dieser Prototyp)',
+    const names = main.map((g) => g.querySelector('summary > span > span')?.textContent);
+    expect(names).toEqual([
+      'Wiedergabe',
+      'Tags & Scannen',
+      'Aussehen & Sprache',
+      'Kinderansicht',
+      'Spielzeit & Ruhezeit',
+      'YouTube',
+      'Bibliothek & Cover',
+      'Daten & Backup',
+      'Für Fortgeschrittene', // the expert area, with the technical groups inside
+      'Medien-Technik',
+      'YouTube-Technik',
+      'Speicher-Technik',
+      'Sicherheit',
+      'Eingabe & Funktionen',
+      'Diagnose',
     ]);
-    expect(groups.map((g) => g.open)).toEqual([true, true, true, true, false, false]);
-    expect(root.textContent).toContain('Experten-Bereich');
+    expect(main.map((g) => g.open)).toEqual([
+      true,
+      ...Array.from({ length: main.length - 1 }, () => false),
+    ]);
     expect(root.textContent).toContain('Kindersicherung');
+    // every group tells what is inside while it is closed
+    expect(main[1]?.querySelector('summary')?.textContent).toContain('Wie Tags erkannt werden');
+  });
+
+  it('keeps the playback defaults together in the first group', async () => {
+    await mount();
+    const first = root.querySelector('details') as HTMLDetailsElement;
+    for (const path of ['pwa.media.repeatMode', 'pwa.media.shuffle', 'nfc.sameTagPolicy']) {
+      expect(first.contains(field(path))).toBe(true);
+    }
+  });
+
+  it('explains a setting behind an (i) instead of a permanent text', async () => {
+    await mount();
+    const row = rowOf('nfc.debounceMs');
+    const info = row.querySelector<HTMLButtonElement>('button[aria-expanded]') as HTMLButtonElement;
+    expect(info.getAttribute('aria-label')).toBe('Hilfe: Entprellzeit');
+    const help = document.getElementById(info.getAttribute('aria-controls') ?? '') as HTMLElement;
+    expect(help.hidden).toBe(true);
+    info.click();
+    expect(help.hidden).toBe(false);
+    expect(help.textContent).toContain('wiederholte Lesungen');
+  });
+
+  it('only one group of a level stays open while browsing', async () => {
+    await mount();
+    const groups = [...root.querySelectorAll<HTMLDetailsElement>('details')];
+    const [first, second, third] = groups;
+    second!.open = true;
+    second!.dispatchEvent(new Event('toggle'));
+    expect(first!.open).toBe(false);
+    third!.open = true;
+    third!.dispatchEvent(new Event('toggle'));
+    expect(second!.open).toBe(false);
+    expect(third!.open).toBe(true);
+  });
+
+  it('shows how many values of a group differ and clears it again', async () => {
+    await mount();
+    const first = root.querySelector('details') as HTMLDetailsElement;
+    const badge = () => first.querySelector('summary .rounded-full') as HTMLElement;
+    expect(badge().hidden).toBe(true);
+    await change('nfc.sameTagPolicy', '1');
+    expect(badge().hidden).toBe(false);
+    expect(badge().textContent).toBe('1 geändert');
+    await change('media.seekStepSeconds', '30');
+    expect(badge().textContent).toBe('2 geändert');
+    await store.resetAll();
+    expect(badge().hidden).toBe(true);
+  });
+
+  describe('search', () => {
+    const type = (text: string) => {
+      const input = root.querySelector('input[type=search]') as HTMLInputElement;
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+    };
+    const visibleRows = () =>
+      [...root.querySelectorAll<HTMLElement>('[id^="setting-"]')].filter(
+        (control) => !control.closest('div.flex-col')?.hasAttribute('hidden'),
+      );
+    const groupOf = (path: string) => field(path).closest('details') as HTMLDetailsElement;
+
+    it('finds a setting by its label and opens only the groups with a hit', async () => {
+      await mount();
+      type('wiederholen');
+      expect(visibleRows().map((c) => c.id)).toContain('setting-pwa.media.repeatMode');
+      expect(rowOf('nfc.debounceMs').hidden).toBe(true);
+      expect(groupOf('pwa.media.repeatMode').open).toBe(true);
+      expect(groupOf('pwa.media.repeatMode').hidden).toBe(false);
+      expect(groupOf('nfc.debounceMs').hidden).toBe(true); // no hit in "Tags & Scannen"
+      expect(root.textContent).toMatch(/\d+ Einstellung(en)? gefunden\./);
+    });
+
+    it('searches the help text, the path and the group name; every word must match', async () => {
+      await mount();
+      type('entprellzeit'); // label
+      expect(visibleRows().map((c) => c.id)).toEqual(['setting-nfc.debounceMs']);
+      type('debounceMs'); // path
+      expect(visibleRows().map((c) => c.id)).toEqual(['setting-nfc.debounceMs']);
+      type('wiederholte lesungen'); // help text, two words
+      expect(visibleRows().map((c) => c.id)).toEqual(['setting-nfc.debounceMs']);
+      type('entprellzeit zufall'); // a second word that does not match
+      expect(visibleRows()).toHaveLength(0);
+    });
+
+    it('opens the expert area when the hit is technical', async () => {
+      await mount();
+      type('webhook');
+      const area = groupOf('pwa.webhooks.allowedHosts').parentElement?.closest('details');
+      expect(area?.open).toBe(true);
+      expect(groupOf('pwa.webhooks.allowedHosts').open).toBe(true);
+    });
+
+    it('says so when nothing matches and restores the screen when cleared', async () => {
+      await mount();
+      const before = [...root.querySelectorAll<HTMLDetailsElement>('details')].map((d) => d.open);
+      type('qwertzuiop');
+      expect(root.textContent).toContain('Keine Einstellung gefunden für „qwertzuiop“.');
+      expect(visibleRows()).toHaveLength(0);
+      type('   ');
+      expect(root.textContent).not.toContain('Keine Einstellung gefunden');
+      expect(visibleRows().length).toBeGreaterThan(80);
+      const after = [...root.querySelectorAll<HTMLDetailsElement>('details')].map((d) => d.open);
+      expect(after).toEqual(before);
+      expect(groupOf('nfc.debounceMs').hidden).toBe(false);
+    });
+
+    it('does not collapse the group the user opens while a search is active', async () => {
+      await mount();
+      type('farbe');
+      const open = [...root.querySelectorAll<HTMLDetailsElement>('details')].filter(
+        (d) => !d.hidden && d.open,
+      );
+      expect(open.length).toBeGreaterThan(0);
+      for (const d of open) d.dispatchEvent(new Event('toggle'));
+      expect(
+        [...root.querySelectorAll<HTMLDetailsElement>('details')].filter(
+          (d) => !d.hidden && d.open,
+        ),
+      ).toEqual(open);
+    });
   });
 
   it('labels every control for assistive technology', async () => {
@@ -178,23 +317,32 @@ describe('resetting', () => {
     expect(rowOf('nfc.debounceMs').querySelector<HTMLElement>('.rounded-full')?.hidden).toBe(true);
   });
 
-  it('resets a whole category and nothing else', async () => {
+  it('resets a whole group and nothing else', async () => {
     await mount();
     await change('nfc.debounceMs', '3000');
     await change('media.seekStepSeconds', '30');
-    const reset = root.querySelector<HTMLButtonElement>(
-      '[aria-label="Bereich zurücksetzen: NFC-Verhalten"]',
-    );
+    const reset = groupReset('Tags & Scannen');
     expect(reset?.hidden).toBe(false);
     expect(
       [...root.querySelectorAll('button')].find(
-        (b) => b.getAttribute('aria-label') === 'Bereich zurücksetzen: Speicher, Verlauf & Backup',
+        (b) => b.getAttribute('aria-label') === 'Gruppe zurücksetzen: Daten & Backup',
       )?.hidden,
     ).toBe(true);
     reset?.click();
     await flush();
     expect(store.getSnapshot().effective.nfc.debounceMs).toBe(2000);
+    // "Wiedergabe" is another group: its value stays, although both belong to the same reset area of the catalogue
     expect(store.getSnapshot().effective.media.seekStepSeconds).toBe(30);
+  });
+
+  it('a group reset only touches the values of that group', async () => {
+    await mount();
+    await change('nfc.sameTagPolicy', '1'); // playback group
+    await change('nfc.debounceMs', '3000'); // scanning group, same catalogue area "nfc"
+    groupReset('Tags & Scannen')?.click();
+    await flush();
+    expect(store.getSnapshot().effective.nfc.debounceMs).toBe(2000);
+    expect(store.getSnapshot().effective.nfc.sameTagPolicy).toBe('restart');
   });
 
   it('resets everything only after confirmation', async () => {
@@ -227,9 +375,7 @@ describe('resetting', () => {
     await flush();
     expect(alertBox().hidden).toBe(false);
     alertBox().hidden = true;
-    root
-      .querySelector<HTMLButtonElement>('[aria-label="Bereich zurücksetzen: NFC-Verhalten"]')
-      ?.click();
+    groupReset('Tags & Scannen')?.click();
     await flush();
     expect(alertBox().hidden).toBe(false);
     alertBox().hidden = true;

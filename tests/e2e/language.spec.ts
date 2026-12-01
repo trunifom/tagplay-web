@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openSettingsGroups } from './settings-groups';
 
 /** Switching the interface language: one reload, everything English, stored on the device, and back again. */
 
@@ -10,6 +11,7 @@ test('the language can be switched to English and back; the page reloads once an
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 
   await page.getByRole('tab', { name: /Einstellungen/ }).click();
+  await openSettingsGroups(page, 'Aussehen & Sprache');
   const reload = page.waitForEvent('load');
   await page
     .getByRole('combobox', { name: 'Sprache / Language' })
@@ -28,6 +30,7 @@ test('the language can be switched to English and back; the page reloads once an
 
   // English settings screen, English settings texts; switch back.
   await page.getByRole('tab', { name: /Settings/ }).click();
+  await openSettingsGroups(page, 'Appearance & language');
   const back = page.waitForEvent('load');
   await page
     .getByRole('combobox', { name: 'Sprache / Language' })

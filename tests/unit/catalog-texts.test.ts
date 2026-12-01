@@ -2,13 +2,16 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { CATEGORIES, SETTINGS_CATALOG } from '../../src/domain/config/catalog';
 import { createConfigStore } from '../../src/domain/config/config-store';
+import { SETTINGS_LAYOUT } from '../../src/domain/config/settings-layout';
 import {
   CATEGORY_EN,
   ENTRY_EN,
+  GROUP_EN,
   OPTION_EN,
   UNIT_EN,
   categoryText,
   entryText,
+  groupText,
   optionLabel,
   unitLabel,
 } from '../../src/ui/advanced/catalog-texts';
@@ -115,7 +118,34 @@ describe('settings panel in English', () => {
       'Restart',
       'Ignore',
     ]);
-    const titles = [...root.querySelectorAll('summary')].map((s) => s.textContent);
-    expect(titles).toContain('NFC behavior');
+    const titles = [...root.querySelectorAll('summary')].map((s) => s.textContent ?? '');
+    expect(titles.some((t) => t.startsWith('Tags & scanning'))).toBe(true);
+    expect(titles.some((t) => t.startsWith('For advanced users'))).toBe(true);
+  });
+});
+
+describe('layout group texts', () => {
+  it('has an English text for every layout group and nothing left over', () => {
+    const ids = SETTINGS_LAYOUT.groups.map((group) => group.id).sort();
+    expect(Object.keys(GROUP_EN).sort()).toEqual(ids);
+    for (const text of Object.values(GROUP_EN)) {
+      expect(text.title.trim()).not.toBe('');
+      expect(text.description.trim()).not.toBe('');
+      expect(text.title + text.description).not.toMatch(GERMAN_CHARS);
+    }
+  });
+
+  it('returns the German original in de and the English text in en', () => {
+    const group = SETTINGS_LAYOUT.groups[0]!;
+    setLanguage('de');
+    expect(groupText(group)).toEqual({ title: group.title, description: group.description });
+    setLanguage('en');
+    expect(groupText(group)).toEqual(GROUP_EN[group.id]);
+    // a group without a translation falls back to German
+    expect(groupText({ id: 'new', title: 'Neu', description: 'Beschreibung' })).toEqual({
+      title: 'Neu',
+      description: 'Beschreibung',
+    });
+    setLanguage('de');
   });
 });

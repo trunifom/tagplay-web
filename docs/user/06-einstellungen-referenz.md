@@ -17,9 +17,11 @@ Alles bleibt auf deinem Geraet. Es gibt kein Konto und keine Cloud.
 Liegt ein gespeicherter Wert ausserhalb des erlaubten Bereichs (zum Beispiel eine NFC-Entprellzeit von 100 ms statt mindestens 500 ms), ignoriert TagPlay nur diesen einen Wert und verwendet wieder den Standard. Alle anderen Einstellungen bleiben erhalten. Die App weist auf den verworfenen Wert hin.
 
 ### Zuruecksetzen, Export und Import
-- Einzelne Einstellung, ganzer Bereich oder alles auf Standard zuruecksetzen (Bereich **Einstellungen & Daten**, siehe [09-bibliothek-verlauf-und-einstellungen.md](09-bibliothek-verlauf-und-einstellungen.md)).
+- Einzelne Einstellung, ganze Gruppe oder alles auf Standard zuruecksetzen (Bereich **Einstellungen & Daten**, siehe [09-bibliothek-verlauf-und-einstellungen.md](09-bibliothek-verlauf-und-einstellungen.md)).
 - Geaenderte Einstellungen tragen die Markierung "geaendert" und zeigen den Standardwert.
 - Einstellungsprofil als Datei exportieren und auf einem anderen Geraet importieren (*Zusammenfuehren* oder *Ersetzen*). Das Profil enthaelt nur deine Abweichungen, keine Tag-Zuordnungen und keine Passwoerter.
+
+> Die Referenz unten ist nach Themen geordnet, die Maske der App nach Gruppen (siehe Handbuch 09). Mit dem Suchfeld oben in den Einstellungen findest du jede Einstellung unabhaengig von der Gruppe.
 
 ## Referenz der Standardwerte und Grenzen
 
@@ -177,7 +179,7 @@ Der Kindermodus nutzt ausserdem die Werte aus "Design und Bedienung" (Tippflaech
 | Karten pro Seite (`pwa.library.pageSize`) | 60 | 20 bis 500 |
 
 ### Webhooks (nur Web-App)
-Webhooks sind nur nutzbar, wenn der Schalter "Webhooks" unter "Funktionen & Diagnose" an ist (Standard: aus).
+Webhooks sind nur nutzbar, wenn der Schalter "Webhooks" unter "Für Fortgeschrittene" -> "Sicherheit" an ist (Standard: aus).
 
 | Einstellung | Standard | Erlaubt |
 | --- | --- | --- |

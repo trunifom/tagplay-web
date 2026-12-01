@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openSettingsGroups } from './settings-groups';
 import type { Page } from '@playwright/test';
 
 /** Webhook tags in a real browser: off by default, switched on in the settings, asks before sending. */
@@ -29,7 +30,7 @@ test('a webhook tag stays off until enabled, then asks before it calls the serve
 
   // Switch the feature on (live).
   await tab(page, /Einstellungen/).click();
-  await page.getByText('Funktionen & Diagnose', { exact: true }).click();
+  await openSettingsGroups(page, 'Für Fortgeschrittene', 'Sicherheit');
   await page.getByRole('checkbox', { name: 'Webhooks', exact: true }).check();
   await expect(page.getByText('Gespeichert.')).toBeVisible();
   await tab(page, /Start & Scan/).click();

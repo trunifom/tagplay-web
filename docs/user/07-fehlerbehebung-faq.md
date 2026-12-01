@@ -51,7 +51,7 @@ Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie 
 | "Der lokale Speicher ist nicht verfuegbar" | Der Browser verweigert den Zugriff auf seinen Speicher (z. B. privates Fenster oder gesperrte Website-Daten). Browser-Einstellungen pruefen, Seite neu laden. |
 | "Der Browser hat das automatische Abspielen blockiert" | Einmal auf Abspielen tippen (oder zuerst "Tag scannen starten"), danach klappt es. |
 | "Die gelesene Nummer ist ungueltig" | Der Tag lieferte keine brauchbare Nummer. Erneut auflegen. |
-| "Diese Aktion ist ausgeschaltet oder noch nicht verfuegbar" | Der Funktionsschalter dafuer ist aus (Einstellungen, Bereich "Funktionen & Diagnose"). |
+| "Diese Aktion ist ausgeschaltet oder noch nicht verfuegbar" | Der Funktionsschalter dafuer ist aus (Einstellungen, "Für Fortgeschrittene", zum Beispiel "Sicherheit" oder "Eingabe & Funktionen"). |
 | "Ein unerwarteter Fehler ist aufgetreten" | Details stehen im Diagnoselog (Verlauf & Diagnose). Bitte mit dem Log melden. |
 | "Die Datei ist zu gross fuer den Import" | Die Backup-Datei ist groesser als erlaubt (Einstellung "Groesste Importdatei"). |
 
@@ -79,7 +79,7 @@ Haelt man denselben Tag laenger an das Geraet, loest er nicht mehrfach aus. Wie 
 | Eintrag "Datei nicht erreichbar" / "Fehlerhafte Verknuepfung" | Die Datei wurde verschoben oder der Zugriff entzogen. In der Bibliothek **Neu verknuepfen**. |
 | "Erlaubt sind Werte von ... bis ..." | Der eingegebene Wert liegt ausserhalb des Bereichs; die Einstellung bleibt unveraendert. |
 | "Die Datei ist kein gueltiges Einstellungsprofil" | Nur Profile verwenden, die TagPlay exportiert hat (Dateiendung .json). |
-| Der Tag-Inspektor fehlt | In "Funktionen & Diagnose" ist "Tag-Inspektor" ausgeschaltet. |
+| Der Tag-Inspektor fehlt | In "Für Fortgeschrittene" -> "Diagnose" ist "Tag-Inspektor" ausgeschaltet. |
 
 ## Spielzeit und Ruhezeit
 - **Das Kind sieht ein Schlafgesicht und nichts spielt:** Die Ruhezeit laeuft oder die Spielzeit fuer heute ist aufgebraucht. In der Karte "Kindersicherung" steht der Stand; **Spielzeit zuruecksetzen** gibt den Tag wieder frei, die Zeiten stehen unter "Web-App" in den Einstellungen.

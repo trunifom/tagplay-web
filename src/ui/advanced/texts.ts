@@ -677,11 +677,20 @@ export const HELP_TEXT = localized(
 export const SETTINGS_TEXT = localized(
   {
     title: 'Einstellungen',
-    intro: 'Änderungen gelten sofort. Eine Markierung „geändert“ zeigt Abweichungen vom Standard.',
+    intro:
+      'Änderungen gelten sofort. Das graue (i) erklärt eine Einstellung; „geändert“ zeigt Abweichungen vom Standard. Einzelne Tags können davon abweichen (Tag bearbeiten → Wiedergabe – erweitert).',
+    searchLabel: 'Einstellung suchen',
+    searchPlaceholder: 'z. B. Wiederholen, Farbe, Backup …',
+    noResults: (query: string): string => `Keine Einstellung gefunden für „${query}“.`,
+    resultCount: (count: number): string =>
+      count === 1 ? '1 Einstellung gefunden.' : `${count} Einstellungen gefunden.`,
+    changedCount: (count: number): string => `${count} geändert`,
+    resetGroup: 'Gruppe zurücksetzen',
+    expertTitle: 'Für Fortgeschrittene',
+    expertSummary: 'Technik, Sicherheit und Fehlersuche. Normalerweise nicht nötig.',
     changed: 'geändert',
     defaultValue: (value: string): string => `Standard: ${value}`,
     reset: 'Zurücksetzen',
-    resetCategory: 'Bereich zurücksetzen',
     resetAll: 'Alle Einstellungen zurücksetzen',
     confirmResetAll:
       'Wirklich alle Einstellungen auf den Standard zurücksetzen? Zuordnungen und Verlauf bleiben erhalten.',
@@ -709,15 +718,23 @@ export const SETTINGS_TEXT = localized(
     profileInvalid: 'Die Datei ist kein gültiges Einstellungsprofil.',
     kidsNote:
       'Kindersicherung, PIN und Kindermodus findest du in der Karte „Kindersicherung“ weiter unten.',
-    expertNote: 'Experten-Bereich: Änderungen können Funktionen ausschalten.',
   } as const,
   {
     title: 'Settings',
-    intro: 'Changes take effect immediately. A “changed” marker shows deviations from the default.',
+    intro:
+      'Changes take effect immediately. The grey (i) explains a setting; “changed” shows deviations from the default. Single tags can deviate (edit tag → Playback – advanced).',
+    searchLabel: 'Search settings',
+    searchPlaceholder: 'e.g. repeat, color, backup …',
+    noResults: (query: string): string => `No setting found for “${query}”.`,
+    resultCount: (count: number): string =>
+      count === 1 ? '1 setting found.' : `${count} settings found.`,
+    changedCount: (count: number): string => `${count} changed`,
+    resetGroup: 'Reset group',
+    expertTitle: 'For advanced users',
+    expertSummary: 'Technology, security and troubleshooting. Usually not needed.',
     changed: 'changed',
     defaultValue: (value: string): string => `Default: ${value}`,
     reset: 'Reset',
-    resetCategory: 'Reset section',
     resetAll: 'Reset all settings',
     confirmResetAll: 'Really reset all settings to the default? Assignments and history are kept.',
     confirmResetAllYes: 'Yes, reset',
@@ -744,7 +761,6 @@ export const SETTINGS_TEXT = localized(
     profileInvalid: 'The file is not a valid settings profile.',
     kidsNote:
       'You can find parental controls, PIN and kids mode in the “Parental controls” card further down.',
-    expertNote: 'Expert area: changes can turn off features.',
   },
 );
 

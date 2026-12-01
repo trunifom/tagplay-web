@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { deflateSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
+import { openSettingsGroups } from './settings-groups';
 import type { Page } from '@playwright/test';
 
 /** Cover images and YouTube titles in a real browser (real canvas resizing, real IndexedDB, mocked YouTube). */
@@ -148,6 +149,7 @@ test('YouTube titles and thumbnails: opt-in lookup fills the name, thumbnail bec
   // The lookup is on by default (shared setting media.fetchOEmbedMetadata = true): switch it OFF first and
   // check that then nothing is requested.
   await tab(page, /Einstellungen/).click();
+  await openSettingsGroups(page, 'YouTube');
   await page.getByRole('checkbox', { name: 'YouTube-Titel nachladen' }).uncheck();
   await expect(page.getByText('Gespeichert.')).toBeVisible();
   await tab(page, /Start & Scan/).click();

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openSettingsGroups } from './settings-groups';
 
 /** Quiet hours in a real browser: a child's tap is answered calmly, a parent can still use everything. */
 
@@ -25,7 +26,7 @@ test('quiet hours stop a quick tile in kids mode with a calm message', async ({ 
   await page
     .getByRole('checkbox', { name: 'Externe Links (YouTube) im Kindermodus sperren' })
     .uncheck();
-  await page.getByText('Web-App (nur dieser Prototyp)', { exact: true }).click(); // expert group
+  await openSettingsGroups(page, 'Spielzeit & Ruhezeit');
   const hour = await page.evaluate(() => new Date().getHours());
   await page.getByRole('checkbox', { name: 'Kindermodus: Ruhezeit' }).check();
   await page.getByRole('spinbutton', { name: 'Ruhezeit beginnt um' }).fill(String(hour));

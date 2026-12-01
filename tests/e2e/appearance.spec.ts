@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { openSettingsGroups } from './settings-groups';
 
 /** Accent colour, text size and readable font: live in a real browser, still accessible, survive a reload. */
 
@@ -8,6 +9,7 @@ test('accent colour, text size and readable font apply at once, stay accessible 
 }) => {
   await page.goto('/');
   await page.getByRole('tab', { name: /Einstellungen/ }).click();
+  await openSettingsGroups(page, 'Aussehen & Sprache');
   const rootStyle = (property: string) =>
     page.evaluate((name) => document.documentElement.style.getPropertyValue(name), property);
 
@@ -39,9 +41,10 @@ test('accent colour, text size and readable font apply at once, stay accessible 
     .poll(() => page.evaluate(() => document.documentElement.style.fontSize))
     .toBe('125%');
 
-  // "Bereich zurücksetzen" of the design category brings everything back.
+  // "Gruppe zurücksetzen" of the appearance group brings everything back.
   await page.getByRole('tab', { name: /Einstellungen/ }).click();
-  await page.getByRole('button', { name: 'Bereich zurücksetzen: Design & Bedienung' }).click();
+  await openSettingsGroups(page, 'Aussehen & Sprache');
+  await page.getByRole('button', { name: 'Gruppe zurücksetzen: Aussehen & Sprache' }).click();
   await expect.poll(() => rootStyle('--tp-primary')).not.toBe('#C2255C');
   await expect.poll(() => page.evaluate(() => document.documentElement.style.fontSize)).toBe('');
 });

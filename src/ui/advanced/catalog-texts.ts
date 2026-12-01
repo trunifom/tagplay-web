@@ -415,6 +415,60 @@ export const CATEGORY_EN: Record<CategoryId, { title: string; description: strin
   },
 };
 
+/** English titles and descriptions of the layout groups (`settings-layout.ts`), keyed by group id. */
+export const GROUP_EN: Record<string, { title: string; description: string }> = {
+  playback: {
+    title: 'Playback',
+    description: 'Repeat, shuffle, scan again, resuming and sleep timer.',
+  },
+  scanning: {
+    title: 'Tags & scanning',
+    description: 'How tags are detected and what feedback you get.',
+  },
+  appearance: {
+    title: 'Appearance & language',
+    description: 'Colors, text size, language and motion.',
+  },
+  kids_view: {
+    title: 'Kids view',
+    description: 'Size and arrangement of the tiles and the feedback for children.',
+  },
+  kids_safety: {
+    title: 'Play time & quiet time',
+    description: 'Daily limit and quiet hours for kids mode.',
+  },
+  youtube: {
+    title: 'YouTube',
+    description: 'How YouTube tags appear and whether titles are loaded.',
+  },
+  library: { title: 'Library & covers', description: 'Sorting of the library and cover images.' },
+  data: { title: 'Data & backup', description: 'History, backup reminder and import.' },
+  x_media: {
+    title: 'Media technology',
+    description: 'Folder search, cache and position saving.',
+  },
+  x_youtube: {
+    title: 'YouTube technology',
+    description: 'Player size, privacy mode and fallbacks.',
+  },
+  x_storage: {
+    title: 'Storage technology',
+    description: 'Persistent storage, warning threshold and import limits.',
+  },
+  x_security: {
+    title: 'Security',
+    description: 'Webhooks, admin tag and parental gate.',
+  },
+  x_input: {
+    title: 'Input & features',
+    description: 'QR fallback, tag simulator and optional features.',
+  },
+  x_debug: {
+    title: 'Diagnostics',
+    description: 'Log and tag inspector for troubleshooting.',
+  },
+};
+
 /** English option labels per choice entry: entry path, then `String(option.value)`. */
 export const OPTION_EN: Record<string, Record<string, string>> = {
   'ui.theme': {
@@ -487,6 +541,15 @@ export function entryText(entry: SettingEntry): { label: string; help: string } 
 export function categoryText(category: CategoryInfo): { title: string; description: string } {
   if (getLanguage() === 'de') return { title: category.title, description: category.description };
   return CATEGORY_EN[category.id];
+}
+
+/** Title and description of a layout group in the active language (German original if no translation exists). */
+export function groupText(group: { id: string; title: string; description: string }): {
+  title: string;
+  description: string;
+} {
+  if (getLanguage() === 'de') return { title: group.title, description: group.description };
+  return GROUP_EN[group.id] ?? { title: group.title, description: group.description };
 }
 
 /** Label of one option of a choice entry in the active language. */

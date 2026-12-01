@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openSettingsGroups } from './settings-groups';
 
 /** The privacy card shows the live network state and can erase everything on the device. */
 
@@ -26,8 +27,8 @@ test('the privacy card follows the settings and erases all local data after a co
   const webhooks = card.getByRole('listitem').filter({ hasText: 'Webhooks' });
   await expect(webhooks).toContainText('Aus');
 
-  // The state follows the settings (expert group "Funktionen & Diagnose").
-  await page.getByText('Funktionen & Diagnose', { exact: true }).click();
+  // The state follows the settings (expert area, group "Sicherheit").
+  await openSettingsGroups(page, 'Für Fortgeschrittene', 'Sicherheit');
   await page.getByRole('checkbox', { name: 'Webhooks', exact: true }).check();
   await expect(webhooks).toContainText('An');
 

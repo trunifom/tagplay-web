@@ -1,15 +1,18 @@
-import { CATEGORIES, entriesOf } from '../../domain/config/catalog';
-import type { CategoryInfo, SettingEntry } from '../../domain/config/catalog';
+import type { SettingEntry } from '../../domain/config/catalog';
 import type { ConfigStore } from '../../domain/config/config-store';
 import { HOST_PATTERN } from '../../domain/config/constraints';
 import type { TagPlayError } from '../../domain/errors';
 import type { JsonValue } from '../../domain/json';
 import { getAtPath } from '../../domain/config/paths';
+import { resolveLayout } from '../../domain/config/settings-layout';
+import type { ResolvedGroup } from '../../domain/config/settings-layout';
 import type { Result } from '../../domain/result';
 import { STYLE, el } from '../shared/dom';
+import { createDisclosure, createHelpToggle } from '../shared/help';
+import type { Disclosure } from '../shared/help';
 import { localized } from '../shared/i18n';
 import { messageForError } from '../shared/strings';
-import { categoryText, entryText, optionLabel, unitLabel } from './catalog-texts';
+import { entryText, groupText, optionLabel, unitLabel } from './catalog-texts';
 import { SETTINGS_TEXT as T } from './texts';
 
 export interface SettingsPanelDeps {
@@ -44,6 +47,18 @@ interface Row {
   badge: HTMLElement;
   reset: HTMLButtonElement;
   hint: HTMLElement;
+  /** The whole row; hidden by the search when it does not match. */
+  wrapper: HTMLElement;
+  /** Lower-case text the search looks in: label, help, path and group title. */
+  searchText: string;
+}
+
+/** A group on screen: its section, the rows in it and its two header actions. */
+interface GroupView {
+  group: ResolvedGroup;
+  disclosure: Disclosure;
+  rows: Row[];
+  reset: HTMLButtonElement;
 }
 
 /** Small texts of the panel that SETTINGS_TEXT does not carry. */
@@ -95,11 +110,22 @@ export function renderSettingsPanel(
   const alert = el('p', STYLE.alert);
   alert.setAttribute('role', 'alert');
   alert.hidden = true;
+  // Search over all settings (label, help, path, group): the quickest way to a setting in a long list.
+  const searchLabel = el('label', 'flex flex-col gap-1 text-sm font-medium', T.searchLabel);
+  const search = el('input', STYLE.field);
+  search.type = 'search';
+  search.placeholder = T.searchPlaceholder;
+  search.autocomplete = 'off';
+  searchLabel.append(search);
+  const resultLine = el('p', STYLE.subtle);
+  resultLine.setAttribute('aria-live', 'polite');
   section.append(
     title,
     el('p', STYLE.subtle, T.intro),
     status,
     alert,
+    searchLabel,
+    resultLine,
     el('p', STYLE.subtle, T.kidsNote),
   );
   root.append(section);
@@ -118,7 +144,7 @@ export function renderSettingsPanel(
   };
 
   const rows: Row[] = [];
-  const categoryResets = new Map<string, HTMLButtonElement>();
+  const views: GroupView[] = [];
 
   const valueOf = (path: string): JsonValue | undefined =>
     getAtPath(deps.store.getSnapshot().effective as never, path);
@@ -251,7 +277,7 @@ export function renderSettingsPanel(
     };
   }
 
-  function buildRow(entry: SettingEntry): HTMLElement {
+  function buildRow(entry: SettingEntry, groupTitle: string): Row {
     const wrapper = el(
       'div',
       'flex flex-col gap-1 border-t border-[var(--tp-text-secondary)]/20 pt-3',
@@ -275,7 +301,9 @@ export function renderSettingsPanel(
         refresh();
       });
     });
-    head.append(label, badge, reset);
+    // The help text is hidden behind a plain (i): the list stays short, the explanation is one tap away.
+    const help = createHelpToggle(text.label, text.help);
+    head.append(label, badge, reset, help.button);
     const hint = el('p', STYLE.subtle);
     const built = buildControl(entry, hint);
     const isBool = entry.control.kind === 'boolean';
@@ -284,27 +312,40 @@ export function renderSettingsPanel(
     if ('unit' in entry.control && entry.control.unit !== undefined) {
       controlLine.append(el('span', STYLE.subtle, unitLabel(entry.control.unit)));
     }
-    wrapper.append(head, controlLine, el('p', STYLE.subtle, text.help), hint);
-    rows.push({ entry, read: built.read, badge, reset, hint });
-    return wrapper;
+    wrapper.append(head, controlLine, help.panel, hint);
+    const row: Row = {
+      entry,
+      read: built.read,
+      badge,
+      reset,
+      hint,
+      wrapper,
+      searchText: `${text.label} ${text.help} ${entry.path} ${groupTitle}`.toLowerCase(),
+    };
+    rows.push(row);
+    return row;
   }
 
-  function buildCategory(category: CategoryInfo): HTMLElement {
-    const details = el('details', 'rounded-xl border border-[var(--tp-text-secondary)]/30 p-3');
-    details.open = category.expert !== true;
-    const text = categoryText(category);
-    const summary = el('summary', 'cursor-pointer text-lg font-semibold', text.title);
-    const body = el('div', 'mt-3 flex flex-col gap-3');
-    body.append(el('p', STYLE.subtle, text.description));
-    if (category.expert === true) body.append(el('p', STYLE.subtle, T.expertNote));
-    for (const entry of entriesOf(category.id)) body.append(buildRow(entry));
-    const resetCategory = el('button', STYLE.buttonSecondary, T.resetCategory);
-    resetCategory.type = 'button';
-    resetCategory.setAttribute('aria-label', `${T.resetCategory}: ${text.title}`);
-    resetCategory.addEventListener('click', () => {
+  /** One group of the layout as a collapsible section: description, rows and "reset group". */
+  function buildGroup(group: ResolvedGroup): GroupView {
+    const text = groupText(group);
+    const disclosure = createDisclosure(text.title, {
+      countText: T.changedCount,
+      titleClass: 'text-lg font-semibold',
+    });
+    disclosure.setSummary(text.description);
+    disclosure.setOpen(group.open === true);
+    const groupRows = group.entries.map((entry) => buildRow(entry, text.title));
+    for (const row of groupRows) disclosure.body.append(row.wrapper);
+    const reset = el('button', STYLE.buttonSecondary, T.resetGroup);
+    reset.type = 'button';
+    reset.setAttribute('aria-label', `${T.resetGroup}: ${text.title}`);
+    reset.addEventListener('click', () => {
       void (async () => {
-        for (const path of category.resetPaths) {
-          const result = await deps.store.resetOverride(path);
+        // Only this group's own entries: neighbours in the same reset area keep their values.
+        for (const row of groupRows) {
+          if (!deps.store.isOverridden(row.entry.path)) continue;
+          const result = await deps.store.resetOverride(row.entry.path);
           if (!result.ok) {
             showError(result.error);
             refresh();
@@ -315,12 +356,79 @@ export function renderSettingsPanel(
         refresh();
       })();
     });
-    categoryResets.set(category.id, resetCategory);
-    body.append(resetCategory);
-    details.append(summary, body);
-    return details;
+    disclosure.body.append(reset);
+    return { group, disclosure, rows: groupRows, reset };
   }
-  for (const category of CATEGORIES) section.append(buildCategory(category));
+
+  // Main groups first, the technical ones in one collapsed "for advanced users" area.
+  const mainBox = el('div', 'flex flex-col gap-3');
+  const expert = createDisclosure(T.expertTitle, { titleClass: 'text-lg font-semibold' });
+  expert.setSummary(T.expertSummary);
+  for (const group of resolveLayout()) {
+    const view = buildGroup(group);
+    views.push(view);
+    if (group.level === 'expert') expert.body.append(view.disclosure.element);
+    else mainBox.append(view.disclosure.element);
+  }
+  section.append(mainBox);
+  if (views.some((view) => view.group.level === 'expert')) section.append(expert.element);
+
+  // --- one group open at a time while browsing ----------------------------------------------------------------
+  let searching = false;
+  for (const view of views) {
+    view.disclosure.element.addEventListener('toggle', () => {
+      if (searching || !view.disclosure.isOpen()) return;
+      for (const other of views) {
+        if (other !== view && other.group.level === view.group.level)
+          other.disclosure.setOpen(false);
+      }
+    });
+  }
+
+  // --- search --------------------------------------------------------------------------------------------------
+  /** Open state before a search started, so clearing the search brings the screen back. */
+  let openBeforeSearch: Map<GroupView, boolean> | null = null;
+  let expertOpenBefore = false;
+  function applySearch(): void {
+    const words = search.value
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((word) => word !== '');
+    if (words.length === 0) {
+      searching = false;
+      for (const row of rows) row.wrapper.hidden = false;
+      for (const view of views) {
+        view.disclosure.element.hidden = false;
+        if (openBeforeSearch !== null) view.disclosure.setOpen(openBeforeSearch.get(view) ?? false);
+      }
+      if (openBeforeSearch !== null) expert.setOpen(expertOpenBefore);
+      openBeforeSearch = null;
+      resultLine.textContent = '';
+      return;
+    }
+    if (!searching) {
+      openBeforeSearch = new Map(views.map((view) => [view, view.disclosure.isOpen()]));
+      expertOpenBefore = expert.isOpen();
+    }
+    searching = true;
+    let found = 0;
+    let expertHit = false;
+    for (const view of views) {
+      let hits = 0;
+      for (const row of view.rows) {
+        const match = words.every((word) => row.searchText.includes(word));
+        row.wrapper.hidden = !match;
+        if (match) hits += 1;
+      }
+      view.disclosure.element.hidden = hits === 0;
+      view.disclosure.setOpen(hits > 0);
+      found += hits;
+      if (hits > 0 && view.group.level === 'expert') expertHit = true;
+    }
+    expert.setOpen(expertHit);
+    resultLine.textContent = found === 0 ? T.noResults(search.value.trim()) : T.resultCount(found);
+  }
+  search.addEventListener('input', applySearch);
 
   // --- reset everything ---------------------------------------------------------------------------------
   const resetAll = el('button', STYLE.buttonDanger, T.resetAll);
@@ -435,10 +543,10 @@ export function renderSettingsPanel(
         ? T.defaultValue(describeDefault(row.entry, deps.store.getDefault(row.entry.path)))
         : '';
     }
-    for (const category of CATEGORIES) {
-      const button = categoryResets.get(category.id);
-      if (button === undefined) continue;
-      button.hidden = !entriesOf(category.id).some((entry) => deps.store.isOverridden(entry.path));
+    for (const view of views) {
+      const changed = view.rows.filter((row) => deps.store.isOverridden(row.entry.path)).length;
+      view.reset.hidden = changed === 0;
+      view.disclosure.setCount(changed);
     }
     resetAll.hidden = !Object.keys(deps.store.getSnapshot().overrides).length;
   }

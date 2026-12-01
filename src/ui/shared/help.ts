@@ -114,11 +114,15 @@ export interface Disclosure {
  * title, a "N custom" badge when something deviates and a one-line summary, so a closed section still tells what
  * is inside.
  */
-export function createDisclosure(title: string): Disclosure {
+export function createDisclosure(
+  title: string,
+  options: { countText?: (count: number) => string; titleClass?: string } = {},
+): Disclosure {
   const element = el('details', 'rounded-xl border border-[var(--tp-text-secondary)]/40 p-3');
   const summary = el('summary', 'flex cursor-pointer flex-col gap-1');
   const line = el('span', 'flex flex-wrap items-center gap-2');
-  const heading = el('span', 'text-sm font-bold', title);
+  const heading = el('span', options.titleClass ?? 'text-sm font-bold', title);
+  const countText = options.countText ?? HELP_BLOCK_TEXT.changedCount;
   const badge = el('span', STYLE.badge);
   badge.hidden = true;
   line.append(heading, badge);
@@ -134,7 +138,7 @@ export function createDisclosure(title: string): Disclosure {
     },
     setCount: (count) => {
       badge.hidden = count <= 0;
-      badge.textContent = count > 0 ? HELP_BLOCK_TEXT.changedCount(count) : '';
+      badge.textContent = count > 0 ? countText(count) : '';
     },
     setOpen: (open) => {
       element.open = open;

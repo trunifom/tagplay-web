@@ -21,7 +21,7 @@ Ein geteilter YouTube-Link (Teilen-Funktion) wird beim Tippen auf "Jetzt zuordne
 
 ## Webhooks: Tag ruft eine Internet-Adresse auf
 Ein Tag kann z. B. dein Licht ueber Home Assistant schalten. Das ist **standardmaessig aus**:
-1. Einstellungen, "Funktionen & Diagnose": **Webhooks** einschalten.
+1. Einstellungen, "Für Fortgeschrittene" -> "Sicherheit": **Webhooks** einschalten.
 2. Optional: unter "Web-App" bei "Webhooks: erlaubte Server" die Server eintragen, die erlaubt sein sollen (z. B. `homeassistant.local`). Leer heisst: jeder Server, aber immer mit Rueckfrage.
 3. Tag auflegen, **Jetzt zuordnen**, Typ **Webhook**, Adresse mit `https://` eingeben, Methode waehlen (GET oder POST).
 Beim Auflegen fragt TagPlay "Webhook senden?" und zeigt Server und Methode (nie die volle Adresse). **Senden** ruft sie auf; **Abbrechen** tut nichts. Die Rueckfrage kannst du pro Tag oder in den Einstellungen ausschalten.
@@ -61,19 +61,22 @@ Ganz unten im Bereich **Einstellungen** erklärt die Karte **Datenschutz**, was 
 **Alle lokalen Daten löschen** entfernt Zuordnungen, Verlauf, Einstellungen, Cover und Ordner-Berechtigungen von diesem Gerät (nach einer Rückfrage; die App lädt danach neu). Deine Musik- und Videodateien bleiben unberührt. Erstelle vorher ein Backup, wenn du etwas behalten willst.
 
 ## Sprache wechseln
-Unter **Einstellungen, "Design & Bedienung", "Sprache / Language"**: **Deutsch**, **English** oder **Automatisch** (folgt der Sprache des Browsers). Nach dem Wechsel laedt sich die App einmal neu. Betroffen sind alle Texte der App; Namen, die du selbst vergeben hast, und automatisch erzeugte Namen aus der Zeit vor dem Wechsel (z. B. "YouTube-Video") bleiben, wie sie sind.
+Unter **Einstellungen, "Aussehen & Sprache", "Sprache / Language"**: **Deutsch**, **English** oder **Automatisch** (folgt der Sprache des Browsers). Nach dem Wechsel laedt sich die App einmal neu. Betroffen sind alle Texte der App; Namen, die du selbst vergeben hast, und automatisch erzeugte Namen aus der Zeit vor dem Wechsel (z. B. "YouTube-Video") bleiben, wie sie sind.
 
 ## Aussehen anpassen (Farbwelt, Schriftgroesse)
-Unter **Einstellungen, "Design & Bedienung"**:
+Unter **Einstellungen, "Aussehen & Sprache"**:
 - **Farbwelt:** Meer, Wald, Sonnenuntergang, Beere, Schiefer oder **Eigene Farbe** (Farbwaehler bei "Eigene Farbe"). Die Farbe wird automatisch so angepasst, dass Knoepfe und Texte gut lesbar bleiben, auch im dunklen Farbschema. "Hoher Kontrast" bleibt immer unveraendert.
 - **Schriftgroesse:** 1 ist normal, 1,25 macht alles 25 % groesser. Gilt fuer die ganze App.
 - **Gut lesbare Schrift:** breite, offene Buchstaben mit mehr Abstand; hilft zum Beispiel bei Leseschwaeche.
-Alles wirkt sofort. "Bereich zuruecksetzen" bringt die Standardwerte zurueck. Die Einstellungen gelten nur fuer die Web-App und stehen nicht im Backup.
+Alles wirkt sofort. "Gruppe zuruecksetzen" bringt die Standardwerte der Gruppe zurueck. Die Einstellungen gelten nur fuer die Web-App und stehen nicht im Backup.
 
 ## Einstellungen und Daten
-- Alle Einstellungen sind in Bereichen gruppiert (Design, NFC, Medien, Speicher, Funktionen & Diagnose, Web-App). Experten-Bereiche sind eingeklappt.
+- Die Einstellungen sind nach Aufgaben in **Gruppen** geordnet: **Wiedergabe** (Wiederholen, Zufall, erneut scannen, Fortsetzen, Schlummer-Timer), **Tags & Scannen**, **Aussehen & Sprache**, **Kinderansicht**, **Spielzeit & Ruhezeit**, **YouTube**, **Bibliothek & Cover** und **Daten & Backup**. Technisches liegt im eingeklappten Bereich **Für Fortgeschrittene** (Medien-, YouTube- und Speicher-Technik, Sicherheit, Eingabe & Funktionen, Diagnose). Es ist immer nur eine Gruppe offen; die zugeklappte Gruppe nennt, was drin ist, und zeigt "N geändert", wenn etwas vom Standard abweicht.
+- **Suche:** Das Feld "Einstellung suchen" findet Einstellungen nach Name, Erklärung und Gruppe (alle Wörter müssen passen); passende Gruppen öffnen sich von selbst, ein leeres Feld bringt die Ansicht zurück.
+- **Hilfe:** Das graue **(i)** neben einer Einstellung erklärt sie; der Text klappt darunter auf.
+- Die Reihenfolge und Zuordnung der Gruppen steht in `src/domain/config/settings-layout.ts` und kann dort angepasst werden (auch einzelne Einstellungen ausblenden).
 - Aenderungen gelten **sofort** und werden gespeichert. Abweichungen vom Standard tragen die Markierung **geaendert** und zeigen den Standardwert.
-- **Zuruecksetzen**: einzelne Einstellung, ganzer Bereich oder alle Einstellungen (mit Rueckfrage). Tag-Zuordnungen und Verlauf bleiben erhalten.
+- **Zuruecksetzen**: einzelne Einstellung, ganze Gruppe oder alle Einstellungen (mit Rueckfrage). Tag-Zuordnungen und Verlauf bleiben erhalten.
 - **Ungueltige Eingaben** werden erklaert (z. B. "Erlaubt sind Werte von 500 bis 5000") und die Anzeige springt auf den gespeicherten Wert zurueck.
 - **Einstellungsprofil**: exportieren oder importieren (*Zusammenfuehren* oder *Alle Werte ersetzen*). Es enthaelt nur Einstellungen, keine Tags und Dateien. Ungueltige Werte in einer Datei werden uebersprungen und gezaehlt.
 - Oben: **Medienordner** (Ordner hinzufuegen, Zugriff erneuern, entfernen).

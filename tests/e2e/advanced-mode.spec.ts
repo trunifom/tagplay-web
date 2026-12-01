@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { openSettingsGroups } from './settings-groups';
 import type { Page } from '@playwright/test';
 
 /** Advanced mode in a real browser (acceptance P1-08): tabs, assignment, library, history, settings. */
@@ -119,6 +120,7 @@ test('the assign dialog explains problems instead of failing silently', async ({
 
 test('settings: change, mark, persist, reset, export, reset all and import', async ({ page }) => {
   await tab(page, /Einstellungen/).click();
+  await openSettingsGroups(page, 'Tags & Scannen');
   const debounce = page.getByRole('spinbutton', { name: 'Entprellzeit' });
   await expect(debounce).toHaveValue('2000');
 
@@ -133,6 +135,7 @@ test('settings: change, mark, persist, reset, export, reset all and import', asy
   await expect(row).toContainText('geändert');
 
   await page.reload();
+  await openSettingsGroups(page, 'Tags & Scannen'); // the page starts with only the first group open
   await expect(debounce).toHaveValue('3000');
 
   // invalid input is explained and the stored value stays

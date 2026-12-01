@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { openSettingsGroups } from './settings-groups';
 import type { Page } from '@playwright/test';
 
 /**
@@ -49,6 +50,7 @@ const THEMES = { kids_vibrant: 'Kinder bunt', high_contrast: 'Hoher Kontrast' } 
 for (const [theme, label] of Object.entries(THEMES)) {
   test(`the ${theme} theme has no axe violations (advanced and kids view)`, async ({ page }) => {
     await page.getByRole('tab', { name: /Einstellungen/ }).click();
+    await openSettingsGroups(page, 'Aussehen & Sprache');
     await page.getByRole('combobox', { name: 'Farbschema' }).selectOption({ label });
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     for (const name of [/Start & Scan/, /Bibliothek/, /Verlauf/, /Einstellungen/]) {
